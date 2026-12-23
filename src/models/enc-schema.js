@@ -39,7 +39,8 @@
   };
   const LIST_MAX = {
     tasks: {labels: 1000, checklist: 200, assignees: 50, followers: 50, relatedTo: 50, blockedBy: 50, votes: 200},
-    notes: {attachments: 20, assetIds: 400}
+    notes: {attachments: 20, assetIds: 400},
+    meetings: {reminders: 20}
   };
 
   function has(col){

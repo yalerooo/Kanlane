@@ -133,7 +133,8 @@
 .agenda-item + .agenda-item{box-shadow:0 -1px 0 var(--line);}
 .agenda-item:hover{background:var(--hover);}
 .agenda-time{
-  white-space:nowrap;
+  /* Salta de línea si no cabe (letra monoespaciada, «2 h 30 min»): nunca pisa el título. */
+  min-width:0;
   font-size:13px;
   font-weight:500;
   color:var(--ink-soft);

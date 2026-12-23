@@ -62,7 +62,7 @@ const req = (url, o) => Object.assign(new Request(url), {}, o);
    dentro de un paquete, si existe. Se comprueba que existen (incluidos los del cifrado). */
 const repo = path.join(__dirname, '..', '..');
 const appScripts = [...fs.readFileSync(path.join(repo, 'app', 'index.html'), 'utf8').matchAll(/<script src="\.\.\/(src\/[^"]+)"/g)].map((m) => m[1]);
-ok(/const INCLUDE = [^;]*'src'/.test(fs.readFileSync(path.join(repo, 'scripts', 'build-public.js'), 'utf8')) &&
+ok(/const INCLUDE = [^;]*'src'/.test(fs.readFileSync(path.join(repo, 'scripts', 'build', 'build-public.js'), 'utf8')) &&
   ['src/services/project-crypto.js', 'src/services/keystore.js'].every((s) => appScripts.includes(s)) &&
   appScripts.every((s) => fs.existsSync(path.join(repo, s))), 'los ' + appScripts.length + ' scripts de app/index.html existen y entran en el precache (con project-crypto.js y keystore.js)');
 

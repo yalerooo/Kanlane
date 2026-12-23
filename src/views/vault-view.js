@@ -1,4 +1,4 @@
-/* Contraseñas: pantalla de bloqueo, recuperación, rejilla de credenciales,
+/* Contraseñas: pantalla de bloqueo, recuperación, credenciales en tarjetas por cliente,
    ficha de solo lectura y formulario de edición. */
 (function(){
   const {esc, iconSpan, closest} = Workhub.utils.html;
@@ -6,6 +6,12 @@
   const {copyWithFeedback, copySecret, flashLabel, showMessage, bindDragAndDrop, consumeDragClick} = Workhub.utils.ui;
   const VaultModel = Workhub.models.VaultModel;
   const $ = (id) => document.getElementById(id);
+
+  /* Tarjetas por cliente: ancho mínimo de una columna, hueco entre ellas y cuántas credenciales
+     se ven de cada cliente antes de «Ver las N» (salvo que se esté buscando o filtrando). */
+  const COL_MIN = 300;
+  const COL_GAP = 12;
+  const GROUP_MAX = 6;
 
   const LOCK_TEXT = {
     none: {
@@ -135,6 +141,11 @@
       this.btnLock = $('btnLock');
       this.grid = $('vaultGrid');
       this.stateMsg = $('stateMsgVault');
+      this.expanded = new Set();   /* clientes con todas sus credenciales a la vista */
+      this.shown = null;           /* lo último pintado, para repartirlo de nuevo al cambiar el ancho */
+      if(typeof ResizeObserver !== 'undefined'){
+        new ResizeObserver(() => { if(this.shown && this._columnCount() !== this.columns) this._paint(); }).observe($('vaultWrap'));
+      }
 
       /* Formulario */
       this.dlg = $('dlgVault');
@@ -201,6 +212,15 @@
     /* handlers: {open(id), toggle(id), copy(id, button)} */
     bindGrid(handlers){
       this.grid.addEventListener('click', (ev) => {
+        const more = closest(ev.target, 'button[data-more]');
+        if(more){
+          const name = more.getAttribute('data-more');
+          if(this.expanded.has(name)) this.expanded.delete(name); else this.expanded.add(name);
+          this._paint();
+          const again = Array.from(this.grid.querySelectorAll('button[data-more]')).find((b) => b.getAttribute('data-more') === name);
+          if(again) again.focus();
+          return;
+        }
         const btn = closest(ev.target, 'button[data-action]');
         if(btn){
           const id = btn.getAttribute('data-id');
@@ -209,7 +229,7 @@
           if(action === 'copy') handlers.copy(id, btn);
           return;
         }
-        if(closest(ev.target, '.pass-row')) return;
+        if(closest(ev.target, '.v-actions, .pass-value, .vault-notes')) return;
         const card = closest(ev.target, '.vault-card');
         if(!card || consumeDragClick(card)) return;
         handlers.open(card.getAttribute('data-id'));
@@ -277,7 +297,8 @@
       }
       this.stateMsg.hidden = true;
       this.grid.hidden = false;
-      /* Agrupadas por cliente, conservando dentro de cada grupo el orden manual. */
+      /* Agrupadas por cliente, en orden alfabético (sin cliente, al final); dentro de cada grupo
+         se conserva el orden manual. */
       const groups = [];
       const byClient = {};
       entries.forEach((v) => {
@@ -285,13 +306,38 @@
         if(!byClient[key]) groups.push(byClient[key] = {name:key, items:[]});
         byClient[key].items.push(v);
       });
-      const showGroups = Workhub.clientsEnabled !== false;
-      this.grid.innerHTML = '<div class="vault-head" aria-hidden="true"><span>Nombre</span><span>Usuario</span><span>Contraseña</span><span>Dominio o host</span><span>Puerto</span></div>' +
-        groups.map((g) => (showGroups
-          ? '<div class="vault-group" translate="no">' + (g.name ? '<i class="client-dot" style="--h:' + clientColors.hueOf(g.name) + '"></i>' + esc(g.name) : '<span translate="yes">' + esc(Workhub.t('Sin cliente')) + '</span>') + '</div>'
-          : '') + g.items.map((v) => cardHtml(v, vault)).join('')).join('');
+      groups.sort((x, y) => (!x.name - !y.name) || x.name.localeCompare(y.name, Workhub.i18n.locale, {sensitivity:'base'}));
+      const f = this.filters();
+      this.shown = {groups:groups, vault:vault, all:!!(f.query.trim() || f.tipo || f.cliente)};
+      this._paint();
       const meta = document.getElementById('vaultMeta');
       if(meta) meta.textContent = entries.length + (entries.length === 1 ? ' credencial' : ' credenciales');
+    }
+
+    _columnCount(){
+      return Math.max(1, Math.floor(($('vaultWrap').clientWidth + COL_GAP) / (COL_MIN + COL_GAP)));
+    }
+
+    /* Reparte las tarjetas: cada una va a la columna más corta, contando sus filas sin desplegar;
+       así, al abrir «Ver las N», ninguna otra cambia de sitio. Con un solo grupo no hay nada que
+       repartir: una tarjeta a todo el ancho con las credenciales en varias columnas. */
+    _paint(){
+      const {groups, vault, all} = this.shown;
+      const titled = Workhub.clientsEnabled !== false;
+      this.columns = this._columnCount();
+      if(groups.length === 1){
+        this.grid.innerHTML = groupHtml(groups[0], vault, {titled:titled, wide:true, limit:Infinity});
+        return;
+      }
+      const cols = Array.from({length:Math.min(this.columns, groups.length)}, () => ({height:0, html:''}));
+      groups.forEach((g) => {
+        const limit = all || g.items.length <= GROUP_MAX + 1 ? Infinity : GROUP_MAX;
+        const col = cols.reduce((best, c) => (c.height < best.height ? c : best));
+        /* En filas: las credenciales, el nombre del cliente con los márgenes y «Ver las N». */
+        col.height += Math.min(g.items.length, limit) + 1.4 + (limit === Infinity ? 0 : 0.8);
+        col.html += groupHtml(g, vault, {titled:titled, limit:limit, open:this.expanded.has(g.name)});
+      });
+      this.grid.innerHTML = cols.map((c) => '<div class="vault-col">' + c.html + '</div>').join('');
     }
 
     showGridMessage(msg, hideGrid){
@@ -433,30 +479,46 @@
   const EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.2 7.6A16.500 16.500 0 0 0 2.500 12S6 18.5 12 18.5a9.300 9.300 0 0 0 3.900-.9M9.900 9.900a2.800 2.800 0 0 0 4 4"/></svg>'.replace(/(\d)\.(\d)00\b/g, '$1.$2');
   const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h.5"/></svg>';
 
-  /* Fila de la tabla: nombre con icono, usuario, contraseña oculta con mostrar y copiar,
-     dominio o host y puerto (estos dos, en Geist Mono). */
+  /* Tarjeta de un cliente con sus credenciales. opts: {titled, wide, limit, open}. */
+  function groupHtml(g, vault, opts){
+    const cut = opts.limit !== Infinity;
+    const items = cut && !opts.open ? g.items.slice(0, opts.limit) : g.items;
+    return '<section class="vault-group' + (opts.wide ? ' is-wide' : '') + '">' +
+      (opts.titled ? '<h3 class="vault-group-head">' + (g.name
+        ? '<i class="client-dot" style="--h:' + clientColors.hueOf(g.name) + '"></i><span translate="no" title="' + esc(g.name) + '">' + esc(g.name) + '</span>'
+        : '<span>' + esc(Workhub.t('Sin cliente')) + '</span>') + '<em>' + g.items.length + '</em></h3>' : '') +
+      '<div class="vault-items">' + items.map((v) => cardHtml(v, vault)).join('') + '</div>' +
+      (cut ? '<button type="button" class="vault-more" data-more="' + esc(g.name) + '" aria-expanded="' + !!opts.open + '">' +
+        esc(opts.open ? Workhub.t('Ver menos') : Workhub.t('Ver las {n}', {n:g.items.length})) + '</button>' : '') +
+      '</section>';
+  }
+
+  /* Una credencial: icono de su tipo, nombre y, debajo, usuario y dominio o host. Al mostrar la
+     contraseña, sale en esa segunda línea. Lo demás está en la ficha. */
   function cardHtml(v, vault){
     const tipo = v.tipo || 'correo';
-    /* Sin etiqueta, el título ya es el correo/usuario/IP: no repetirlo en su columna. */
+    /* Sin etiqueta, el título ya es el correo/usuario/IP: no repetirlo debajo. */
     const titled = (text) => (v.label ? (text || '') : '');
+    const withPort = (host) => (host && v.puerto ? host + ':' + v.puerto : host);
     let user = '', host = '';
     if(tipo === 'correo'){ user = titled(v.correo); host = v.web || ''; }
     else if(tipo === 'usuario'){ user = titled(v.usuario); host = v.web || ''; }
-    else if(tipo === 'rdp'){ user = v.dominio ? v.dominio + '\\' + (v.usuario || '') : (v.usuario || ''); host = v.label ? (v.ip || '') : ''; }
+    else if(tipo === 'rdp'){ user = v.dominio ? v.dominio + '\\' + (v.usuario || '') : (v.usuario || ''); host = withPort(titled(v.ip)); }
     else if(tipo === 'vpn'){ user = titled(v.usuario); }
     else { user = v.usuario || ''; host = titled(v.ip); }
+    const title = VaultModel.titleFor(v);
+    const sub = [user, host.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')].filter(Boolean).join(' · ');
     const visible = vault.isVisible(v.id);
     const data = vault.revealed[v.id];
     const notesHtml = visible && data && data.notas ? '<div class="vault-notes" translate="no">' + esc(data.notas) + '</div>' : '';
-    const cell = (cls, text, label) => '<span class="' + cls + '" translate="no"' + (text ? ' title="' + esc(text) + '"' : '') + ' data-label="' + esc(Workhub.t(label)) + '">' + (text ? esc(text) : '<span class="v-none" aria-hidden="true">—</span>') + '</span>';
     return '<div class="vault-card" draggable="true" data-id="' + esc(v.id) + '">' +
-      '<span class="v-name"><i class="v-ic" title="' + esc(Workhub.t(VaultModel.typeLabel(tipo))) + '">' + iconSpan(TYPE_ICON[tipo] || 'link') + '</i><span translate="no">' + esc(VaultModel.titleFor(v)) + '</span></span>' +
-      cell('v-user', user, 'Usuario') +
-      '<span class="pass-row"><span class="pass-value' + (visible ? ' is-shown' : '') + '" translate="no">' + esc(vault.passwordText(v.id)) + '</span>' +
+      '<i class="v-ic" title="' + esc(Workhub.t(VaultModel.typeLabel(tipo))) + '">' + iconSpan(TYPE_ICON[tipo] || 'link') + '</i>' +
+      '<div class="v-main" translate="no"><span class="v-name" title="' + esc(title) + '">' + esc(title) + '</span>' +
+      (visible ? '<span class="pass-value is-shown">' + esc(vault.passwordText(v.id)) + '</span>'
+        : sub ? '<span class="v-sub" title="' + esc([user, host].filter(Boolean).join(' · ')) + '">' + esc(sub) + '</span>' : '') + '</div>' +
+      '<div class="v-actions">' +
       '<button type="button" class="icon-only is-sm" data-action="toggle" data-id="' + esc(v.id) + '" aria-label="' + (visible ? 'Ocultar' : 'Mostrar') + '" title="' + (visible ? 'Ocultar' : 'Mostrar') + '">' + (visible ? EYE_OFF_ICON : EYE_ICON) + '</button>' +
-      '<button type="button" class="icon-only is-sm" data-action="copy" data-id="' + esc(v.id) + '" aria-label="Copiar" title="Copiar">' + COPY_ICON + '</button></span>' +
-      cell('v-host mono', host, 'Dominio o host') +
-      cell('v-port mono', v.puerto ? String(v.puerto) : '', 'Puerto') +
+      '<button type="button" class="icon-only is-sm" data-action="copy" data-id="' + esc(v.id) + '" aria-label="Copiar contraseña" title="Copiar contraseña">' + COPY_ICON + '</button></div>' +
       notesHtml +
       '</div>';
   }

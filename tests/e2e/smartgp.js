@@ -86,17 +86,42 @@ async function ready(){
     assert.equal(await page.locator('#pfIntro').innerText(), 'Has terminado esta tarea. Ya lleva 1,5 h registradas: añade solo las que falten.');
     await page.locator('#pfCancel').click();
     await form.waitFor({state:'hidden'});
+
+    /* «Proyecto de horas»: se fija uno nuevo en la tarea y, desde entonces, sus horas lo proponen
+       aunque el último usado sea otro («Web»). */
+    await page.locator('#dlgTaskView').getByRole('button', {name:'Proyecto de horas'}).click();
+    await form.waitFor({state:'visible', timeout:15000});
+    assert.equal(await page.evaluate(() => document.getElementById('pf_project').value), '_', 'sin fijar por defecto');
+    await page.evaluate(() => { const s = document.getElementById('pf_project'); s.value = '__new__'; s.dispatchEvent(new Event('change', {bubbles:true})); });
+    await page.locator('#pfNewName_project').fill('Portal');
+    await page.locator('#pfSubmit').click();
+    await form.waitFor({state:'hidden'});
+    await page.locator('.toast').filter({hasText:'Proyecto fijado: Portal'}).waitFor();
+    const chosen = () => page.evaluate(() => { const s = document.getElementById('pf_project'); return s.options[s.selectedIndex].textContent; });
+    await page.locator('#dlgTaskView').getByRole('button', {name:'Registrar horas'}).click();
+    await form.waitFor({state:'visible', timeout:15000});
+    assert.equal(await chosen(), 'Portal');
+    await page.locator('#pf_hours').fill('2');
+    await page.locator('#pfSubmit').click();
+    await form.waitFor({state:'hidden'});
+    await page.waitForFunction(() => Workhub.views.extensions.badgesFor(Workhub.app.models.tasks.items[0].id).some((b) => b.text === '3,5 h · Portal'));
+    /* Y no cambia el último usado, que es el que se propone para las demás. */
+    await page.evaluate(() => { const x = Workhub.views.extensions; x.trigger('workhub.smartgp:add', {}); });
+    await form.waitFor({state:'visible', timeout:15000});
+    assert.equal(await chosen(), 'Web');
+    await page.locator('#pfCancel').click();
+    await form.waitFor({state:'hidden'});
     await page.keyboard.press('Escape');
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
     /* La tarjeta lleva el total de la tarea, con las horas de su subtarea. */
-    await page.locator('.card').filter({hasText:'Lanzar la web'}).getByText('1,5 h').waitFor();
+    await page.locator('.card').filter({hasText:'Lanzar la web'}).getByText('3,5 h · Portal').waitFor();
 
     /* Panel: el registro lleva el nombre de la subtarea, y la opción apaga la pregunta. */
     await page.evaluate(async () => { Workhub.app.navigate('plugins'); await Workhub.app.controllers.plugins.open('workhub.smartgp'); });
     await page.waitForFunction(() => { const x = Workhub.app.controllers.plugins.active; if(x && x.frame.iframe) x.frame.iframe.id = 'sgPanel'; return !!(x && x.frame.ready); }, null, {timeout:20000});
     const panel = page.frameLocator('#sgPanel');
     await panel.locator('.sg-entry').filter({hasText:'Lanzar la web · Maquetar'}).waitFor({timeout:20000});
-    assert.equal(await panel.locator('.sg-entry .hrs').first().innerText(), '1,5 h');
+    assert.equal(await panel.locator('.sg-entry').filter({hasText:'Lanzar la web · Maquetar'}).locator('.hrs').innerText(), '1,5 h');
     const opt = panel.locator('.sg-opt input');
     assert.equal(await opt.isChecked(), true, 'preguntar al completar una subtarea viene activado');
     await opt.uncheck();

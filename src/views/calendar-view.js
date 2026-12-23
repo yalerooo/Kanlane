@@ -42,8 +42,17 @@
         end: $('mEnd'),
         link: $('mLink'),
         linkHint: $('mLinkHint'),
-        notas: $('mNotas')
+        notas: $('mNotas'),
+        leadsHint: $('mLeadsHint')
       };
+      /* Avisos de la reunión: null = los de Ajustes (no se han tocado aquí). */
+      this.ownLeads = null;
+      this.leadPrefs = {on:true, leads:[]};
+      this.leads = new Workhub.views.LeadPicker($('mLeads'), (list) => {
+        const base = this.leadPrefs.leads;
+        this.ownLeads = list.length === base.length && list.every((v) => base.indexOf(v) !== -1) ? null : list;
+        this._updateLeadsHint();
+      });
 
       /* Ficha de reunión */
       this.viewDlg = $('dlgMeetingView');
@@ -52,6 +61,7 @@
         platform: $('mvPlatform'),
         title: $('mvTitle'),
         when: $('mvWhen'),
+        remind: $('mvRemind'),
         linkWrap: $('mvLinkWrap'),
         join: $('mvJoin'),
         copyLink: $('mvCopyLink'),
@@ -307,12 +317,28 @@
         start: this.f.start.value || '',
         end: this.f.end.value || '',
         rawLink: this.f.link.value.trim(),
-        notas: this.f.notas.value.trim()
+        notas: this.f.notas.value.trim(),
+        reminders: this.ownLeads
       };
     }
 
-    openNewMeeting(clientNames, defaultCliente, date){
+    /* own: las antelaciones propias de la reunión o null; prefs: {on, leads} de Ajustes. */
+    _setLeads(own, prefs){
+      this.leadPrefs = prefs;
+      this.ownLeads = own;
+      this.leads.set(own || prefs.leads);
+      this._updateLeadsHint();
+    }
+
+    _updateLeadsHint(){
+      this.f.leadsHint.textContent = !this.leadPrefs.on ? 'Los recordatorios están desactivados en Ajustes.'
+        : this.ownLeads === null ? 'Los de Ajustes → Recordatorios. Si los cambias aquí, solo valen para esta reunión.'
+        : this.ownLeads.length ? 'Solo para esta reunión.' : 'Esta reunión no avisará.';
+    }
+
+    openNewMeeting(clientNames, defaultCliente, date, leadPrefs){
       this.form.reset();
+      this._setLeads(null, leadPrefs);
       this.f.id.value = '';
       this.formTitle.textContent = 'Nueva reunión';
       this.formError.hidden = true;
@@ -323,8 +349,9 @@
       this.dlg.showModal();
     }
 
-    openEditMeeting(m, clientNames){
+    openEditMeeting(m, clientNames, leadPrefs){
       this.form.reset();
+      this._setLeads(Array.isArray(m.reminders) ? MeetingModel.cleanLeads(m.reminders) : null, leadPrefs);
       this.f.id.value = m.id;
       this.formTitle.textContent = 'Editar reunión';
       this.formError.hidden = true;
@@ -344,7 +371,8 @@
 
     closeMeeting(){ this.dlg.close(); }
 
-    openMeetingDetail(m){
+    /* leads: antelaciones con las que avisará (vacío si no avisa). */
+    openMeetingDetail(m, leads){
       const mv = this.mv;
       this.viewDlg.setAttribute('data-id', m.id);
       mv.cliente.textContent = m.cliente || 'Sin cliente';
@@ -352,6 +380,9 @@
       mv.title.textContent = m.title || 'Reunión';
       const day = m.date ? longDay(parseYmd(m.date), true) : '';
       mv.when.textContent = [day, MeetingModel.timeText(m, ' – ')].filter(Boolean).join(' · ');
+      const names = MeetingModel.LEADS.filter((l) => leads.indexOf(l.value) !== -1).reverse().map((l) => Workhub.t(l.label));
+      mv.remind.hidden = !names.length;
+      mv.remind.textContent = names.length ? Workhub.t('Avisa antes: {lista}', {lista:names.join(', ')}) : '';
       const url = safeUrl(m.link);
       mv.linkWrap.hidden = !url;
       if(url) mv.join.href = url;
@@ -406,13 +437,14 @@
       '<span>' + (m.start ? '<b>' + esc(m.start) + '</b>' : '') + '<span translate="no">' + esc(m.title) + '</span></span></span>';
   }
 
-  /* Minutos entre el inicio y el fin de una reunión («45 min», «1 h 30 min»). */
+  /* Minutos entre el inicio y el fin de una reunión («45 min», «1 h 30 min»). Cada cifra va
+     pegada a su unidad: si la columna es estrecha, se parte entre las horas y los minutos. */
   function durationText(m){
     if(!m.start || !m.end) return '';
     const p = (x) => { const v = String(x).split(':'); return (+v[0]) * 60 + (+v[1] || 0); };
     const min = p(m.end) - p(m.start);
     if(!(min > 0)) return '';
-    return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+    return min < 60 ? min + '\u00a0min' : Math.floor(min / 60) + '\u00a0h' + (min % 60 ? ' ' + (min % 60) + '\u00a0min' : '');
   }
 
   function clientMeta(cliente){

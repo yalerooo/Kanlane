@@ -205,6 +205,9 @@
 .settings-account-label{font-size:12px;color:var(--ink-faint);}
 .settings-account-mail{font-size:13px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
+/* Antelaciones de los avisos de una reunión (Ajustes y formulario de la reunión). */
+.lead-picker{display:flex;flex-wrap:wrap;gap:6px;}
+
 /* Recordatorios: las tres filas de opciones desaparecen juntas al desactivarlos. */
 .remind-options{display:contents;}
 .remind-options[hidden]{display:none;}

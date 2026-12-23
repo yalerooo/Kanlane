@@ -269,7 +269,8 @@
       const meetingPromises = list(data.meetings).map((mt) => {
         if(!mt || !mt.title || !mt.date) return Promise.resolve();
         counts.meetings++;
-        return m.meetings.add({
+        const reminders = Array.isArray(mt.reminders) ? {reminders:Workhub.models.MeetingModel.cleanLeads(mt.reminders)} : {};
+        return m.meetings.add(Object.assign({
           title: String(mt.title),
           cliente: mt.cliente || '',
           date: String(mt.date),
@@ -279,7 +280,7 @@
           notas: mt.notas || '',
           createdAt: mt.createdAt || Date.now(),
           updatedAt: Date.now()
-        });
+        }, reminders));
       });
 
       const tasksDone = Promise.all(taskPromises).then(() => Promise.all(related.map((r) => {

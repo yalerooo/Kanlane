@@ -68,7 +68,7 @@
 :root[data-density="compact"] .tv-notes{gap:9px;}
 :root[data-density="compact"] .agenda-item{padding:6px 8px;}
 :root[data-density="compact"] .settings-row{padding:10px 16px;}
-:root[data-density="compact"] .vault-card{min-height:40px;}
+:root[data-density="compact"] .vault-card{min-height:36px;padding-top:2px;padding-bottom:2px;}
 :root[data-density="comfortable"] .card{padding:15px;}
 :root[data-density="comfortable"] .card h3{font-size:14px;}
 :root[data-density="comfortable"] .cards{gap:11px;}
@@ -80,7 +80,7 @@
 :root[data-density="comfortable"] .tv-notes{gap:18px;}
 :root[data-density="comfortable"] .agenda-item{padding:13px 8px;}
 :root[data-density="comfortable"] .settings-row{padding:18px 16px;}
-:root[data-density="comfortable"] .vault-card{min-height:56px;}
+:root[data-density="comfortable"] .vault-card{min-height:50px;}
 /* La barra lateral solo en escritorio (en móvil es la navegación inferior). */
 @media (min-width:901px){
   :root[data-density="compact"] .cal-cell{min-height:84px;}

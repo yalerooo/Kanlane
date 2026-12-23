@@ -248,6 +248,9 @@
 
   /* Ventana emergente; si el navegador la bloquea, redirección. */
   function signInWith(key){
+    /* Pulsado antes de que Firebase haya llegado (AuthView.takeEarly). Con él ya listo no se espera
+       a nada: la ventana tiene que abrirse dentro de la propia pulsación. */
+    if(!auth) return init().then(() => signInWith(key));
     const provider = providerFor(key);
     return auth.signInWithPopup(provider).catch((err) => {
       if(err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')){
@@ -317,7 +320,8 @@
   }
 
   function resetPassword(email){
-    return workerMail({op:'reset', email:email}).then((sent) => (sent ? undefined : auth.sendPasswordResetEmail(email)));
+    /* Se puede pedir antes de que Firebase haya llegado (AuthView.takeEarly): entonces se le espera. */
+    return workerMail({op:'reset', email:email}).then((sent) => (sent ? undefined : init().then(() => auth.sendPasswordResetEmail(email))));
   }
 
   /* ---------- Enlaces de los correos (worker/index.js los manda a la app con su código) ---------- */

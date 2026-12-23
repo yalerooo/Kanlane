@@ -3,7 +3,7 @@
    no hay sesión ni invitado (window.__authFirst), enseña ya el formulario, que viene escrito en
    la página, sin esperar a los scripts de la app ni a Firebase.
 
-   Hasta que la app está lista (AuthView.showSignIn) el formulario se puede rellenar con
+   Hasta que la app está lista (AuthView.takeEarly) el formulario se puede rellenar con
    normalidad; lo que se pulse se apunta y se repite en cuanto hay quien lo atienda.
 
    También guarda lo que comparten este script y AuthView: los botones de los proveedores y los

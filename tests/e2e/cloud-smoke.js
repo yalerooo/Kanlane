@@ -39,10 +39,84 @@ async function verify(email){
   assert.equal(response.status, 200, 'la cuenta se verifica');
 }
 
+/* Con Firebase tardando en llegar, el formulario ya se usa: lo que se elige, se escribe o se envía
+   mientras tanto no se pierde ni vuelve a «Inicia sesión», y cada envío se atiende una sola vez. */
+async function slowStart(browser){
+  const context = await browser.newContext({viewport:{width:1280,height:850}, locale:'es-ES'});
+  await context.route('**/firebasejs/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    if(!route.request().url().includes('firebase-auth')) return route.continue();
+    /* La ventana de Google no se abre de verdad: solo se cuenta que se ha pedido. */
+    const res = await route.fetch();
+    return route.fulfill({response:res, body:(await res.text()) +
+      '\n;firebase.auth.Auth.prototype.signInWithPopup = function(){ window.__popups = (window.__popups || 0) + 1; return new Promise(function(){}); };'});
+  });
+  let byWorker = 0, byFirebase = 0;
+  context.on('request', (r) => {
+    if(r.method() !== 'POST') return;
+    if(r.url().endsWith('/__/mail/v1')) byWorker++;
+    if(r.url().includes('accounts:sendOobCode')) byFirebase++;
+  });
+  const open = async () => {
+    const page = await context.newPage();
+    await page.goto(url, {waitUntil:'domcontentloaded', timeout:15000});
+    await page.locator('#authPanel').waitFor({state:'visible', timeout:30000});
+    const no = page.locator('.consent [data-act="reject"]');
+    if(await no.isVisible()) await no.click();
+    assert.equal(await page.evaluate(() => typeof window.firebase), 'undefined', 'Firebase aún no ha llegado');
+    return page;
+  };
+  /* Firebase ha contestado que no hay sesión y el acceso ya es el definitivo. */
+  const settled = async (page) => {
+    await page.waitForFunction(() => window.firebase && window.firebase.apps && window.firebase.apps.length, null, {timeout:30000});
+    await page.waitForTimeout(1500);
+  };
+
+  const askReset = async () => {
+    byWorker = byFirebase = 0;
+    const page = await open();
+    await page.locator('#authForgot').click();
+    await page.locator('#authEmail').fill('nadie-lento-' + Date.now() + '@example.test');
+    await page.locator('#authSubmit').click();
+    await settled(page);
+    await page.locator('#authSent').waitFor({state:'visible'});
+    assert.equal(await page.locator('#authTitle').textContent(), 'Revisa tu correo');
+    await page.close();
+  };
+  await askReset();
+  assert.deepEqual([byWorker, byFirebase], [1, 0], 'el enlace de la contraseña se pide una sola vez');
+  /* Si el Worker no puede mandarlo lo hace Firebase, aunque aún no hubiera llegado. */
+  await context.route('**/__/mail/v1', (route) => route.fulfill({status:503, body:''}));
+  await askReset();
+  assert.deepEqual([byWorker, byFirebase], [1, 1], 'sin Worker lo manda Firebase, una sola vez');
+
+  const signup = await open();
+  await signup.locator('#authSwitchLink').click();
+  await signup.locator('#authName').fill('Persona rápida');
+  await signup.locator('#authPass').fill('contraseña-prueba-123');
+  await settled(signup);
+  assert.equal(await signup.locator('#authTitle').textContent(), 'Crea tu cuenta', 'sigue en «Crear cuenta»');
+  assert.equal(await signup.locator('#authName').inputValue(), 'Persona rápida');
+  assert.equal(await signup.locator('#authPass').inputValue(), 'contraseña-prueba-123', 'y no se vacía la contraseña');
+
+  /* El emulador solo ofrece correo y contraseña: aquí se le añade Google. */
+  await context.route('**/src/config/firebase-config.js', async (route) => {
+    const res = await route.fetch();
+    return route.fulfill({response:res, body:(await res.text()) + ';window.WORKHUB_FIREBASE.providers = ["google", "password"];'});
+  });
+  const google = await open();
+  await google.locator('[data-provider="google"]').click();
+  await settled(google);
+  assert.equal(await google.evaluate(() => window.__popups), 1, 'el acceso con Google pulsado antes de tiempo se abre, una sola vez');
+  await context.close();
+  console.log('OK   acceso con Firebase lento: se conserva lo elegido, lo escrito y lo enviado');
+}
+
 (async () => {
   await ready();
   const browser = await chromium.launch({headless:true, ...(chrome ? {executablePath:chrome} : {})});
   try{
+    await slowStart(browser);
     const context = await browser.newContext({viewport:{width:1280,height:850}, locale:'es-ES'});
     const page = await context.newPage();
     const errors = [];

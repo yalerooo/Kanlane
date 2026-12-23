@@ -1367,7 +1367,40 @@
     showLoading(){
       /* Si el formulario ya está a la vista (auth-early.js), se queda: ocultarlo aquí lo hacía
          parpadear hasta que Firebase contestaba. */
-      if(!EARLY.shown) this.screen.hidden = true;
+      if(!EARLY.shown && !this.early) this.screen.hidden = true;
+    }
+
+    /* El formulario que auth-early.js dejó a la vista pasa a atenderse aquí, en cuanto el
+       controlador está enlazado y sin esperar a Firebase (cada acción espera por su cuenta a que
+       esté listo). Se repite una vez lo pulsado hasta ahora y se deja de apuntar: antes se seguía
+       apuntando hasta showSignIn, que volvía a «Inicia sesión» y pisaba lo que la persona ya
+       había pedido (recuperar la contraseña, crear la cuenta). */
+    takeEarly(providers, allowSignup){
+      const early = EARLY.shown;
+      if(!early) return;
+      this.setAccess(providers, allowSignup);
+      if(early.providers !== this.social.join(',')) this.paintProviders();
+      /* Ya pintado así: no es un cambio de modo (no se vacía la contraseña ni se repite la
+         entrada) y el cursor se queda donde lo tenga la persona. */
+      this.mode = early.mode;
+      this.setMode(this.firstMode(), !this.panel.contains(document.activeElement));
+      this.early = true;
+      EARLY.take(true);
+    }
+
+    /* Los accesos que admite la configuración de Firebase. */
+    setAccess(providers, allowSignup){
+      this.social = providers.filter((p) => PROVIDERS[p]);
+      this.hasPassword = providers.indexOf('password') !== -1;
+      this.allowSignup = allowSignup !== false;
+      this.form.hidden = !this.hasPassword;
+    }
+
+    /* Venir de «Crear cuenta» en la portada abre directamente el registro (una sola vez). */
+    firstMode(){
+      const wantsSignup = this.registroRequested && this.hasPassword && this.allowSignup;
+      this.registroRequested = false;
+      return wantsSignup ? 'signup' : 'signin';
     }
 
     /* Ya hay sesión y se están cargando los datos: esqueleto de la página principal. */
@@ -1382,6 +1415,7 @@
       document.documentElement.classList.remove('auth-early');
       window.__hideBootSkeleton();
       EARLY.take(false);
+      this.early = false;
       this.screen.hidden = false;
       this.panel.hidden = true;
       this.loading.hidden = false;
@@ -1404,8 +1438,9 @@
     /* providers: lista de claves ('google', 'github', …, 'password').
        allowSignup: false oculta "Crear una cuenta". */
     showSignIn(providers, allowSignup){
-      /* early: el formulario ya está a la vista desde el primer fotograma (auth-early.js). */
-      const early = EARLY.shown;
+      /* early: el formulario ya se está usando (takeEarly). */
+      const early = this.early;
+      this.early = false;
       /* El fondo ya se estaba viendo (src/boot.js); desde aquí manda el atributo hidden. */
       document.documentElement.classList.remove('auth-early');
       window.__hideBootSkeleton();
@@ -1413,25 +1448,13 @@
       this.screen.hidden = false;
       this.loading.hidden = true;
       this.panel.hidden = false;
-      const social = providers.filter((p) => PROVIDERS[p]);
-      this.social = social;
-      this.hasPassword = providers.indexOf('password') !== -1;
-      if(!early || early.providers !== social.join(',')) this.paintProviders();
-      this.providersEl.hidden = !social.length;
-      this.divider.hidden = !social.length || !this.hasPassword;
-      this.form.hidden = !this.hasPassword;
-      this.allowSignup = allowSignup !== false;
-      this.setGuestStep(false);
-      /* Venir de «Crear cuenta» en la portada abre directamente el registro (una sola vez). */
-      const wantsSignup = this.registroRequested && this.hasPassword && this.allowSignup;
-      this.registroRequested = false;
-      const mode = wantsSignup ? 'signup' : 'signin';
-      /* Ya pintado así: no es un cambio de modo (no se vacía la contraseña ni se repite la
-         entrada) y el cursor se queda donde lo tenga la persona. */
-      if(early && early.mode === mode) this.mode = mode;
-      this.setMode(mode, !early || !this.panel.contains(document.activeElement));
-      /* Lo que se pulsó mientras cargaba la app se atiende ahora. */
-      EARLY.take(true);
+      /* Lo que la persona haya elegido o escrito mientras Firebase arrancaba no se toca. */
+      if(!early){
+        this.setAccess(providers, allowSignup);
+        this.paintProviders();
+        this.setGuestStep(false);
+        this.setMode(this.firstMode(), true);
+      }
       this.playDesk();
     }
 

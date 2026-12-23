@@ -82,7 +82,7 @@
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);}
 
 /* Punto de cliente: cuadrado de 8px del color del cliente. */
-.client-dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:hsl(var(--h) 62% var(--chip-dot-l));flex:none;}
+.client-dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--cc, hsl(var(--h) 62% var(--chip-dot-l)));flex:none;}
 
 @media (max-width:900px){
   .toolbar input[type="search"]{max-width:none;flex-basis:100%;}

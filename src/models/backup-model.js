@@ -167,7 +167,7 @@
         existingClientNames[c.nombre] = true;
         counts.clients++;
         const client = {nombre:c.nombre, createdAt:c.createdAt || Date.now()};
-        if(typeof c.color === 'number' && isFinite(c.color)) client.color = c.color;
+        if(typeof c.color === 'number' ? isFinite(c.color) : /^#[0-9a-f]{6}$/i.test(c.color || '')) client.color = c.color;
         return m.clients.add(client);
       });
 

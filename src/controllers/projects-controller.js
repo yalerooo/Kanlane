@@ -289,7 +289,7 @@
       /* Se ve al instante; la base de datos confirma después. */
       this.app.rememberProject(next);
       this.app.applyProjectConfig(PT.resolve(next));
-      return this.projects.save(p.id, p.nombre, typeof p.color === 'number' ? p.color : null, fields)
+      return this.projects.save(p.id, p.nombre, Workhub.models.ProjectTemplates.cleanColor(p.color), fields)
         .then(() => true)
         .catch(() => { toast.error('No se pudo guardar el cambio'); return false; });
     }

@@ -46,7 +46,7 @@
       if(['high', 'medium', 'low'].indexOf(t.priority) !== -1) body.priority = t.priority;
       /* Portada: solo de color (una semilla no trae imágenes adjuntas). */
       const color = t.cover && typeof t.cover.color === 'string' ? t.cover.color : '';
-      if(color && Workhub.models.ProjectTemplates.COLORS.some((c) => c.key === color)) body.cover = {color:color};
+      if(color && Workhub.models.ProjectTemplates.isColor(color)) body.cover = {color:color};
       /* PENDIENTE: campos que el importador de Trello ya lee y Kanlane aún no guarda. Al crear cada
          uno (aquí, en validData('tasks') de firestore.rules y en EncSchema), descomentar su línea.
       if(t.dueComplete) body.dueComplete = true;

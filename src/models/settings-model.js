@@ -21,6 +21,24 @@
   ];
   /* El texto sobre el acento es blanco en claro y casi negro en oscuro. */
   ACCENTS.forEach((x) => { x.ink = '#FFFFFF'; x.inkD = '#0A0A0C'; });
+  const HEX = /^#[0-9a-f]{6}$/i;
+
+  /* Acento de un color cualquiera. Si casi no se distinguiría del fondo (muy oscuro en el tema
+     oscuro o muy claro en el claro), los botones llevan una versión que sí se ve. */
+  function customAccent(hex){
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const ink = lum > 0.62 ? '#0A0A0C' : '#FFFFFF';
+    const mix = (part, other) => 'color-mix(in srgb, ' + hex + ' ' + part + '%, ' + other + ')';
+    const dim = lum < 0.16;
+    return {
+      key:hex, name:'Otro color', hueA:hex, hueB:hex,
+      solid:lum > 0.9 ? mix(75, '#000') : hex, ink:ink,
+      solidD:dim ? mix(35, '#fff') : hex, inkD:dim ? '#0A0A0C' : ink,
+      textL:mix(lum > 0.62 ? 55 : 80, '#000'), textD:mix(dim ? 35 : 60, '#fff'),
+      softL:mix(10, 'transparent'), softD:mix(16, 'transparent')
+    };
+  }
   const DEFAULT_ACCENT = 'grafito';
 
   const ACCENT_KEY = 'workhub_accent';
@@ -55,7 +73,9 @@
       this.nav = NAVS.indexOf(prefs.read(NAV_KEY, 'side')) !== -1 ? prefs.read(NAV_KEY, 'side') : 'side';
     }
 
+    /* key: una de ACCENTS o un color propio (#RRGGBB). */
     findAccent(key){
+      if(HEX.test(key || '')) return customAccent(String(key).toUpperCase());
       return ACCENTS.find((x) => x.key === key) || ACCENTS[0];
     }
 
@@ -159,5 +179,6 @@
   }
 
   SettingsModel.ACCENTS = ACCENTS;
+  SettingsModel.customAccent = customAccent;
   Workhub.models.SettingsModel = SettingsModel;
 })();

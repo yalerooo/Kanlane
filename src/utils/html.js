@@ -6,6 +6,8 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
   }
 
+  const HEX = /^#[0-9a-f]{6}$/i;
+
   const ICONS = {
     mail: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     phone: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
@@ -30,6 +32,36 @@
     return h;
   }
 
+  /* Color de un cliente o de un proyecto: un tono (0-359) de los de siempre o un color exacto
+     (#RRGGBB). Devuelve las variables que usa el CSS: --h (tono), --cc (color exacto) , y --cf y
+     --cb (el mismo, para el texto y para el fondo). Con un tono, las tres se anulan para no heredar
+     las de fuera. */
+  function colorVars(color){
+    if(typeof color === 'string' && HEX.test(color)){
+      return {'--h':hexHue(color), '--cc':color, '--cf':'color-mix(in srgb, ' + color + ' 65%, var(--ink))', '--cb':'color-mix(in srgb, ' + color + ' 16%, transparent)'};
+    }
+    return {'--h':Number(color) || 0, '--cc':'initial', '--cf':'initial', '--cb':'initial'};
+  }
+  const colorStyle = (color) => { const v = colorVars(color); return Object.keys(v).map((k) => k + ':' + v[k]).join(';'); };
+  function paintColor(el, color){
+    const v = colorVars(color);
+    Object.keys(v).forEach((k) => el.style.setProperty(k, v[k]));
+  }
+
+  function hexHue(hex){
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    if(!d) return 0;
+    const h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return Math.round((h * 60 + 360) % 360);
+  }
+  /* El tono en hexadecimal, con la saturación y la luz de las muestras (62 % y 52 %). */
+  function hueHex(hue){
+    const a = 0.62 * 0.48;
+    const part = (n) => { const k = (n + hue / 30) % 12; return Math.round(255 * (0.52 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+    return '#' + part(0) + part(8) + part(4);
+  }
+
   /* Iniciales para avatares ("Laura Pérez" → "LP"). */
   function initials(text){
     const parts = String(text || '').trim().split(/\s+/).filter(Boolean);
@@ -49,5 +81,5 @@
     return target && target.closest ? target.closest(selector) : null;
   }
 
-  Workhub.utils.html = {esc, iconSpan, closest, hueFor, initials, ICONS, PLUS_ICON, CHECK_ICON};
+  Workhub.utils.html = {esc, iconSpan, closest, hueFor, hexHue, hueHex, colorStyle, paintColor, initials, ICONS, PLUS_ICON, CHECK_ICON};
 })();

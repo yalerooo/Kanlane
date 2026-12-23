@@ -33,7 +33,7 @@
 .dd-chevron{flex:none;color:var(--ink-faint);transition:transform .16s ease, color .12s ease;}
 .dd.is-open .dd-chevron{transform:rotate(180deg);color:var(--ink);}
 .dd-dot{width:8px;height:8px;border-radius:50%;flex:none;}
-.dd-dot.is-client{width:8px;height:8px;border-radius:3px;background:hsl(var(--h) 62% var(--chip-dot-l));}
+.dd-dot.is-client{width:8px;height:8px;border-radius:3px;background:var(--cc, hsl(var(--h) 62% var(--chip-dot-l)));}
 
 .dd-menu{
   position:fixed;
@@ -81,6 +81,7 @@
   user-select:none;
 }
 .dd-option .dd-text{flex:1;}
+.dd-option[hidden]{display:none;}
 .dd-option.is-active{background:var(--hover);}
 .dd-option.is-selected{font-weight:550;}
 .dd-option.is-selected .dd-check{color:var(--ink);flex:none;}

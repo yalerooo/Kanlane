@@ -11,6 +11,7 @@
      cuentas). Aquí tienen el id 't:{id}' y se mezclan con los personales en
      list(); se distinguen por team:true y por role (owner, editor, viewer). */
 (function(){
+  const cleanColor = (color) => Workhub.models.ProjectTemplates.cleanColor(color);
   const MAIN_ID = 'main';
   const MAIN_NAME = 'Proyecto principal';
   /* Colecciones de datos de un proyecto (las que se borran al eliminarlo). */
@@ -167,8 +168,8 @@
     }
 
     hueOf(project){
-      if(project && typeof project.color === 'number') return project.color;
-      return Workhub.utils.html.hueFor(project ? project.nombre : '');
+      const color = project ? cleanColor(project.color) : null;
+      return color === null ? Workhub.utils.html.hueFor(project ? project.nombre : '') : color;
     }
 
     /* Etapas y clientes de un proyecto: {tipo, stages, clients} (ver ProjectTemplates). */
@@ -218,14 +219,14 @@
         memberIds: [me.uid],
         members: {[me.uid]: {role:'owner', name:me.name, email:me.email, photo:me.photo}}
       }, config || {});
-      if(typeof color === 'number') data.color = color;
+      if(cleanColor(color) !== null) data.color = color;
       return this.rootDb.teams.doc(tid).set(data).then(() => ({id:TEAM_PREFIX + tid, teamId:tid}));
     }
 
     /* config: campos del tipo de proyecto (ProjectTemplates.fieldsFor). */
     create(nombre, color, config){
       const data = Object.assign({nombre:nombre, createdAt:Date.now()}, config || {});
-      if(typeof color === 'number') data.color = color;
+      if(cleanColor(color) !== null) data.color = color;
       return this.add(data);
     }
 
@@ -240,7 +241,7 @@
       /* El cifrado del proyecto no se puede quitar ni cambiar (las reglas tampoco lo dejan). */
       if(current.enc) data.enc = current.enc;
       if(data.enc && data.github) return Promise.reject(new Error('encrypted-github'));
-      if(typeof color === 'number') data.color = color;
+      if(cleanColor(color) !== null) data.color = color;
       return this.set(id, data);
     }
 

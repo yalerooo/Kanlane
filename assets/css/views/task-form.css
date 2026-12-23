@@ -95,6 +95,8 @@
 /* Las ayudas solo acompañan mientras se está en su campo: fuera de él son ruido. */
 #dlg .field-help{display:none;line-height:1.45;}
 #dlg .field:focus-within > .field-help{display:block;}
+/* La de la portada, siempre: al quitarla mientras se pulsa otro campo, la franja se movía y el clic se perdía. */
+#dlg #fCoverHelp{display:block;margin:0;}
 
 /* Secciones: mismo título que en la ficha. */
 .tf-section{margin-top:26px;gap:10px;}

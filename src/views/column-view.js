@@ -56,6 +56,10 @@
         this.color = b.getAttribute('data-color');
         this._renderColors();
       });
+      Workhub.views.colorAny.bind(this.colors, (color, done) => {
+        this.color = color;
+        if(done) this._renderColors();
+      });
       $('btnCancelColumn').addEventListener('click', () => this.dlg.close());
 
       /* Confirmación. */
@@ -224,7 +228,7 @@
       this.colors.innerHTML = PT.COLORS.map((c) => {
         const on = c.key === this.color;
         return '<button type="button" class="stage-color is-lg' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-color="' + c.key + '" style="--c:' + c.dot + '" title="' + esc(c.name) + '" aria-label="' + esc(c.name) + '"></button>';
-      }).join('');
+      }).join('') + Workhub.views.colorAny.html(PT.colorOf(this.color).dot, Workhub.views.colorAny.isHex(this.color));
     }
 
     /* ---------- Confirmación ---------- */

@@ -1,7 +1,7 @@
 /* Proyectos: selector de la barra lateral (botón + menú) y diálogo para crear,
    renombrar, cambiar el color o eliminar un proyecto. */
 (function(){
-  const {esc, closest, initials} = Workhub.utils.html;
+  const {esc, closest, initials, colorStyle, paintColor} = Workhub.utils.html;
   const PT = Workhub.models.ProjectTemplates;
   const GITHUB_TYPE = 'github';   /* solo en el diálogo: crea el proyecto desde GitHub */
   const TEMPLATE_TYPE = 'plantilla';   /* solo en el diálogo: proyecto ya montado (ProjectGallery) */
@@ -36,7 +36,7 @@
 
   /* Cuadrado con las iniciales en el color del proyecto. */
   function markHtml(project, hue, cls){
-    return '<span class="project-mark' + (cls ? ' ' + cls : '') + '" style="--h:' + hue + '" aria-hidden="true">' + esc(initials(project.nombre)) + '</span>';
+    return '<span class="project-mark' + (cls ? ' ' + cls : '') + '" style="' + colorStyle(hue) + '" aria-hidden="true">' + esc(initials(project.nombre)) + '</span>';
   }
 
   class ProjectView {
@@ -128,6 +128,10 @@
         this.color = hue === '' ? null : +hue;
         this._renderColors();
       });
+      Workhub.views.colorAny.bind(this.colors, (color, done) => {
+        this.color = color;
+        if(done) this._renderColors();
+      });
       this.nameInput.addEventListener('input', () => {
         if(this.color === null) this._renderColors();
         this.error.hidden = true;
@@ -137,6 +141,10 @@
         if(b && b.getAttribute('aria-disabled') !== 'true') this._pickType(b.getAttribute('data-type'));
       });
       this.stagesEl.addEventListener('click', (ev) => this._stageClick(ev));
+      Workhub.views.colorAny.bind(this.stagesEl, (color, done) => {
+        this.stages[this.stageColors].color = color;
+        if(done) this._renderStages();
+      });
       this.stagesEl.addEventListener('input', (ev) => {
         const row = closest(ev.target, '.stage-row');
         if(!row || !ev.target.classList.contains('stage-name')) return;
@@ -170,7 +178,7 @@
     /* ---------- Botón de la barra lateral ---------- */
 
     renderCurrent(project, hue){
-      this.mark.style.setProperty('--h', hue);
+      paintColor(this.mark, hue);
       this.mark.textContent = initials(project.nombre);
       this.name.textContent = project.nombre;
       /* Debajo del nombre, el tipo de proyecto (la marca Kanlane ya está encima). */

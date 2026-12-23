@@ -111,7 +111,7 @@
     _dotFor(opt){
       if(!opt) return '';
       const hue = opt.getAttribute('data-hue');
-      if(hue !== null) return '<span class="dd-dot is-client" style="--h:' + hue + '"></span>';
+      if(hue !== null) return '<span class="dd-dot is-client" style="' + Workhub.utils.html.colorStyle(hue) + '"></span>';
       if(this.select.getAttribute('data-dots') !== 'status') return '';
       const st = Workhub.models.TaskModel.STATUS.find((s) => s.key === opt.value);
       return st ? '<span class="dd-dot" style="background:' + st.dot + '"></span>' : '';

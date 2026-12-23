@@ -17,10 +17,10 @@
     if(!iso) return '';
     const d = new Date(iso + 'T00:00:00');
     if(isNaN(d)) return '';
-    return d.toLocaleDateString(Workhub.i18n.locale, {day:'2-digit', month:'short'});
+    return d.toLocaleDateString(Workhub.i18n.locale, {day:'numeric', month:'short'});
   }
 
-  /* Intervalo entre dos fechas AAAA-MM-DD («05 oct – 12 oct»); un solo día si coinciden. */
+  /* Intervalo entre dos fechas AAAA-MM-DD («5 oct – 12 oct»); un solo día si coinciden. */
   function fmtRange(start, end){
     return start === end ? fmtDate(start) : fmtDate(start) + ' – ' + fmtDate(end);
   }
@@ -29,7 +29,7 @@
     if(!ts) return '';
     const d = new Date(ts);
     if(isNaN(d)) return '';
-    return d.toLocaleDateString(Workhub.i18n.locale, {day:'2-digit', month:'short'}) + ' ' +
+    return d.toLocaleDateString(Workhub.i18n.locale, {day:'numeric', month:'short'}) + ' ' +
       d.toLocaleTimeString(Workhub.i18n.locale, {hour:'2-digit', minute:'2-digit'});
   }
 

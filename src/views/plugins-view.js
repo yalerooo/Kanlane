@@ -190,7 +190,7 @@
         url: o.url,
         cardAction: o.installed ? 'details' : (editable ? 'official-details' : ''),
         dataAttr: o.installed ? 'data-id="' + esc(o.manifest.id) + '"' : 'data-index="' + i + '"',
-        state: o.installed ? 'Instalado' : 'Sin instalar',
+        state: o.installed ? 'Instalado' : '',
         actions: this.fileMode || !editable || o.installed ? ''
           : '<button type="button" class="btn btn-primary btn-sm" data-plugin-action="install" data-index="' + i + '">Instalar</button>'
       })).join('');

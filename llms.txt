@@ -22,7 +22,7 @@ Kanlane es una aplicación web que se instala como aplicación (PWA) en el móvi
 - [Gestión de proyectos](https://kanlane.com/gestion-de-proyectos/): tableros kanban, tareas, calendario, clientes y equipos.
 - [Gestor de clientes](https://kanlane.com/gestor-de-clientes/): clientes, contactos, tareas y reuniones relacionados en un solo sitio.
 - [CRM para autónomos](https://kanlane.com/crm-para-autonomos/): un CRM ligero para quien trabaja por cuenta propia.
-- [Gestor de contraseñas para clientes](https://kanlane.com/gestor-de-contrasenas-para-clientes/): los accesos de cada cliente junto a su trabajo, con la contraseña y las notas cifradas en el navegador (AES-256, PBKDF2) y lo que no cubre: sin autocompletado, sin extensión y sin compartir con el equipo.
+- [Gestor de contraseñas para clientes](https://kanlane.com/gestor-de-contrasenas-para-clientes/): los accesos de cada cliente junto a su trabajo, con la contraseña y las notas cifradas en el navegador (AES-256, PBKDF2) compartidas en proyectos de equipo con quien elija el propietario, y lo que no cubre: sin autocompletado y sin extensión.
 - [Servidor MCP](https://kanlane.com/servidor-mcp/): conecta Claude Code u otro asistente compatible con MCP a las tareas de un proyecto (listar, leer, mover, anotar y crear) con un token por proyecto, revocable y opcionalmente de solo lectura; sin proyectos cifrados y sin asistente propio.
 
 ## English
@@ -33,7 +33,7 @@ Kanlane es una aplicación web que se instala como aplicación (PWA) en el móvi
 - [Project management](https://kanlane.com/en/project-management/): kanban boards, tasks, calendar, clients and teams.
 - [Client manager](https://kanlane.com/en/client-manager/): clients, contacts, tasks and meetings in one place.
 - [CRM for freelancers](https://kanlane.com/en/freelancer-crm/): a lightweight CRM for freelancers.
-- [Client password manager](https://kanlane.com/en/client-password-manager/): store client credentials next to their work, with passwords and notes encrypted in the browser; no autofill, no browser extension and no team sharing.
+- [Client password manager](https://kanlane.com/en/client-password-manager/): store client credentials next to their work, with passwords and notes encrypted in the browser; shareable in team projects with whoever the owner chooses; no autofill and no browser extension.
 - [MCP server](https://kanlane.com/en/mcp-server/): connect Claude Code or another MCP-compatible assistant to a project's tasks (list, read, move, annotate and create) with a per-project token, revocable and optionally read-only; no encrypted projects and no built-in assistant.
 
 ## Documentación
@@ -56,9 +56,9 @@ Qué es:
 
 Qué no es:
 
-- No importa tableros de otras herramientas: no hay importación directa desde Trello, Asana ni Notion. Se empieza con un proyecto nuevo.
+- Solo importa tableros de Trello, de uno en uno y desde su archivo JSON, sin adjuntos, miembros ni tarjetas archivadas. No hay importación desde Asana ni Notion.
 - No tiene aplicación nativa en tiendas de aplicaciones: se usa en el navegador o instalada como PWA.
 - Los recordatorios de tareas y reuniones solo funcionan con Kanlane abierto; no hay avisos por correo con la aplicación cerrada.
 - La exportación no incluye las imágenes ni los archivos adjuntos de las notas, ni los datos de los plugins.
-- El cofre de contraseñas no autocompleta, no tiene extensión de navegador, no se comparte con el equipo (los proyectos de equipo no tienen cofre) ni importa desde otros gestores.
+- El cofre de contraseñas no autocompleta, no tiene extensión de navegador, no se bloquea por inactividad ni importa desde otros gestores. En un proyecto de equipo se comparte entero, no contraseña a contraseña.
 - No cifra todo por defecto ni es de «conocimiento cero»: el cifrado del contenido es opcional por proyecto, los metadatos indicados arriba quedan sin cifrar y la aplicación que cifra se sirve desde kanlane.com. No tiene una auditoría de seguridad externa.

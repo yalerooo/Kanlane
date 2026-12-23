@@ -2,7 +2,7 @@
    toda su información (estado, cliente, fechas, descripción, notas y vínculos).
    Desde aquí se puede cambiar el estado o pasar a editarla. */
 (function(){
-  const {esc, closest, iconSpan, initials, hueFor} = Workhub.utils.html;
+  const {esc, closest, iconSpan, initials, hueFor, colorStyle} = Workhub.utils.html;
   const {parseYmd, longDay, fmtDateTime, daysFromToday} = Workhub.utils.dates;
   const {copySecret} = Workhub.utils.ui;
   const platform = Workhub.services.platform;
@@ -327,7 +327,7 @@
       const crumb = [];
       if(Workhub.clientsEnabled !== false){
         crumb.push(t.cliente
-          ? '<span class="tv-crumb-client" translate="no"><i class="client-dot" style="--h:' + clientColors.hueOf(t.cliente) + '"></i><b>' + esc(t.cliente) + '</b></span>'
+          ? '<span class="tv-crumb-client" translate="no"><i class="client-dot" style="' + colorStyle(clientColors.hueOf(t.cliente)) + '"></i><b>' + esc(t.cliente) + '</b></span>'
           : '<span class="tv-muted">Sin cliente</span>');
       }
       if(!crumb.length && !labelNames.length) crumb.push('<span class="status-pill" style="--st:' + s.dot + '"><span class="dot"></span><span translate="no">' + esc(s.label) + '</span></span>');

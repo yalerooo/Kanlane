@@ -20,6 +20,8 @@
     {key:'violet', name:'Violeta', dot:'var(--dot-violet)', bg:'var(--meet-bg)', fg:'var(--meet)'}
   ];
 
+  const HEX = /^#[0-9a-f]{6}$/i;
+
   const stage = (key, label, color, done) => ({key:key, label:label, color:color, done:!!done});
 
   const TEMPLATES = [
@@ -87,8 +89,23 @@
     COLORS: COLORS,
     TEMPLATES: TEMPLATES,
 
+    /* key: una de COLORS o un color propio (#RRGGBB). */
     colorOf(key){
+      if(HEX.test(key || '')){
+        return {key:key, name:'Color propio', dot:key, bg:'color-mix(in srgb, ' + key + ' 12%, transparent)', fg:'color-mix(in srgb, ' + key + ' 65%, var(--ink))'};
+      }
       return COLORS.find((c) => c.key === key) || COLORS[0];
+    },
+
+    isColor(key){
+      return HEX.test(key || '') || COLORS.some((c) => c.key === key);
+    },
+
+    /* Color de un cliente o de un proyecto: un tono (0-359), un color propio (#RRGGBB) o null
+       (automático, sale del nombre). Las versiones anteriores solo entienden el tono. */
+    cleanColor(color){
+      if(typeof color === 'number' && isFinite(color)) return color;
+      return typeof color === 'string' && HEX.test(color) ? color : null;
     },
 
     template(key){
@@ -121,7 +138,7 @@
         /* El nombre de plantilla escrito en otro idioma se guarda en español, para que cada
            persona del equipo lo siga viendo en el suyo. */
         if(DEFAULT_LABELS[key] && label === tr(DEFAULT_LABELS[key])) label = DEFAULT_LABELS[key];
-        const color = COLORS.some((c) => c.key === s.color) ? s.color : 'gray';
+        const color = ProjectTemplates.isColor(s.color) ? s.color : 'gray';
         const stage = {key:key, label:label, color:color, done:!!s.done};
         /* Límite de tarjetas de la columna: entero de 1 a 999; sin él, sin límite. */
         const limit = Math.floor(+s.limit);

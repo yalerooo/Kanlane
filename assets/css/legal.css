@@ -11,12 +11,12 @@ body.legal::before{content:none;}
 .legal-brand img{display:block;border-radius:8px;}
 .legal-back{font-size:15px;color:var(--ink-soft);text-decoration:none;}
 .legal-back:hover{color:var(--ink);text-decoration:underline;}
-.legal-nav{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:clamp(40px, 7vw, 72px);padding-top:12px;border-top:2px solid var(--ink);}
+.legal-nav{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:clamp(40px, 7vw, 72px);padding-top:12px;border-top:1px solid var(--line);}
 .legal-nav a{padding:4px 0;font-size:15px;color:var(--ink-soft);text-decoration:none;}
 .legal-nav a:hover{color:var(--ink);text-decoration:underline;}
 .legal-nav a[aria-current="page"]{color:var(--ink);font-weight:700;}
 
-.legal h1{margin:0 0 20px;font-size:clamp(36px, 6vw, 60px);font-weight:800;letter-spacing:-0.04em;line-height:1;text-wrap:balance;}
+.legal h1{margin:0 0 20px;font-size:clamp(34px, 5vw, 50px);font-weight:800;letter-spacing:-0.04em;line-height:1;text-wrap:balance;}
 .legal .legal-lead{margin:0 0 12px;font-size:18px;line-height:1.65;color:var(--ink-soft);}
 .legal .legal-meta{margin:0 0 36px;font-size:15px;color:var(--ink-faint);}
 .legal section{margin:56px 0 0;scroll-margin-top:16px;}
@@ -32,18 +32,25 @@ body.legal::before{content:none;}
 
 /* Índice */
 .legal-toc{margin:0 0 6px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-.legal-toc ol{margin:0;columns:2;column-gap:28px;}
-.legal-toc li{font-size:15px;margin:0;padding:3px 0;break-inside:avoid;}
+.legal-toc ol{margin:0;padding:0;columns:2;column-gap:28px;list-style:none;counter-reset:apartado;}
+/* Los números, en su propia columna: los textos empiezan todos en la misma línea. */
+.legal-toc li{display:grid;grid-template-columns:28px minmax(0,1fr);counter-increment:apartado;font-size:15px;margin:0;padding:3px 0;break-inside:avoid;}
+.legal-toc li::before{content:counter(apartado);font-variant-numeric:tabular-nums;}
 .legal-toc a{text-decoration:none;}
 .legal-toc a:hover{text-decoration:underline;}
 
 /* Recuadro destacado (resumen, avisos) */
 .legal-box{margin:0 0 14px;padding:22px 24px;background:var(--field);border-radius:12px;}
+/* El resumen es una lista de ideas: una línea entre cada una y sin viñetas. */
+.legal-box > ul{padding:0;list-style:none;}
+.legal-box > ul > li{margin:0;padding:12px 0;border-top:1px solid var(--line);}
+.legal-box > ul > li:first-child{padding-top:0;border-top:0;}
+.legal-box > ul > li:last-child{padding-bottom:0;}
 .legal-box p:last-child,.legal-box ul:last-child{margin-bottom:0;}
-.legal-box strong:first-child{display:block;margin-bottom:4px;}
+.legal-box strong:first-child{display:block;}
 
 /* Tablas: se desplazan si no caben */
-.legal-table{margin:0 0 14px;overflow-x:auto;border-top:2px solid var(--ink);}
+.legal-table{margin:0 0 14px;overflow-x:auto;border-top:1px solid var(--ink);}
 .legal-table table{width:100%;border-collapse:collapse;min-width:520px;}
 .legal-table th,.legal-table td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;font-size:15px;line-height:1.55;border-bottom:1px solid var(--line);}
 .legal-table th{font-weight:600;color:var(--ink);white-space:nowrap;}

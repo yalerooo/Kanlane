@@ -40,6 +40,8 @@ TaskModel.setStages([{key:'todo', label:'Por hacer'}, {key:'done', label:'Hecho'
 (async () => {
   const c = (cover) => plain(TaskModel.coverOf({cover:cover}));
   assert.deepEqual(c({color:'blue'}), {color:'blue'});
+  assert.deepEqual(c({color:'#12aBcD'}), {color:'#12aBcD'}, 'también un color propio');
+  assert.equal(c({color:'#12a'}), null);
   assert.deepEqual(c({asset:'abc'}), {asset:'abc'});
   assert.deepEqual(c({asset:'abc', color:'blue'}), {asset:'abc'}, 'con las dos, manda la imagen');
   [undefined, null, {}, 'blue', {color:'fucsia'}, {color:''}, {asset:''}, {asset:5}, {asset:'x'.repeat(201)}].forEach((bad) => assert.equal(c(bad), null, JSON.stringify(bad)));

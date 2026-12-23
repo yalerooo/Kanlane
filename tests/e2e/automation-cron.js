@@ -113,6 +113,7 @@ async function signIn(browser, email){
     await page.locator('#btnNew').waitFor({state:'visible'});
 
     /* ---------- una regla por fecha, creada con el formulario ---------- */
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnAutomations').click();
     await page.locator('#btnAutoNew').click();
     await page.locator('#autoName').fill('Entrega cerca');
@@ -251,6 +252,7 @@ async function signIn(browser, email){
     /* ---------- botón de tarea ---------- */
     const second = await p2.evaluate(() => Workhub.models.TaskModel.STATUS[1].label);
     await p2.locator('#btnTvClose').click();
+    await p2.locator('#btnTasksMore').click();
     await p2.locator('#btnAutomations').click();
     await p2.locator('#btnAutoNew').click();
     await p2.evaluate(() => {
@@ -288,6 +290,7 @@ async function signIn(browser, email){
 
     /* ---------- se borra la columna que usa el botón ---------- */
     await p2.evaluate(() => Workhub.app.controllers.projects.updateStages((stages) => { stages.splice(1, 1); }));
+    await p2.locator('#btnTasksMore').click();
     await p2.locator('#btnAutomations').click();
     const broken = p2.locator('#autoBody .auto-rule.is-broken').filter({hasText:'Enviar a revisión'});
     await broken.locator('.auto-broken').filter({hasText:'No se ejecuta: la columna «' + second + '» ya no existe.'}).waitFor();

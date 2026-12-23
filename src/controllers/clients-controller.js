@@ -189,7 +189,7 @@
       this.view.openDialog({
         mode: 'edit',
         name: client.nombre,
-        hue: typeof client.color === 'number' ? client.color : null,
+        hue: Workhub.models.ProjectTemplates.cleanColor(client.color),
         colors: Workhub.models.ClientModel.COLORS,
         tasks: this.tasks.statsByClient(client.nombre).total
       });
@@ -231,7 +231,7 @@
         toast.error('Ya hay un cliente llamado «' + newName + '»');
         return;
       }
-      const current = typeof client.color === 'number' ? client.color : null;
+      const current = Workhub.models.ProjectTemplates.cleanColor(client.color);
       const colored = hue !== current ? this.clients.setColor(client.id, hue).catch(() => {}) : Promise.resolve();
       if(newName === client.nombre){
         colored.then(() => this.view.closeDialog());

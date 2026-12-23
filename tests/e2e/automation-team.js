@@ -117,6 +117,7 @@ const closeDialogs = (page) => page.evaluate(() => Array.from(document.querySele
 
 /* La lista del diálogo, tal como la lee una persona: nombre, casilla, estado y motivo. */
 async function listed(page){
+  await page.locator('#btnTasksMore').click();
   await page.locator('#btnAutomations').click();
   await page.locator('#autoBody .auto-rule').first().waitFor({timeout:30000});
   return page.evaluate(() => Array.from(document.querySelectorAll('#autoBody .auto-rule')).map((li) => {

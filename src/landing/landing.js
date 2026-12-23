@@ -95,8 +95,8 @@
   if(calendar){
     var weekHtml = calendar.innerHTML;
     var captions = en
-      ? {month:'October 2026', week:'Week of October 5 to 11', day:'Wednesday, October 7'}
-      : {month:'Octubre de 2026', week:'Semana del 5 al 11 de octubre', day:'Miércoles 7 de octubre'};
+      ? {month:'October', week:'October 5 to 11', day:'Wednesday, October 7'}
+      : {month:'Octubre', week:'Del 5 al 11 de octubre', day:'Miércoles 7 de octubre'};
     var calButtons = all('[data-calendar]');
     calButtons.forEach(function(button){
       button.addEventListener('click', function(){
@@ -127,17 +127,18 @@
   /* ---------- Sección actual en la navegación ---------- */
   if('IntersectionObserver' in window){
     var links = all('.nav-links a');
-    var spy = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(!entry.isIntersecting) return;
-        links.forEach(function(a){
-          var on = a.hash === '#' + entry.target.id;
-          a.classList.toggle('is-current', on);
-          if(on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-        });
+    var spots = links.map(function(a){ return byId(a.hash.slice(1)); });
+    /* La última sección del menú que ya ha pasado por arriba. Antes de la primera no hay ninguna. */
+    var mark = function(){
+      var current = -1;
+      spots.forEach(function(s, i){ if(s && s.getBoundingClientRect().top <= innerHeight * .3) current = i; });
+      links.forEach(function(a, i){
+        a.classList.toggle('is-current', i === current);
+        if(i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
       });
-    }, {rootMargin:'-20% 0px -70% 0px'});
-    all('section[id]').forEach(function(s){ spy.observe(s); });
+    };
+    var spy = new IntersectionObserver(mark, {rootMargin:'0px 0px -70% 0px'});
+    all('main > section').forEach(function(s){ spy.observe(s); });
   }
 
   /* ==========================================================================

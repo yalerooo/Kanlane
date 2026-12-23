@@ -45,7 +45,7 @@ let head = cut('  <header class="page-head top glass">', '</header>');
 head = head.slice(0, head.indexOf('    <div class="bar-tools" data-bar="calendar"')) + '  </header>';
 /* Cronograma y campos personalizados son de la aplicación completa: la demo no los trae. */
 head = head.replace(/\n {8}<button type="button" role="radio" data-task-mode="timeline"[^\n]*/g, '');
-head = head.replace(/\n {6}<button type="button" class="icon-only" id="btnFields"[^\n]*/, '');
+head = head.replace(/\n {8}<button type="button" class="dd-option" id="btnFields"[^\n]*/, '');
 
 const tasks = cut('  <section id="viewTasks">', '</section>')
   .split('\n').filter((line) => !/id="(taskTimeline|timelineHelp|timelineStatus)"/.test(line)).join('\n');
@@ -59,7 +59,7 @@ const CSS = ['fonts', 'tokens', 'base', 'layout', 'components/skeleton', 'compon
 const JS = ['core/namespace', 'i18n/i18n', 'core/emitter', 'utils/html', 'utils/dates', 'utils/urls', 'utils/markdown', 'utils/autoscroll',
   'utils/ui', 'demo/demo-stubs', 'models/collection-model', 'models/project-templates', 'models/task-model',
   'views/client-colors', 'views/labels', 'views/attachments', 'views/team-ui', 'views/plugin-icons', 'views/extensions', 'views/sumi', 'views/dropdown',
-  'views/client-select', 'views/board-view', 'views/task-list-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
+  'views/client-select', 'views/more-menu', 'views/board-view', 'views/task-list-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
 
 const html = `<!doctype html>
 <html lang="es">

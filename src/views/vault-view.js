@@ -1,7 +1,7 @@
 /* Contraseñas: pantalla de bloqueo, recuperación, credenciales en tarjetas por cliente,
    ficha de solo lectura y formulario de edición. */
 (function(){
-  const {esc, iconSpan, closest} = Workhub.utils.html;
+  const {esc, iconSpan, closest, colorStyle} = Workhub.utils.html;
   const clientColors = Workhub.views.clientColors;
   const {copyWithFeedback, copySecret, flashLabel, showMessage, bindDragAndDrop, consumeDragClick} = Workhub.utils.ui;
   const VaultModel = Workhub.models.VaultModel;
@@ -485,7 +485,7 @@
     const items = cut && !opts.open ? g.items.slice(0, opts.limit) : g.items;
     return '<section class="vault-group' + (opts.wide ? ' is-wide' : '') + '">' +
       (opts.titled ? '<h3 class="vault-group-head">' + (g.name
-        ? '<i class="client-dot" style="--h:' + clientColors.hueOf(g.name) + '"></i><span translate="no" title="' + esc(g.name) + '">' + esc(g.name) + '</span>'
+        ? '<i class="client-dot" style="' + colorStyle(clientColors.hueOf(g.name)) + '"></i><span translate="no" title="' + esc(g.name) + '">' + esc(g.name) + '</span>'
         : '<span>' + esc(Workhub.t('Sin cliente')) + '</span>') + '<em>' + g.items.length + '</em></h3>' : '') +
       '<div class="vault-items">' + items.map((v) => cardHtml(v, vault)).join('') + '</div>' +
       (cut ? '<button type="button" class="vault-more" data-more="' + esc(g.name) + '" aria-expanded="' + !!opts.open + '">' +

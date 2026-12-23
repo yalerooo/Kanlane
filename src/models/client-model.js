@@ -16,16 +16,16 @@ Workhub.models.ClientModel = class ClientModel extends Workhub.models.Collection
     ];
   }
 
-  /* Tono del cliente con ese nombre: el elegido o, si no hay, uno derivado del nombre. */
+  /* Color del cliente con ese nombre: el elegido (tono o #RRGGBB) o, si no hay, un tono que sale del nombre. */
   hueOf(name){
     const client = this.items.find((c) => c.nombre === name);
-    if(client && typeof client.color === 'number') return client.color;
-    return Workhub.utils.html.hueFor(name);
+    const color = client ? Workhub.models.ProjectTemplates.cleanColor(client.color) : null;
+    return color === null ? Workhub.utils.html.hueFor(name) : color;
   }
 
-  /* hue: número de COLORS, o null para volver al color automático. */
-  setColor(id, hue){
-    return this.update(id, {color: typeof hue === 'number' ? hue : null});
+  /* color: el tono de una de COLORS, un color propio (#RRGGBB) o null para volver al color automático. */
+  setColor(id, color){
+    return this.update(id, {color: Workhub.models.ProjectTemplates.cleanColor(color)});
   }
 
   names(){

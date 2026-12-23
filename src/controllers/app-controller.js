@@ -145,7 +145,6 @@
       const TaskModel = M.TaskModel;
       const today = Workhub.utils.dates.todayYmd();
       const open = m.tasks.items.filter((t) => !TaskModel.isDone(t));
-      const overdue = open.some((t) => TaskModel.dueState(t) === 'overdue');
       const todayCount = m.meetings.items.filter((x) => x.date === today).length +
         open.filter((t) => t.dueDate === today).length;
       this.shell.setCounts({
@@ -153,7 +152,7 @@
         calendar: todayCount,
         vault: m.vault.items.length,
         clients: m.clients.items.length
-      }, {tasks: overdue});
+      });
     }
 
     navigate(view){
@@ -188,7 +187,7 @@
 
     rememberProject(p){
       const data = {id:p.id, nombre:p.nombre};
-      if(typeof p.color === 'number') data.color = p.color;
+      if(M.ProjectTemplates.cleanColor(p.color) !== null) data.color = p.color;
       /* Tipo y etapas, para pintar bien el tablero antes de que llegue la lista. */
       if(p.tipo) data.tipo = p.tipo;
       if(Array.isArray(p.stages)) data.stages = p.stages;

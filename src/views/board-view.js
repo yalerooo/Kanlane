@@ -2,7 +2,7 @@
    Cada columna tiene scroll propio y el tablero ocupa el alto de la ventana,
    así una tarea se puede arrastrar a cualquier posición de cualquier columna. */
 (function(){
-  const {esc, closest, iconSpan, PLUS_ICON} = Workhub.utils.html;
+  const {esc, closest, iconSpan, colorStyle, PLUS_ICON} = Workhub.utils.html;
   const clientColors = Workhub.views.clientColors;
   const {fmtDate, ymd} = Workhub.utils.dates;
   const prefs = Workhub.services.preferences;
@@ -216,7 +216,7 @@
       if(!this.selectBtn || !this.selectBar) return;
       this.selectReady = true;
       this.selectBtn.addEventListener('click', () => this.setSelecting(!this.selecting));
-      document.getElementById('btnSelectCancel').addEventListener('click', () => { this.setSelecting(false); this.selectBtn.focus(); });
+      document.getElementById('btnSelectCancel').addEventListener('click', () => { this.setSelecting(false); document.getElementById('btnTasksMore').focus(); });
       document.getElementById('btnSelectAll').addEventListener('click', () => {
         const all = this.visibleIds.length && this.visibleIds.every((id) => this.selected.has(id));
         this.selected = new Set(all ? [] : this.visibleIds);
@@ -299,7 +299,7 @@
       const n = this.selected.size;
       this.selectBar.hidden = !this.selecting;
       this.selectBtn.hidden = !this.canSelect();
-      this.selectBtn.setAttribute('aria-pressed', this.selecting ? 'true' : 'false');
+      this.selectBtn.setAttribute('aria-checked', this.selecting ? 'true' : 'false');
       this.selectCount.textContent = n === 0 ? 'Ninguna tarea seleccionada' : n === 1 ? '1 tarea seleccionada' : n + ' tareas seleccionadas';
       this.selectDelete.disabled = !n;
       this.selectDelete.textContent = n > 1 ? 'Eliminar ' + n : 'Eliminar';
@@ -368,7 +368,7 @@
         all.forEach((t) => { if(t.cliente && !TaskModel.isDone(t)) open[t.cliente] = (open[t.cliente] || 0) + 1; });
         let names = Object.keys(open).sort((a, b) => open[b] - open[a] || a.localeCompare(b)).slice(0, QUICK_CLIENTS);
         if(cliente && cliente !== 'Sin cliente' && names.indexOf(cliente) === -1) names = [cliente].concat(names).slice(0, QUICK_CLIENTS);
-        html += names.map((n) => chip('client', '<i class="client-dot" style="--h:' + clientColors.hueOf(n) + '"></i><span translate="no">' + esc(n) + '</span>', cliente === n, ' data-client="' + esc(n) + '"')).join('');
+        html += names.map((n) => chip('client', '<i class="client-dot" style="' + colorStyle(clientColors.hueOf(n)) + '"></i><span translate="no">' + esc(n) + '</span>', cliente === n, ' data-client="' + esc(n) + '"')).join('');
       }
       this.quick.innerHTML = html;
       if(this.filterDot) this.filterDot.hidden = !cliente && !assignee && !more;
@@ -827,7 +827,7 @@
 
   function clientHtml(t){
     if(!t.cliente || Workhub.clientsEnabled === false) return '';
-    return '<span class="card-client" translate="no"><i class="client-dot" style="--h:' + clientColors.hueOf(t.cliente) + '"></i><span>' + esc(t.cliente) + '</span></span>';
+    return '<span class="card-client" translate="no"><i class="client-dot" style="' + colorStyle(clientColors.hueOf(t.cliente)) + '"></i><span>' + esc(t.cliente) + '</span></span>';
   }
 
   /* Etiquetas en texto neutro: las dos primeras y «+N». */

@@ -191,7 +191,6 @@
     background:var(--surface-solid);
     box-shadow:0 0 0 1px var(--line-strong);
   }
-  .tab-count.is-alert{color:#fff;background:var(--late);box-shadow:none;}
 
   .main{--main-px:0px;padding:12px 12px calc(var(--nav-h) + 16px);}
   .main-inner > section{padding:0 2px;}

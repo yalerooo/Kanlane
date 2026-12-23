@@ -235,14 +235,14 @@
       return {start:start && start <= end ? start : end, end:end};
     }
 
-    /* Portada de la tarea: {color} (una clave de ProjectTemplates.COLORS) o {asset} (el id de una
+    /* Portada de la tarea: {color} (una clave de ProjectTemplates.COLORS o #RRGGBB) o {asset} (el id de una
        imagen adjunta en una de sus notas, que es quien la guarda y la borra). null si no tiene
        o no vale; quitarla es guardar `cover: {}`. */
     static coverOf(t){
       const c = t && t.cover;
       if(!c || typeof c !== 'object') return null;
       if(typeof c.asset === 'string' && c.asset && c.asset.length <= 200) return {asset:c.asset};
-      if(typeof c.color === 'string' && Workhub.models.ProjectTemplates.COLORS.some((x) => x.key === c.color)) return {color:c.color};
+      if(typeof c.color === 'string' && Workhub.models.ProjectTemplates.isColor(c.color)) return {color:c.color};
       return null;
     }
 

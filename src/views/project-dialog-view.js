@@ -2,6 +2,7 @@
    Se añade a ProjectView (ver project-view.js). */
 (function(){
   const {esc, closest} = Workhub.utils.html;
+  const {colorAny} = Workhub.views;
   const {PT, GITHUB_TYPE, TEMPLATE_TYPE, TRELLO_TYPE, CHECK_SMALL, ARROW_UP, ARROW_DOWN, TRASH} = Workhub.views.shared.project;
   /* Tipos que crean el proyecto con contenido (una semilla, ver project-seed.js). */
   const isSeeded = (tipo) => tipo === TEMPLATE_TYPE || tipo === TRELLO_TYPE;
@@ -124,7 +125,7 @@
 
     /* canDelete: false para el proyecto principal. cfg: ProjectTemplates.resolve(project). */
     openEdit(project, canDelete, cfg){
-      this._open(project.id, project.nombre, typeof project.color === 'number' ? project.color : null, cfg);
+      this._open(project.id, project.nombre, PT.cleanColor(project.color), cfg);
       this.title.textContent = 'Editar proyecto';
       this._stepButtons();
       this.btnDelete.hidden = !canDelete;
@@ -141,6 +142,8 @@
       this.galleryKey = null;
       this._clearTrello();
       this.stages = cfg.stages.map((st) => Object.assign({}, st));
+      /* Etapa con los colores a la vista (-1, ninguna). */
+      this.stageColors = -1;
       this.clients = cfg.clients;
       this.typeNote.hidden = !id;
       this._resetPrivacy();
@@ -318,12 +321,15 @@
       this.stagesEl.innerHTML = this.stages.map((st, i) => {
         const c = PT.colorOf(st.color);
         return '<div class="stage-row" data-i="' + i + '">' +
-          '<button type="button" class="stage-color" data-act="color" style="--c:' + c.dot + '" title="Color: ' + esc(c.name) + '" aria-label="Cambiar color (' + esc(c.name) + ')"></button>' +
+          '<button type="button" class="stage-color" data-act="color" style="--c:' + c.dot + '" title="Color: ' + esc(c.name) + '" aria-label="Cambiar color (' + esc(c.name) + ')" aria-expanded="' + (this.stageColors === i) + '"></button>' +
           '<input class="stage-name" maxlength="40" value="' + esc(PT.stageText(st)) + '" placeholder="Nombre de la etapa" aria-label="Nombre de la etapa ' + (i + 1) + '" autocomplete="off" translate="no">' +
           '<label class="stage-done" title="Las tareas de esta etapa cuentan como terminadas"><input type="radio" name="pDone"' + (st.done ? ' checked' : '') + ' aria-label="Etapa final (tareas terminadas)"><span>Final</span></label>' +
           '<button type="button" class="icon-only stage-btn" data-act="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="Subir etapa" title="Subir">' + ARROW_UP + '</button>' +
           '<button type="button" class="icon-only stage-btn" data-act="down"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Bajar etapa" title="Bajar">' + ARROW_DOWN + '</button>' +
           '<button type="button" class="icon-only stage-btn" data-act="del"' + (n <= PT.MIN_STAGES ? ' disabled' : '') + ' aria-label="Quitar etapa" title="Quitar">' + TRASH + '</button>' +
+          (this.stageColors === i ? '<div class="stage-colors" role="group" aria-label="Color">' + PT.COLORS.map((x) =>
+            '<button type="button" class="stage-color is-lg' + (x.key === c.key ? ' is-selected' : '') + '" aria-pressed="' + (x.key === c.key) + '" data-act="pick" data-color="' + x.key + '" style="--c:' + x.dot + '" title="' + esc(x.name) + '" aria-label="' + esc(x.name) + '"></button>').join('') +
+            colorAny.html(c.dot, colorAny.isHex(st.color)) + '</div>' : '') +
           '</div>';
       }).join('');
       this.addStageBtn.disabled = n >= PT.MAX_STAGES;
@@ -336,9 +342,20 @@
       const i = +row.getAttribute('data-i');
       const act = b.getAttribute('data-act');
       if(act === 'color'){
-        const at = PT.COLORS.findIndex((c) => c.key === this.stages[i].color);
-        this.stages[i].color = PT.COLORS[(at + 1) % PT.COLORS.length].key;
-      } else if(act === 'up' && i > 0){
+        /* Enseña u oculta los colores de esa etapa. */
+        this.stageColors = this.stageColors === i ? -1 : i;
+        this._renderStages();
+        this.stagesEl.querySelector('.stage-row[data-i="' + i + '"] [data-act="color"]').focus();
+        return;
+      } else if(act === 'pick'){
+        this.stages[i].color = b.getAttribute('data-color');
+        this._renderStages();
+        this.stagesEl.querySelector('[data-act="pick"].is-selected').focus();
+        return;
+      }
+      /* Al mover o quitar etapas, los colores abiertos ya no serían de la misma. */
+      this.stageColors = -1;
+      if(act === 'up' && i > 0){
         this.stages.splice(i - 1, 0, this.stages.splice(i, 1)[0]);
       } else if(act === 'down' && i < this.stages.length - 1){
         this.stages.splice(i + 1, 0, this.stages.splice(i, 1)[0]);
@@ -356,7 +373,8 @@
         '<button type="button" class="color-swatch' + (extra || '') + (selected ? ' is-selected' : '') + '" role="radio" aria-checked="' + selected + '" data-hue="' + (hue === null ? '' : hue) + '" style="--h:' + (hue === null ? auto : hue) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + (selected ? CHECK_SMALL : '') + '</button>';
       this.colors.innerHTML = swatch(null, 'Automático', this.color === null, ' is-auto') +
         '<span class="color-sep" aria-hidden="true"></span>' +
-        colors.map((c) => swatch(c.hue, c.name, this.color === c.hue)).join('');
+        colors.map((c) => swatch(c.hue, c.name, this.color === c.hue)).join('') +
+        colorAny.html(typeof this.color === 'string' ? this.color : Workhub.utils.html.hueHex(this.color === null ? auto : this.color), typeof this.color === 'string');
     }
   });
 })();

@@ -58,6 +58,16 @@ test('los demás acentos guardados no se tocan', () => {
   });
 });
 
+test('un acento propio se guarda y los que no se verían se corrigen', () => {
+  const store = {};
+  boot(store).setAccent('#8a1c7c');
+  assert.equal(store.workhub_accent, '#8A1C7C');
+  assert.equal(boot(store).currentAccent().solid, '#8A1C7C');
+  assert.match(boot({workhub_accent:'#000000'}).currentAccent().solidD, /color-mix/, 'el negro, en el tema oscuro');
+  assert.match(boot({workhub_accent:'#FFFFFF'}).currentAccent().solid, /color-mix/, 'el blanco, en el claro');
+  assert.equal(boot({workhub_accent:'#12'}).accent, 'grafito');
+});
+
 test('cuenta con azul anterior al rediseño: pasa a Grafito y queda marcada', () => {
   const account = {doc:{accent:'azul', theme:'dark', lang:'es'}};
   const m = boot({}, account);

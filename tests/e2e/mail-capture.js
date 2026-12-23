@@ -121,6 +121,7 @@ const card = (page, title) => page.locator('.card').filter({hasText:title});
 /* Abre el diálogo de automatizaciones y espera a que el apartado de correo tenga respuesta del servidor. */
 async function openCapture(page){
   await closeDialogs(page);
+  await page.locator('#btnTasksMore').click();
   await page.locator('#btnAutomations').click();
   await page.locator('#autoBody .cap').waitFor({timeout:30000});
   await page.waitForFunction(() => { const c = document.querySelector('#autoBody .cap'); return c && c.textContent.indexOf('Cargando') === -1 && c.textContent.indexOf('Loading') === -1; }, null, {timeout:30000});

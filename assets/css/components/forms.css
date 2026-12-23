@@ -109,7 +109,7 @@ textarea::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8p
 .check-row{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 5px;border:1px solid var(--line);border-radius:var(--r-md);background:transparent;transition:border-color .12s ease,background .12s ease;}
 .check-row:hover,.check-row:focus-within{border-color:var(--line-strong);}
 .check-row.is-done{background:var(--surface-2);}
-.check-row.is-done input[type="text"]{color:var(--ink-faint);text-decoration:line-through;}
+.check-row.is-done input[type="text"]{color:var(--ink-faint);}
 .check-row input[type="text"]{flex:1;min-width:0;min-height:30px;padding:4px 6px;border-color:transparent;box-shadow:none;background:transparent;}
 .check-row input[type="text"]:hover{border-color:transparent;}
 .check-row input[type="checkbox"]{flex:none;margin:0 3px;}

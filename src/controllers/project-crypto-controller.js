@@ -281,7 +281,7 @@
         step('guardar el proyecto');
         const data = Object.assign({nombre:d.nombre, createdAt:id === P.MAIN_ID ? 0 : now}, d.config || {},
           {enc:{v:PC.VERSION, mode:managed ? 'managed' : 'pw', pid:pid, kid:kid, kcv:check, createdAt:now}});
-        if(typeof d.color === 'number') data.color = d.color;
+        if(Workhub.models.ProjectTemplates.cleanColor(d.color) !== null) data.color = d.color;
         try{
           await projects.set(id, data);
         }catch(err){

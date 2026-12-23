@@ -16,6 +16,7 @@
                  con sub son las horas de esa subtarea; con absence es una incidencia y lleva
                  el id de su tipo)
      absences   [{id, name, color}]   tipos de incidencia añadidos a mano (los fijos van en ABSENCES)
+     absencecolors {id: color}     color elegido para una incidencia fija (sin él, el suyo)
      logged     {idTarea: true}    tareas ya registradas u omitidas (subtareas: «idTarea/idSubtarea»)
      taskhours  {idTarea: horas}   total por tarea (para la etiqueta de la tarjeta)
      taskprojects {idTarea: idProyecto}  proyecto fijado a mano a una tarea: sus horas van siempre ahí
@@ -27,7 +28,7 @@
   var MANIFEST = {
     id: 'workhub.smartgp',
     name: 'Smart GP',
-    version: '1.4.0',
+    version: '1.5.0',
     description: 'Al terminar una tarea o una subtarea, anota las horas, los días y el proyecto. Después míralo todo en un calendario por día y proyecto.',
     author: 'Kanlane',
     icon: 'clock',
@@ -81,7 +82,7 @@
     'Editar registro':'Edit entry', 'Registro eliminado':'Entry deleted',
     'Añade proyectos para agrupar tus horas (clientes, líneas de trabajo…).':'Add projects to group your hours (clients, lines of work…).',
     'Aún no hay proyectos. Crea el primero abajo.':'No projects yet. Create the first one below.',
-    'Nuevo proyecto':'New project', 'Añadir':'Add', 'Cambiar color':'Change color',
+    'Nuevo proyecto':'New project', 'Añadir':'Add', 'Cambiar color':'Change color', 'Cambiar color de {name}':'Change color of {name}',
     'Color del proyecto':'Project color',
     'Otro color':'Other color',
     'Smart GP: registrar horas':'Smart GP: log hours', 'Abrir Smart GP':'Open Smart GP',
@@ -119,7 +120,7 @@
   var wh = null;
   var now = new Date();
   var st = {
-    projects: [], absences: [], logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [],
+    projects: [], absences: [], absenceColors: {}, logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [],
     tasks: [], doneKeys: [],
     month: {y: now.getFullYear(), m: now.getMonth()}, selected: '', hidden: {},
     view: 'calendar', entries: [], armed: '', colorPicker: '', newColor: '', newName: ''
@@ -138,11 +139,15 @@
   function round2(n){ return Math.round(n * 100) / 100; }
   function fmt(h){ return round2(h).toLocaleString(WorkhubPlugin.locale, {maximumFractionDigits: 2}); }
   function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function isHex(c){ return /^#[0-9a-fA-F]{6}$/.test(c || ''); }
   function project(id){ return st.projects.filter(function(p){ return p.id === id; })[0] || null; }
   function projectName(id){ var p = project(id); return p ? p.name : tr('Sin proyecto'); }
   function projectColor(id){ var p = project(id); return p && /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : GRAY; }
   /* Incidencias: las fijas y las añadidas a mano. */
-  function absence(id){ return ABSENCES.concat(st.absences).filter(function(a){ return a.id === id; })[0] || null; }
+  function fixedAbsences(){
+    return ABSENCES.map(function(a){ return {id: a.id, name: a.name, color: isHex(st.absenceColors[a.id]) ? st.absenceColors[a.id] : a.color, base: a.color}; });
+  }
+  function absence(id){ return fixedAbsences().concat(st.absences).filter(function(a){ return a.id === id; })[0] || null; }
   function isFixed(id){ return ABSENCES.some(function(a){ return a.id === id; }); }
   function absenceName(id){ var a = absence(id); return a ? (isFixed(id) ? tr(a.name) : a.name) : tr('Incidencia'); }
   function itemColor(x){ return x && /^#[0-9a-fA-F]{6}$/.test(x.color) ? x.color : GRAY; }
@@ -275,8 +280,8 @@
 
   function loadBase(){
     var rev = prefsRev;
-    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', []), get('taskprojects', {})]).then(function(r){
-      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; if(rev === prefsRev) st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5]; st.taskProjects = r[6];
+    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', []), get('taskprojects', {}), get('absencecolors', {})]).then(function(r){
+      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; if(rev === prefsRev) st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5]; st.taskProjects = r[6]; st.absenceColors = r[7];
     });
   }
   function loadMonth(){
@@ -751,18 +756,22 @@
     return serial(function(){ return set('schedule', st.schedule); });
   }
 
-  /* Proyectos o, con la vista «absences», incidencias: las fijas (sin editar) y las propias. */
+  /* Proyectos o, con la vista «absences», incidencias: las fijas (solo cambia su color) y las propias. */
   function projectsView(){
     var abs = st.view === 'absences';
     var items = coll().list;
     var nameLabel = abs ? tr('Nombre de la incidencia') : tr('Nombre del proyecto');
     var newLabel = abs ? tr('Nueva incidencia') : tr('Nuevo proyecto');
-    var fixed = abs ? ABSENCES.map(function(a){
-      return '<div class="sg-proj-wrap"><div class="sg-proj is-fixed"><span class="sw" style="--c:' + a.color + '"></span><span class="nm">' + esc(tr(a.name)) + '</span><span class="hrs">' + a.id + '</span></div></div>';
+    var trigger = function(id, color, name){
+      return '<button type="button" class="sg-color-trigger" data-act="show-color" data-id="' + esc(id) + '" style="--c:' + color + '" aria-label="' + esc(tr('Cambiar color de {name}', {name: name})) + '" title="' + esc(tr('Cambiar color')) + '" aria-expanded="' + (st.colorPicker === id) + '"><span></span></button>';
+    };
+    var fixed = abs ? fixedAbsences().map(function(a){
+      return '<div class="sg-proj-wrap"><div class="sg-proj is-fixed">' + trigger(a.id, a.color, tr(a.name)) + '<span class="nm">' + esc(tr(a.name)) + '</span><span class="hrs">' + a.id + '</span></div>' +
+        (st.colorPicker === a.id ? colorChoices(a.id, a.color, a.base) : '') + '</div>';
     }).join('') : '';
     var rows = items.length ? items.map(function(p){
       var color = itemColor(p);
-      return '<div class="sg-proj-wrap"><div class="sg-proj"><button type="button" class="sg-color-trigger" data-act="show-color" data-id="' + esc(p.id) + '" style="--c:' + color + '" aria-label="' + esc(tr('Cambiar color')) + '" aria-expanded="' + (st.colorPicker === p.id) + '"><span></span></button>' +
+      return '<div class="sg-proj-wrap"><div class="sg-proj">' + trigger(p.id, color, p.name) +
         '<input class="wh-input" data-act="rename" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '" maxlength="160" aria-label="' + esc(nameLabel) + '">' +
         '<button type="button" class="sg-link is-muted" data-act="proj-del" data-id="' + esc(p.id) + '">' + (st.armed === p.id ? tr('¿Seguro?') : tr('Eliminar')) + '</button></div>' +
         (st.colorPicker === p.id ? colorChoices(p.id, color) : '') + '</div>';
@@ -777,10 +786,12 @@
 
   function colorLabel(){ return st.view === 'absences' ? tr('Color de la incidencia') : tr('Color del proyecto'); }
 
-  function colorChoices(id, selected){
-    var custom = !PALETTE.some(function(color){ return color.toLowerCase() === selected.toLowerCase(); });
+  /* base: el color propio de una incidencia fija, para poder volver a él. */
+  function colorChoices(id, selected, base){
+    var palette = base && PALETTE.indexOf(base) === -1 ? [base].concat(PALETTE) : PALETTE;
+    var custom = !palette.some(function(color){ return color.toLowerCase() === selected.toLowerCase(); });
     return '<div class="sg-color-options" role="group" aria-label="' + esc(colorLabel()) + '">' +
-      PALETTE.map(function(color){
+      palette.map(function(color){
         return '<button type="button" class="sg-color-choice' + (color.toLowerCase() === selected.toLowerCase() ? ' is-selected' : '') + '" style="--c:' + color + '" data-act="choose-color" data-id="' + esc(id) + '" data-color="' + color + '" aria-label="' + color + '" aria-pressed="' + (color.toLowerCase() === selected.toLowerCase()) + '"></button>';
       }).join('') +
       '<label class="sg-color-custom' + (custom ? ' is-selected' : '') + '" style="--c:' + selected + '"><span class="sg-custom-dot"></span><span>' + tr('Otro color') + '</span><input type="color" data-act="custom-color" data-id="' + esc(id) + '" value="' + selected + '" aria-label="' + esc(tr('Otro color')) + '"></label></div>';
@@ -805,10 +816,15 @@
   }
 
   function saveProjectColor(id, color){
-    var p = item(id);
+    if(!isHex(color)) return;
     var c = coll();
-    if(!p || !/^#[0-9a-fA-F]{6}$/.test(color)) return;
-    p.color = color;
+    var p = item(id);
+    if(st.view === 'absences' && isFixed(id)){
+      var base = ABSENCES.filter(function(a){ return a.id === id; })[0].color;
+      if(color.toLowerCase() === base.toLowerCase()) delete st.absenceColors[id]; else st.absenceColors[id] = color;
+      c = {key: 'absencecolors', list: st.absenceColors};
+    } else if(p) p.color = color;
+    else return;
     st.colorPicker = '';
     render();
     serial(function(){ return set(c.key, c.list); }).then(refresh).catch(function(err){ wh.ui.toast(err.message || 'Error', {type:'error'}); });

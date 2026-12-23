@@ -170,11 +170,11 @@
 }
 
 /* ---------- Copia de seguridad ---------- */
-#viewData{max-width:860px;}
 /* ---------- Copia de seguridad ----------
    Mismo patrón que Ajustes: grupos con título y explicación, y dentro paneles sólidos
    con borde fino. Arriba, exportar e importar en dos paneles; debajo, las versiones. */
-.backup{max-width:760px;padding-top:4px;}
+.backup{max-width:860px;padding-top:4px;}
+.backup .settings-group h2{font-size:16px;letter-spacing:-0.015em;}
 .data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
 .backup-tiles{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;}
 .backup-tile{
@@ -187,7 +187,7 @@
   border-radius:var(--r-xl);
   box-shadow:var(--shadow-sm);
 }
-.backup-tile h3{font-size:13.5px;font-weight:600;letter-spacing:-0.01em;margin:14px 0 2px;}
+.backup-tile h3{font-size:13.5px;font-weight:600;letter-spacing:-0.01em;margin:0 0 2px;}
 .backup-tile p{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 16px;}
 .backup-tile-actions{display:flex;flex-wrap:wrap;gap:8px;}
 /* Resultado de exportar, importar o guardar una versión. */

@@ -147,7 +147,7 @@
 .label-add:hover{color:var(--ink);border-color:var(--ink-faint);}
 .label-new{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}
 .label-new input{flex:1 1 160px;}
-.label-colors{display:flex;gap:6px;}
+.label-colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .card-labels,.card-prs,.tv-chips{display:flex;flex-wrap:wrap;gap:5px;}
 .card-labels{margin-top:7px;}
 .card-prs{margin-top:7px;}

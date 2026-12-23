@@ -111,9 +111,12 @@
           <button type="button" class="btn btn-ghost btn-sm" id="btnTaskFilterClear">Quitar filtros</button>
         </div>
       </div>
-      <button type="button" class="icon-only" id="btnTaskSelect" aria-label="Seleccionar tareas" title="Seleccionar varias tareas" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg></button>
-      <button type="button" class="icon-only" id="btnArchive" aria-label="Archivados" title="Tareas y columnas archivadas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3z"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/></svg></button>
-      <button type="button" class="icon-only" id="btnAutomations" aria-label="Automatizaciones" title="Automatizaciones" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+      <button type="button" class="icon-only" id="btnTasksMore" aria-label="Más opciones" title="Más opciones" aria-haspopup="menu" aria-expanded="false" aria-controls="tasksMenu"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+      <div class="dd-menu project-menu" id="tasksMenu" role="menu" aria-labelledby="btnTasksMore" popover="auto">
+        <button type="button" class="dd-option" id="btnTaskSelect" role="menuitemcheckbox" aria-checked="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg><span class="dd-text">Seleccionar tareas</span></button>
+        <button type="button" class="dd-option" id="btnArchive" role="menuitem" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3z"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/></svg><span class="dd-text">Archivados</span></button>
+        <button type="button" class="dd-option" id="btnAutomations" role="menuitem" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span class="dd-text">Automatizaciones</span></button>
+      </div>
       <button class="btn btn-primary" id="btnNew"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva tarea</button>
     </div>
   </header>
@@ -272,6 +275,7 @@
 <script src="../src/views/sumi.js"></script>
 <script src="../src/views/dropdown.js"></script>
 <script src="../src/views/client-select.js"></script>
+<script src="../src/views/more-menu.js"></script>
 <script src="../src/views/board-view.js"></script>
 <script src="../src/views/task-list-view.js"></script>
 <script src="../src/views/task-detail-view.js"></script>

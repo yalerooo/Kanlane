@@ -62,6 +62,7 @@
         const b = closest(ev.target, '.swatch');
         if(b) handler(b.getAttribute('data-accent'));
       });
+      Workhub.views.colorAny.bind(this.swatches, (color, done) => { if(done) handler(color); });
     }
 
     bindTheme(handler){
@@ -114,7 +115,7 @@
         const sel = a.key === currentAccent;
         return '<button type="button" class="swatch" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '" data-accent="' + a.key + '" style="--sw:' + a.solid + ';--sw-d:' + (a.solidD || a.solid) + '">' +
           '<span class="swatch-dot" aria-hidden="true"></span>' + esc(a.name) + '</button>';
-      }).join('');
+      }).join('') + Workhub.views.colorAny.html((accents.find((a) => a.key === currentAccent) || {solid:currentAccent}).solid, Workhub.views.colorAny.isHex(currentAccent));
       this.langSegment.querySelectorAll('button').forEach((b) => {
         b.setAttribute('aria-checked', b.getAttribute('data-lang-choice') === Workhub.i18n.lang ? 'true' : 'false');
       });

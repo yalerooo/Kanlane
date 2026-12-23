@@ -269,6 +269,7 @@ async function slowStart(browser){
     assert.equal(auto.log.length, 1, 'una sola línea en la actividad: ' + JSON.stringify(auto.log));
     assert.match(auto.log[0], /^activity:Automatización «Prueba de regla»: añadió la subtarea «Revisar», puso la fecha límite el /);
     assert.deepEqual(auto.saved, ['Prueba de regla'], 'las reglas sobreviven a volver a cargarlas');
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnAutomations').click();
     await page.locator('#autoBody .auto-rule').filter({hasText:'Prueba de regla'}).waitFor();
     await page.locator('#btnAutoClose').click();

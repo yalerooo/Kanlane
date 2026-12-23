@@ -1,6 +1,6 @@
 /* Calendario mensual, agenda del día y diálogos de reunión. */
 (function(){
-  const {esc, closest, PLUS_ICON} = Workhub.utils.html;
+  const {esc, closest, colorStyle, PLUS_ICON} = Workhub.utils.html;
   const {ymd, todayYmd, parseYmd, capitalize, longDay, fmtDate, fmtRange} = Workhub.utils.dates;
   const {safeUrl, platformOf} = Workhub.utils.urls;
   const {copyWithFeedback, showMessage, bindDragAndDrop, consumeDragClick} = Workhub.utils.ui;
@@ -403,7 +403,7 @@
   /* Punto del evento: el color del cliente si lo tiene; si no, el de su etapa. */
   function dotStyle(cliente, fallback){
     return cliente && Workhub.clientsEnabled !== false
-      ? '--c:hsl(' + clientColors.hueOf(cliente) + ' 62% var(--chip-dot-l))'
+      ? colorStyle(clientColors.hueOf(cliente)) + ';--c:var(--cc, hsl(var(--h) 62% var(--chip-dot-l)))'
       : '--c:' + fallback;
   }
 
@@ -449,7 +449,7 @@
 
   function clientMeta(cliente){
     if(!cliente || Workhub.clientsEnabled === false) return '';
-    return '<i class="client-dot" style="--h:' + clientColors.hueOf(cliente) + '"></i><span translate="no">' + esc(cliente) + '</span>';
+    return '<i class="client-dot" style="' + colorStyle(clientColors.hueOf(cliente)) + '"></i><span translate="no">' + esc(cliente) + '</span>';
   }
 
   /* when: fecha corta para «Próximamente»; sin ella, la hora de la reunión. */

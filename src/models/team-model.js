@@ -273,7 +273,7 @@
       let created = false;
 
       step('Creando el equipo…');
-      return this.projects.createTeam(project.nombre, typeof project.color === 'number' ? project.color : null, config, tid).then(() => {
+      return this.projects.createTeam(project.nombre, Workhub.models.ProjectTemplates.cleanColor(project.color), config, tid).then(() => {
         created = true;
         if(!encrypted) return null;
         phase = 'guardar la clave del equipo';

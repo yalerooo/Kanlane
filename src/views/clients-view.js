@@ -6,7 +6,7 @@
    - Diálogo de cliente: crear uno nuevo o editar su nombre y su color (y eliminarlo).
    Las personas de contacto se ven en su propio diálogo (contacts-view.js). */
 (function(){
-  const {esc, closest, initials, hueFor, iconSpan} = Workhub.utils.html;
+  const {esc, closest, initials, hueFor, hueHex, colorStyle, paintColor, iconSpan} = Workhub.utils.html;
   const {fmtDate, parseYmd, todayYmd} = Workhub.utils.dates;
   const TaskModel = Workhub.models.TaskModel;
   const clientColors = Workhub.views.clientColors;
@@ -17,13 +17,11 @@
   const BACK_ICON = svg(16, '<path d="M15 18l-6-6 6-6"/>');
   const MAIL_ICON = svg(14, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>');
   const PHONE_ICON = svg(14, '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>');
-  const BOARD_ICON = svg(15, '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>');
   const USER_ICON = svg(15, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
+  const CAL_SMALL = svg(13, '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
   const ARROW_ICON = svg(14, '<path d="M7 17L17 7M8 7h9v9"/>');
-  const LOCK_ICON = svg(15, '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
   const CHECK_ICON = svg(15, '<path d="M20 6L9 17l-5-5"/>');
   const CAL_ICON = svg(15, '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
-  const CAL_SMALL = svg(13, '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
   const $ = (id) => document.getElementById(id);
   const t = (text, params) => Workhub.t(text, params);
 
@@ -97,6 +95,11 @@
         const hue = btn.getAttribute('data-hue');
         this.dlgHue = hue === '' ? null : +hue;
         this._paintColors();
+        this._paintPreview();
+      });
+      Workhub.views.colorAny.bind(this.fColors, (color, done) => {
+        this.dlgHue = color;
+        if(done) this._paintColors();
         this._paintPreview();
       });
     }
@@ -190,7 +193,7 @@
     openDialog(o){
       this.dlgMode = o.mode;
       this.dlgColors = o.colors || [];
-      this.dlgHue = typeof o.hue === 'number' ? o.hue : null;
+      this.dlgHue = o.hue;
       this.dlgTitle.textContent = t(o.mode === 'edit' ? 'Editar cliente' : 'Nuevo cliente');
       this.fName.value = o.name || '';
       this.btnSave.textContent = t(o.mode === 'edit' ? 'Guardar' : 'Crear cliente');
@@ -231,13 +234,14 @@
         '<button type="button" class="color-swatch' + (extra || '') + (selected ? ' is-selected' : '') + '" role="radio" aria-checked="' + selected + '" data-hue="' + (hue === null ? '' : hue) + '" style="--h:' + (hue === null ? auto : hue) + '" title="' + esc(t(label)) + '" aria-label="' + esc(t(label)) + '">' + (selected ? CHECK_SMALL : '') + '</button>';
       this.fColors.innerHTML = swatch(null, 'Automático', this.dlgHue === null, ' is-auto') +
         '<span class="color-sep" aria-hidden="true"></span>' +
-        this.dlgColors.map((c) => swatch(c.hue, c.name, this.dlgHue === c.hue)).join('');
+        this.dlgColors.map((c) => swatch(c.hue, c.name, this.dlgHue === c.hue)).join('') +
+        Workhub.views.colorAny.html(typeof this.dlgHue === 'string' ? this.dlgHue : hueHex(this.dlgHue === null ? auto : this.dlgHue), typeof this.dlgHue === 'string');
     }
 
     /* Cómo se verá el cliente: sus iniciales sobre su color. */
     _paintPreview(){
       const name = this.fName.value.trim();
-      this.fPreview.style.setProperty('--h', this.dlgHue === null ? hueFor(name || 'A') : this.dlgHue);
+      paintColor(this.fPreview, this.dlgHue === null ? hueFor(name || 'A') : this.dlgHue);
       this.fPreview.textContent = name ? initials(name) : '?';
       const auto = this.fColors.querySelector('.is-auto');
       if(auto) auto.style.setProperty('--h', hueFor(name || 'A'));
@@ -269,8 +273,6 @@
       this.filters.parentNode.hidden = !!open || !state.hasAny;
 
       if(open){
-        /* El color del cliente, para todo el perfil (los iconos de las cifras lo usan). */
-        this.detail.style.setProperty('--h', open.client ? clientColors.hueOf(open.nombre) : 220);
         this.detail.innerHTML = this._profileHtml(open, state);
         Workhub.views.extensions.fillSlots(this.detail);
         const key = open.id + '/' + state.tab;
@@ -342,11 +344,11 @@
 
       const meta = orphan
         ? '<p class="cl-hero-note">' + esc(t('Contactos cuyo cliente ya no existe. Edítalos para asignarles uno.')) + '</p>'
-        : '<p class="cl-hero-meta">' + [sinceText(e.client), e.stats.total ? t(plural(e.stats.total, 'tarea', 'tareas')) + ' ' + t('en total') : t('Sin tareas todavía')].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</p>';
+        : '<p class="cl-hero-meta">' + [sinceText(e.client), e.stats.total ? t(plural(e.stats.total, 'tarea', 'tareas')) + ' ' + t('en total') : t('Sin tareas todavía')].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join(' · ') + '</p>';
 
       const hero =
         '<div class="cl-top"><button type="button" class="cl-back" data-action="back">' + BACK_ICON + '<span>' + esc(t('Clientes')) + '</span></button></div>' +
-        '<header class="cl-hero' + (orphan ? ' is-orphan' : '') + '"' + (orphan ? '' : ' style="--h:' + hue + '"') + '>' +
+        '<header class="cl-hero' + (orphan ? ' is-orphan' : '') + '"' + (orphan ? '' : ' style="' + colorStyle(hue) + '"') + '>' +
           '<div class="cl-hero-main">' +
             '<span class="avatar is-square' + (orphan ? ' is-lock' : '') + '" aria-hidden="true">' + (orphan ? '?' : esc(initials(e.nombre))) + '</span>' +
             '<div class="cl-hero-text"><h2 translate="no">' + esc(e.nombre) + '</h2>' + meta + '</div>' +
@@ -373,21 +375,17 @@
       let panel;
       if(tab === 'overview'){
         /* Cifras: solo las que salen de datos que la app ya tiene. Las que llevan a algún sitio son botones. */
-        const cell = (icon, label, valueHtml, subHtml, attrs) =>
+        const cell = (label, valueHtml, subHtml, attrs) =>
           '<' + (attrs ? 'button type="button"' + attrs : 'div') + ' class="cl-metric' + (attrs ? ' is-link' : '') + '">' +
-          '<span class="cl-metric-ic" aria-hidden="true">' + icon + '</span>' +
-          '<span class="cl-metric-text"><small>' + esc(t(label)) + '</small><b>' + valueHtml + '</b>' + (subHtml || '') + '</span>' +
+          '<small>' + esc(t(label)) + '</small><b>' + valueHtml + '</b>' + (subHtml || '') +
           '</' + (attrs ? 'button' : 'div') + '>';
-        const progress = total
-          ? '<span class="cl-progress" role="img" aria-label="' + esc(t('{n} de {total} completadas', {n:done, total:total})) + '"><i style="width:' + Math.round(done / total * 100) + '%"></i></span>'
-          : '';
         const next = meetings[0];
         const metrics =
           '<div class="cl-metrics">' +
-          cell(BOARD_ICON, 'Tareas abiertas', String(e.stats.open || 0), overdue ? '<em class="is-late">' + esc(t(plural(overdue, 'vencida', 'vencidas'))) + '</em>' : '<em>' + esc(t(e.stats.open ? 'Al día' : 'Nada pendiente')) + '</em>', ' data-action="tab" data-tab="tasks"') +
-          cell(CHECK_ICON, 'Completadas', done + (total ? '<span>' + esc(t('de {total}', {total:total})) + '</span>' : ''), progress || '<em>' + esc(t('Sin tareas todavía')) + '</em>') +
-          cell(CAL_ICON, 'Próxima reunión', '<span class="is-text">' + esc(meetingText(next)) + '</span>', next ? '<em translate="no">' + esc(next.title || '') + '</em>' : '<em>' + esc(t('Nada en la agenda')) + '</em>', ' data-action="tab" data-tab="meetings"') +
-          cell(LOCK_ICON, 'Contraseñas', String(e.vaultCount || 0), '<em>' + esc(t(e.vaultCount ? 'Guardadas en el cofre' : 'Ninguna guardada')) + '</em>', ' data-action="view-vault" title="' + esc(t('Ver contraseñas')) + '"') +
+          cell('Tareas abiertas', String(e.stats.open || 0), overdue ? '<em class="is-late">' + esc(t(plural(overdue, 'vencida', 'vencidas'))) + '</em>' : '<em>' + esc(t(e.stats.open ? 'Al día' : 'Nada pendiente')) + '</em>', ' data-action="tab" data-tab="tasks"') +
+          cell('Completadas', String(done), '<em>' + esc(total ? t('de {total}', {total:total}) : t('Sin tareas todavía')) + '</em>') +
+          cell('Próxima reunión', esc(meetingText(next)), next ? '<em translate="no">' + esc(next.title || '') + '</em>' : '<em>' + esc(t('Nada en la agenda')) + '</em>', ' data-action="tab" data-tab="meetings"') +
+          cell('Contraseñas', String(e.vaultCount || 0), '<em>' + esc(t(e.vaultCount ? 'Guardadas en el cofre' : 'Ninguna guardada')) + '</em>', ' data-action="view-vault" title="' + esc(t('Ver contraseñas')) + '"') +
           '</div>' +
           '<div class="crm-shortcuts"><div class="ext-slot" data-ext-slot="client.actions" data-ext-context="' + esc(JSON.stringify({clientId:e.id, cliente:e.nombre})) + '" hidden></div></div>';
         const top = open.slice(0, 5);
@@ -449,38 +447,30 @@
     }
   }
 
-  /* Tarjeta de un cliente en la portada. */
+  /* Tarjeta de un cliente en la portada: quién es, qué tiene pendiente, cuándo es su próxima
+     reunión y sus personas. */
   function cardHtml(e, q){
     const orphan = !e.client;
-    const hue = orphan ? 0 : clientColors.hueOf(e.nombre);
     const late = orphan ? 0 : lateCount(e);
-    const total = e.stats.total || 0, done = Math.max(0, total - (e.stats.open || 0));
     const next = (e.meetings || [])[0];
     let sub;
     if(q && e.matches && !e.nameMatch) sub = esc(t(plural(e.matches, 'contacto coincide', 'contactos coinciden')));
     else sub = esc(t(e.contacts.length ? plural(e.contacts.length, 'contacto', 'contactos') : 'Sin contactos')) +
       (e.vaultCount ? ' · ' + esc(t(plural(e.vaultCount, 'contraseña', 'contraseñas'))) : '');
-    const stack = e.contacts.slice(0, 3).map((c) => '<span class="avatar" style="--h:' + hueFor(c.nombre || '') + '" title="' + esc(c.nombre || '') + '">' + esc(initials(c.nombre)) + '</span>').join('') +
-      (e.contacts.length > 3 ? '<span class="avatar is-more">+' + (e.contacts.length - 3) + '</span>' : '');
     const work = orphan
-      ? '<p class="cl-card-work is-muted">' + esc(t('Contactos cuyo cliente ya no existe.')) + '</p>'
-      : '<p class="cl-card-work' + (e.stats.open ? '' : ' is-muted') + '">' +
-          (e.stats.open
-            ? '<b>' + e.stats.open + '</b><span>' + esc(t(e.stats.open === 1 ? 'tarea abierta' : 'tareas abiertas')) + '</span>' +
-              (late ? '<span class="pill is-late">' + esc(t(plural(late, 'vencida', 'vencidas'))) + '</span>' : '')
-            : '<span>' + esc(t(total ? 'Todo al día' : 'Sin tareas todavía')) + '</span>') +
-        '</p>' +
-        '<span class="cl-progress" aria-hidden="true"><i style="width:' + (total ? Math.round(done / total * 100) : 0) + '%"></i></span>';
-    return '<button type="button" class="cl-card' + (orphan ? ' is-orphan' : '') + '" role="listitem" data-client="' + esc(e.id) + '"' + (orphan ? '' : ' style="--h:' + hue + '"') + '>' +
-      '<span class="cl-card-head">' +
-        '<span class="avatar is-square' + (orphan ? ' is-lock' : '') + '" aria-hidden="true">' + (orphan ? '?' : esc(initials(e.nombre))) + '</span>' +
-        '<span class="cl-card-title"><strong translate="no">' + (orphan ? esc(t(e.nombre)) : highlight(e.nombre, q)) + '</strong><small>' + sub + '</small></span>' +
-      '</span>' +
-      '<span class="cl-card-body">' + work + '</span>' +
-      '<span class="cl-card-foot">' +
-        '<span class="cl-card-next' + (next ? '' : ' is-muted') + '">' + CAL_SMALL + '<span>' + esc(orphan ? '—' : meetingText(next)) + '</span></span>' +
-        '<span class="cl-stack" aria-hidden="true">' + stack + '</span>' +
-      '</span>' +
+      ? '<span class="cl-card-work is-muted">' + esc(t('Contactos cuyo cliente ya no existe.')) + '</span>'
+      : '<span class="cl-card-work' + (e.stats.open ? '' : ' is-muted') + '">' +
+          '<span>' + esc(e.stats.open ? t(plural(e.stats.open, 'abierta', 'abiertas')) : t(e.stats.total ? 'Todo al día' : 'Sin tareas todavía')) + '</span>' +
+          (late ? '<span class="pill is-late">' + esc(t(plural(late, 'vencida', 'vencidas'))) + '</span>' : '') +
+        '</span>';
+    const stack = e.contacts.slice(0, 3).map((c) => '<span class="avatar" title="' + esc(c.nombre || '') + '">' + esc(initials(c.nombre)) + '</span>').join('') +
+      (e.contacts.length > 3 ? '<span class="avatar">+' + (e.contacts.length - 3) + '</span>' : '');
+    return '<button type="button" class="cl-card' + (orphan ? ' is-orphan' : '') + '" role="listitem" data-client="' + esc(e.id) + '">' +
+      '<span class="cl-card-head"><span class="avatar is-square' + (orphan ? ' is-lock' : '') + '"' + (orphan ? '' : ' style="' + colorStyle(clientColors.hueOf(e.nombre)) + '"') + ' aria-hidden="true">' + (orphan ? '?' : esc(initials(e.nombre))) + '</span>' +
+      '<span class="cl-card-title"><strong translate="no">' + (orphan ? esc(t(e.nombre)) : highlight(e.nombre, q)) + '</strong><small>' + sub + '</small></span></span>' +
+      work +
+      '<span class="cl-card-foot"><span class="cl-card-next' + (next ? '' : ' is-muted') + '">' + CAL_SMALL + '<span>' + esc(orphan ? '—' : meetingText(next)) + '</span></span>' +
+        '<span class="cl-stack" aria-hidden="true">' + stack + '</span></span>' +
       '</button>';
   }
 

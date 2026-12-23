@@ -123,7 +123,7 @@
 .select-bar[hidden]{display:none;}
 .select-count{font-size:13px;font-weight:600;color:var(--ink);}
 .select-hint{font-size:12.5px;color:var(--ink-faint);}
-#btnTaskSelect[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);}
+#btnTaskSelect[aria-checked="true"]{background:var(--accent-soft);font-weight:550;}
 .card:active{cursor:grabbing;}
 /* Al agarrarla: la tarjeta se levanta (crece un poco, se ladea y gana sombra). La imagen que
    sigue al cursor se toma en ese momento, así que se arrastra ya levantada. El gesto cabe en

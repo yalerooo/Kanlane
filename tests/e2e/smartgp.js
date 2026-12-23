@@ -122,6 +122,26 @@ async function ready(){
     const panel = page.frameLocator('#sgPanel');
     await panel.locator('.sg-entry').filter({hasText:'Lanzar la web · Maquetar'}).waitFor({timeout:20000});
     assert.equal(await panel.locator('.sg-entry').filter({hasText:'Lanzar la web · Maquetar'}).locator('.hrs').innerText(), '1,5 h');
+    /* Incidencias: también las fijas admiten cualquier color, que se guarda y se puede deshacer. */
+    await panel.locator('[data-act="absences"]').first().click();
+    const vac = panel.locator('.sg-proj-wrap').filter({hasText:'Vacaciones'});
+    const vacColor = () => vac.locator('.sg-color-trigger').evaluate((b) => b.style.getPropertyValue('--c').toUpperCase());
+    assert.equal(await vacColor(), '#0E9AA7');
+    await vac.locator('.sg-color-trigger').click();
+    if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS + '/smartgp-incidencias.png'});
+    await vac.locator('input[type="color"]').fill('#123456');
+    await panel.locator('.sg-color-trigger[data-id="VA"][style*="#123456"]').waitFor();
+    /* Al volver a abrir el plugin, sigue. */
+    await page.waitForTimeout(500);
+    await page.evaluate(() => Workhub.app.controllers.plugins.close());
+    await page.evaluate(async () => { Workhub.app.navigate('plugins'); await Workhub.app.controllers.plugins.open('workhub.smartgp'); });
+    await page.waitForFunction(() => { const x = Workhub.app.controllers.plugins.active; if(x && x.frame.iframe) x.frame.iframe.id = 'sgPanel'; return !!(x && x.frame.ready); }, null, {timeout:20000});
+    await panel.locator('[data-act="absences"]').first().click();
+    await panel.locator('.sg-color-trigger[data-id="VA"][style*="#123456"]').waitFor();
+    await vac.locator('.sg-color-trigger').click();
+    await vac.locator('[data-color="#0E9AA7"]').click();
+    await panel.locator('.sg-color-trigger[data-id="VA"][style*="#0E9AA7"]').waitFor();
+    await panel.locator('[data-act="back"]').click();
     const opt = panel.locator('.sg-opt input');
     assert.equal(await opt.isChecked(), true, 'preguntar al completar una subtarea viene activado');
     await opt.uncheck();
@@ -134,7 +154,7 @@ async function ready(){
     assert.equal(await form.isVisible(), false, 'con la opción apagada no pregunta');
 
     assert.deepEqual(errors, [], 'sin excepciones JavaScript');
-    console.log('OK   Smart GP: horas por subtarea, desde la ficha y con la pregunta al completarla');
+    console.log('OK   Smart GP: horas por subtarea, desde la ficha y con la pregunta al completarla; color de las incidencias');
   }finally{
     await browser.close();
   }

@@ -254,18 +254,8 @@
       /* Navegación: la del plugin para este proyecto o, si no la fija, la de Ajustes. */
       settings.view.applyNav(v.nav || settings.model.nav);
       if(v.accent){
-        const hex = v.accent;
-        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
-        const ink = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#0A0A0C' : '#FFFFFF';
-        const set = (k, val) => root.style.setProperty(k, val);
-        set('--acc-solid-l', hex); set('--acc-solid-d', hex);
-        set('--acc-ink-l', ink); set('--acc-ink-d', ink);
-        set('--acc-text-l', 'color-mix(in srgb, ' + hex + ' 80%, #000)');
-        set('--acc-text-d', 'color-mix(in srgb, ' + hex + ' 60%, #fff)');
-        set('--acc-soft-l', 'color-mix(in srgb, ' + hex + ' 10%, transparent)');
-        set('--acc-soft-d', 'color-mix(in srgb, ' + hex + ' 16%, transparent)');
-        /* El velo del fondo sigue al acento elegido. */
-        set('--hue-a', hex); set('--hue-b', hex);
+        /* El mismo cálculo que un color propio de Ajustes; el velo del fondo también lo sigue. */
+        settings.view.applyAccent(Workhub.models.SettingsModel.customAccent(v.accent));
       }
       const radius = RADII[v.radius];
       ['sm', 'md', 'lg', 'xl'].forEach((k) => {

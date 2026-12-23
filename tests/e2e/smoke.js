@@ -460,6 +460,7 @@ async function newProject(page, name){
     await page.locator('#taskTimeline [data-scale="week"]').click();
 
     /* Campos personalizados: definir, rellenar con validación, ver en la tarjeta y borrar con aviso. */
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnFields').click();
     await page.locator('#dlgFields').waitFor({state:'visible'});
     await page.locator('#cfNewName').fill('Horas');
@@ -491,6 +492,7 @@ async function newProject(page, name){
     await page.locator('#calDay .agenda-item').filter({hasText:'Vence hoy'}).waitFor();
     assert.equal(await page.locator('.cal-chip.is-span').filter({hasText:'Vence dentro de un mes'}).count(), 0);
     await page.locator('#tabTasks').click();
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnFields').click();
     await page.locator('#cfList [data-act="del"]').click();
     assert.match(await page.locator('#confirmText').textContent(), /«Horas».*1 tarea/);
@@ -519,7 +521,15 @@ async function newProject(page, name){
     await cardOf('Borrar D').waitFor();
     const selectedNames = () => page.locator('.card.is-selected h3').allTextContents();
     const countText = () => page.locator('#taskSelectCount').textContent();
+    /* «Más opciones»: el menú se abre con el foco en la primera, se recorre con las flechas y Escape vuelve al botón. */
+    await page.locator('#btnTasksMore').click();
     assert.equal(await page.locator('#btnTaskSelect').isVisible(), true);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'btnTaskSelect');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'btnArchive');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#tasksMenu').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'btnTasksMore');
     assert.equal(await page.locator('#taskSelectBar').isVisible(), false, 'la barra no sale hasta que se selecciona');
     /* Ctrl + clic marca la tarea sin abrirla, y entra en el modo selección. */
     await cardOf('Borrar A').click({modifiers:['Control']});
@@ -528,7 +538,7 @@ async function newProject(page, name){
     assert.equal(await countText(), '1 tarea seleccionada');
     assert.equal(await cardOf('Borrar A').getAttribute('aria-pressed'), 'true');
     assert.equal(await cardOf('Borrar B').getAttribute('aria-pressed'), 'false', 'las demás dicen que no están marcadas');
-    assert.equal(await page.locator('#btnTaskSelect').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#btnTaskSelect').getAttribute('aria-checked'), 'true');
     /* Mayús + clic marca el tramo. */
     await cardOf('Borrar C').click({modifiers:['Shift']});
     assert.deepEqual(await selectedNames(), ['Borrar A', 'Borrar B', 'Borrar C']);
@@ -587,6 +597,7 @@ async function newProject(page, name){
     await page.waitForFunction((n) => document.querySelectorAll('.card').length === n, before + 4);
     await page.locator('.toast').filter({hasText:'Tareas restauradas'}).waitFor();
     /* Con el botón de la barra, y Escape para salir sin tocar nada. */
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnTaskSelect').click();
     assert.equal(await page.locator('#taskSelectBar').isVisible(), true);
     await cardOf('Borrar C').click();
@@ -601,6 +612,7 @@ async function newProject(page, name){
     /* En móvil cabe, y se limpia lo de esta prueba eliminándolo todo de una vez. */
     const wide = page.viewportSize();
     await page.setViewportSize({width:375, height:812});
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnTaskSelect').click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'la barra de selección no desborda en móvil');
     await page.setViewportSize(wide);

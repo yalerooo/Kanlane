@@ -15,7 +15,9 @@
   var COLOR_VARS = {gray:'var(--st-pend)', blue:'var(--st-proc)', orange:'var(--st-wait)', green:'var(--st-done)', red:'var(--danger)', violet:'var(--meet)'};
   function colorOf(key){
     var st = statuses.filter(function(s){ return s.key === key; })[0];
-    return COLOR_VARS[st && st.color] || COLOR_VARS.gray;
+    var color = st && st.color;
+    /* Una etapa también puede llevar un color propio (#RRGGBB). */
+    return /^#[0-9a-f]{6}$/i.test(color || '') ? color : COLOR_VARS[color] || COLOR_VARS.gray;
   }
   /* Una tarea está terminada si su etapa es una de las marcadas como final. */
   function isDone(t){

@@ -107,7 +107,6 @@ body.project-locked .main-inner > .page-head{display:none !important;}
   font-variant-numeric:tabular-nums;
 }
 .tab-count:empty{display:none;}
-.tab-count.is-alert{color:var(--late);}
 
 .sidebar-foot{
   margin-top:auto;
@@ -208,7 +207,7 @@ header.page-head{
 }
 .chip:hover{background:var(--hover);color:var(--ink);}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);}
-.chip .client-dot{width:8px;height:8px;border-radius:3px;background:hsl(var(--h) 62% var(--chip-dot-l));flex:none;}
+.chip .client-dot{width:8px;height:8px;border-radius:3px;background:var(--cc, hsl(var(--h) 62% var(--chip-dot-l)));flex:none;}
 
 /* ---------- Navegación arriba (Ajustes → Apariencia) ----------
    La misma barra, tumbada: marca, proyecto, secciones en línea y la cuenta a la

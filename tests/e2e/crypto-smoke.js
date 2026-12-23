@@ -174,6 +174,7 @@ function assertSealed(res, what){
     await page.locator('.card').filter({hasText:'Descripción reservada'}).waitFor();
 
     /* ---------- un proyecto cifrado no admite tareas por correo: lo dice la pantalla y lo impone el servidor ---------- */
+    await page.locator('#btnTasksMore').click();
     await page.locator('#btnAutomations').click();
     await page.locator('#autoBody .cap').getByText('Este proyecto tiene cifrado total y no admite tareas por correo.').waitFor({timeout:30000});
     await page.locator('#autoBody .cap').getByText('Un correo llega sin cifrar al servidor de Kanlane, que no tiene la clave del proyecto').waitFor();

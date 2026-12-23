@@ -257,7 +257,8 @@ span.tt-chips,span.tt-people{padding:0 6px;}
 .cf-option input{flex:1;min-width:0;}
 .cf-new{display:grid;grid-template-columns:1fr 190px auto;align-items:end;gap:10px;}
 .cf-new .field{margin:0;min-width:0;}
-.cf-new .btn{height:36px;white-space:nowrap;}
+.cf-new .btn{height:var(--ctl-h, 32px);white-space:nowrap;}
+.cf-new + .field-help{margin-top:10px;}
 
 @media (max-width:700px){
   .tml-grid{--label-w:124px;}

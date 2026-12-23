@@ -125,6 +125,9 @@ jobs:
       - name: Smart GP, horas por subtarea
         if: ${{ !cancelled() }}
         run: node tests/e2e/smartgp.js
+      - name: Color libre en todos los selectores
+        if: ${{ !cancelled() }}
+        run: node tests/e2e/colors.js
       - name: Instalar emuladores de Firebase
         if: ${{ !cancelled() }}
         run: npm ci --prefix tests/rules --no-audit --no-fund

@@ -125,6 +125,10 @@
         this.cover = kind === 'color' ? {color:value} : kind === 'asset' ? {asset:value} : null;
         this._renderCover();
       });
+      Workhub.views.colorAny.bind(this.coverEl, (color, done) => {
+        this.cover = {color:color};
+        if(done) this._renderCover();
+      });
 
       this._bindLocalUi();
       this._bindLabels();
@@ -141,6 +145,7 @@
       this.coverEl.innerHTML =
         option('none', '', !this.cover, 'cover-none', Workhub.t('Sin portada'), '<span>' + esc(Workhub.t('Sin portada')) + '</span>') +
         Workhub.models.ProjectTemplates.COLORS.map((c) => option('color', c.key, cur.color === c.key, 'stage-color is-lg', Workhub.t(c.name), '', ' style="--c:' + c.dot + '"')).join('') +
+        Workhub.views.colorAny.html(cur.color ? Workhub.models.ProjectTemplates.colorOf(cur.color).dot : '', Workhub.views.colorAny.isHex(cur.color)) +
         images.map((id, i) => {
           const src = platform.assetUrlNow(id);
           return option('asset', id, cur.asset === id, 'cover-thumb', Workhub.t('Imagen {n}', {n:i + 1}),
@@ -183,6 +188,11 @@
         if(!b) return;
         this.newColor = b.getAttribute('data-color');
         this._renderLabelColors();
+      });
+      /* Las etiquetas guardan el color sin la almohadilla, como GitHub. */
+      Workhub.views.colorAny.bind(this.labelColors, (color, done) => {
+        this.newColor = color.slice(1).toLowerCase();
+        if(done) this._renderLabelColors();
       });
       const create = () => {
         const name = this.labelName.value.trim();
@@ -227,7 +237,7 @@
       this.labelColors.innerHTML = L.PALETTE.map((c) => {
         const on = c === this.newColor;
         return '<button type="button" class="stage-color' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-color="' + c + '" style="--c:#' + c + '" aria-label="#' + c + '"></button>';
-      }).join('');
+      }).join('') + Workhub.views.colorAny.html('#' + this.newColor, L.PALETTE.indexOf(this.newColor) === -1);
     }
 
     /* Interacciones que no tocan datos: ampliar una imagen o descargar un archivo de una nota. */
@@ -536,7 +546,7 @@
       const done = this.checklist.filter((c) => c.done).length;
       const percent = total ? Math.round(done / total * 100) : 0;
       this.checkSummary.hidden = this.checkProgress.hidden = !total;
-      this.checkSummary.textContent = percent + '%';
+      this.checkSummary.textContent = Workhub.t('{n} de {total}', {n:done, total:total});
       this.checkProgress.setAttribute('aria-valuenow', percent);
       this.checkProgressFill.style.width = percent + '%';
     }

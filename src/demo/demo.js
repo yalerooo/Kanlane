@@ -169,13 +169,12 @@
   /* Contadores de la barra lateral, como en la aplicación (AppController.updateCounts). */
   function counts(){
     const open = tasks.items.filter((t) => !TaskModel.isDone(t));
-    const set = (id, n, alert) => {
+    const set = (id, n) => {
       const el = $(id);
       if(!el) return;
       el.textContent = n ? String(n) : '';
-      el.classList.toggle('is-alert', !!alert);
     };
-    set('countTasks', open.length, open.some((t) => TaskModel.dueState(t) === 'overdue'));
+    set('countTasks', open.length);
     set('countCalendar', open.filter((t) => t.dueDate === todayYmd()).length);
     set('countClients', Object.keys(CLIENTS).length);
   }

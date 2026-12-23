@@ -18,8 +18,8 @@
     note: svg('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
     key: svg('<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3"/>')
   };
-  const projectIcon = (hue, name) => '<span class="project-mark is-xs" style="--h:' + hue + '">' + Workhub.utils.html.esc(Workhub.utils.html.initials(name)) + '</span>';
-  const clientIcon = (hue) => '<span class="dot" style="border-radius:2px;background:hsl(' + hue + ' 62% 52%)"></span>';
+  const projectIcon = (hue, name) => '<span class="project-mark is-xs" style="' + Workhub.utils.html.colorStyle(hue) + '">' + Workhub.utils.html.esc(Workhub.utils.html.initials(name)) + '</span>';
+  const clientIcon = (hue) => '<span class="dot" style="border-radius:2px;' + Workhub.utils.html.colorStyle(hue) + ';background:var(--cc, hsl(var(--h) 62% 52%))"></span>';
 
   const VIEW_NAMES = {tasks:'Tareas', calendar:'Calendario', clients:'Clientes y contactos', vault:'Contraseñas', plugins:'Plugins', data:'Copia de seguridad', settings:'Ajustes'};
   const SEARCH_INPUTS = {tasks:'search', clients:'searchClients', vault:'searchVault'};

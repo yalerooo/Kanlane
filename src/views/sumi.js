@@ -188,6 +188,98 @@
     el._sumiTimers[name] = setTimeout(() => el.classList.remove(cls), DURATION[name] + 80);
   }
 
+  /* ---------- El saludo grande (data-sumi-play="hello") ----------
+     Para un Sumi grande cortado por el borde de su sección (el cierre de la portada): asoma los
+     ojos, mira hacia el texto, sube, se alegra, saluda dos veces y se queda respirando. El brazo se
+     dobla en curva desde su raíz (con un giro de CSS era una pieza rígida y asomaba la esquina del
+     cuerpo), pero conserva casi su largo: estirarlo para que llegara arriba deformaba a Sumi.
+     Ocurre una vez; en reposo es el mismo dibujo de siempre. */
+  const HELLO = 4300;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const span = (t, a, b) => clamp01((t - a) / (b - a));
+  const smooth = (p) => p * p * (3 - 2 * p);
+  const backOut = (p, k) => 1 + (k + 1) * Math.pow(p - 1, 3) + k * Math.pow(p - 1, 2);
+
+  /* Un brazo como trazo: sale de (x, y) y avanza len; angle(s) es hacia dónde va en cada punto
+     (0 = hacia abajo, 90 = hacia la derecha, 180 = hacia arriba). Son cuatro curvas que se unen
+     sin esquina: con muchos tramos rectos se veían rayas finas en las uniones al moverse. */
+  function tentacle(x, y, len, angle){
+    const parts = 4, steps = 10, reach = len / parts / 3;
+    const way = (s) => { const a = angle(s) * Math.PI / 180; return [Math.sin(a), Math.cos(a)]; };
+    const put = (px, py) => px.toFixed(3) + ' ' + py.toFixed(3);
+    let d = 'M' + put(x, y), from = way(0);
+    for(let i = 0; i < parts; i++){
+      d += 'C' + put(x + from[0] * reach, y + from[1] * reach);
+      for(let k = 0; k < steps; k++){
+        const w = way((i + (k + 0.5) / steps) / parts);
+        x += w[0] * len / parts / steps;
+        y += w[1] * len / parts / steps;
+      }
+      from = way((i + 1) / parts);
+      d += ' ' + put(x - from[0] * reach, y - from[1] * reach) + ' ' + put(x, y);
+    }
+    return d;
+  }
+
+  /* Prepara el saludo (escondido bajo el borde) y devuelve la función que lo pone en marcha. */
+  function hello(el){
+    const g = geometry(false), face = el.querySelector('.sumi-face');
+    const body = el.querySelector('path'), hard = body.getAttribute('d');
+    const rects = Array.from(el.querySelectorAll('.sumi-arm'));
+    const paths = rects.map((r, i) => {
+      const p = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', r.parentNode.closest('[fill]').getAttribute('fill'));
+      p.setAttribute('stroke-width', g.arms[i][1]);
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      r.replaceWith(p);
+      return p;
+    });
+    body.setAttribute('d', bodyPath(g, true));
+    el.style.transformOrigin = '50% 80%';
+
+    const final = el.parentNode.dataset.sumi || 'normal';
+    let mood = '';
+    function pose(ms){
+      const t = ms / 1000;
+      /* Dos subidas: primero solo los ojos y, tras la mirada, el resto. En % de su alto. */
+      const y = 66 - 40 * smooth(span(t, 0, 0.7)) - 26 * backOut(span(t, 1.35, 2), 0.9);
+      const lift = smooth(span(t, 1.8, 2.3)) * (1 - smooth(span(t, 3.65, 4.15)));
+      const env = smooth(span(t, 2.15, 2.45)) * (1 - smooth(span(t, 3.4, 3.85)));
+      const swing = (lag) => Math.sin((t - 2.15 - lag) * Math.PI * 2 / 0.8) * env;
+      const look = smooth(span(t, 0.6, 0.8)) * (1 - smooth(span(t, 1.3, 1.5)));
+      /* El cambio de cara va dentro de un parpadeo. */
+      const shut = 1 - 0.9 * Math.sin(Math.PI * span(t, 1.5, 1.68));
+      const now = t < 1.59 ? 'normal' : final;
+      if(now !== mood) setMood(el, mood = now);
+      el.style.transform = 'translateY(' + y.toFixed(2) + '%) rotate(' + (-2 * lift + 1.6 * swing(0.1)).toFixed(2) + 'deg)';
+      face.style.translate = (-2.2 * look + 0.6 * lift).toFixed(2) + 'px ' + (-0.4 * lift).toFixed(2) + 'px';
+      face.style.transform = shut < 1 ? 'scaleY(' + shut.toFixed(3) + ')' : '';
+      paths.forEach((p, i) => {
+        const a = g.arms[i], x = a[0] + a[1] / 2, y0 = g.top + 2, len = a[2] - a[1] / 2 - y0;
+        if(i < 2){ p.setAttribute('d', tentacle(x, y0, len, (s) => 5 * s * swing(0.2 + i * 0.05))); return; }
+        /* Sale hacia abajo, como colgando, y gira en curva hacia fuera; la punta mira arriba. */
+        p.setAttribute('d', tentacle(x, y0, len + 9 * lift, (s) =>
+          lift * (78 * smooth(span(s, 0, 0.6)) + 28 * smooth(span(s, 0.45, 1))) + 20 * swing(0.1 * s) * smooth(span(s, 0.1, 1))));
+      });
+    }
+
+    pose(0);
+    return () => {
+      let from = 0;
+      const step = (now) => {
+        from = from || now;
+        if(now - from < HELLO && el.isConnected){ pose(now - from); root.requestAnimationFrame(step); return; }
+        paths.forEach((p, i) => p.replaceWith(rects[i]));
+        body.setAttribute('d', hard);
+        el.style.transform = el.style.transformOrigin = face.style.translate = face.style.transform = '';
+        el.classList.add('is-alive');
+      };
+      root.requestAnimationFrame(step);
+    };
+  }
+
   /* Los ojos siguen al cursor; el cuerpo no se gira. Se suelta solo si el SVG sale de la página. */
   const followers = [];
   let pointer = null, frame = 0;
@@ -224,7 +316,7 @@
   /* Pinta un Sumi dentro de un hueco marcado en el HTML:
        <span data-sumi="contento" data-sumi-size="64" data-sumi-class="is-alive"
              data-sumi-play="wave" data-sumi-follow data-sumi-shy="#authPass"></span>
-     play: movimiento al entrar en pantalla. shy: cierra los ojos mientras ese campo tiene el foco. */
+     play: movimiento al entrar en pantalla (uno de DURATION, o hello). shy: cierra los ojos mientras ese campo tiene el foco. */
   function mount(host){
     if(host._sumi) return host._sumi;
     const d = host.dataset, mood = d.sumi || 'normal';
@@ -234,7 +326,8 @@
       flow: d.sumiFlow !== undefined, calm: still() || doc.documentElement.getAttribute('data-motion') === 'reduced'});
     const el = host._sumi = host.firstChild;
     if(d.sumiFollow !== undefined) follow(el);
-    if(d.sumiPlay) whenSeen(host, () => play(el, d.sumiPlay));
+    if(d.sumiPlay === 'hello'){ if(!still()) whenSeen(host, hello(el)); }
+    else if(d.sumiPlay) whenSeen(host, () => play(el, d.sumiPlay));
     if(d.sumiShy){
       const shy = (ev) => !!(ev.target && ev.target.matches && ev.target.matches(d.sumiShy));
       doc.addEventListener('focusin', (ev) => { if(shy(ev)) setMood(el, 'cerrado'); });

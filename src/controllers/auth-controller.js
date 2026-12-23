@@ -343,6 +343,7 @@
     }
 
     boot(){
+      this.view.takeEarly(firebase.providers(), firebase.allowSignup());
       this.view.showLoading();
       const action = linkAction();
       /* El código no se queda en la barra de direcciones ni en el historial. */

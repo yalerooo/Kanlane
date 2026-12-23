@@ -263,7 +263,6 @@
       <div class="segmented" id="taskMode" role="radiogroup" aria-label="Vista de las tareas">
         <button type="button" role="radio" data-task-mode="board" aria-checked="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg>Tablero</button>
         <button type="button" role="radio" data-task-mode="list" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lista</button>
-        <button type="button" role="radio" data-task-mode="table" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>Tabla</button>
         <button type="button" role="radio" data-task-mode="timeline" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M8 12h11M5 18h7"/></svg>Cronograma</button>
       </div>
       <button type="button" class="btn btn-ghost btn-sm gh-sync" id="btnGhSync" hidden><span>GitHub</span></button>
@@ -411,8 +410,6 @@
       <p class="sr-only" id="boardKeyboardStatus" role="status" aria-live="polite"></p>
       <div class="board" id="board" hidden></div>
       <div class="task-list" id="taskList"></div>
-      <div class="task-table" id="taskTable" role="region" aria-label="Tareas en tabla"></div>
-      <p class="sr-only" id="tableStatus" role="status" aria-live="polite"></p>
       <div class="task-timeline" id="taskTimeline" role="region" aria-label="Cronograma de tareas"></div>
       <p class="sr-only" id="timelineHelp">Pulsa Intro para abrir la tarea. Con Alt y las flechas izquierda o derecha se mueve un día; con Alt, Mayús y las flechas cambia su fecha límite.</p>
       <p class="sr-only" id="timelineStatus" role="status" aria-live="polite"></p>
@@ -2216,7 +2213,7 @@
 <script src="../src/views/shell-view.js"></script>
 <script src="../src/views/custom-fields-view.js"></script>
 <script src="../src/views/board-view.js"></script>
-<script src="../src/views/task-table-view.js"></script>
+<script src="../src/views/task-list-view.js"></script>
 <script src="../src/views/task-timeline-view.js"></script>
 <script src="../src/views/column-view.js"></script>
 <script src="../src/views/archive-view.js"></script>

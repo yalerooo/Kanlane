@@ -1,13 +1,12 @@
-/* Vistas Tabla y Cronograma de las tareas, y campos personalizados.
-   Las dos vistas viven en #boardWrap junto al tablero y la lista; data-mode dice cuál se ve. */
+/* Vistas Lista y Cronograma de las tareas, y campos personalizados.
+   Las dos vistas viven en #boardWrap junto al tablero; data-mode dice cuál se ve. */
 
 /* ---------- Qué vista se ve ---------- */
-.task-table,.task-timeline{display:none;}
-#boardWrap[data-mode="table"] .board,#boardWrap[data-mode="table"] .board-tabs,
+.task-timeline{display:none;}
 #boardWrap[data-mode="timeline"] .board,#boardWrap[data-mode="timeline"] .board-tabs{display:none;}
-#boardWrap[data-mode="table"] .task-table,#boardWrap[data-mode="timeline"] .task-timeline{display:block;}
+#boardWrap[data-mode="timeline"] .task-timeline{display:block;}
 /* Mientras cargan las tareas (o hay un error) manda el mensaje del tablero. */
-.board[hidden] ~ .task-table,.board[hidden] ~ .task-timeline{display:none !important;}
+.board[hidden] ~ .task-timeline{display:none !important;}
 
 .view-empty{
   display:flex;flex-direction:column;align-items:center;gap:6px;
@@ -17,69 +16,118 @@
 .view-empty b{font-size:14.5px;font-weight:600;color:var(--ink);}
 .view-empty .btn{margin-top:10px;}
 
-/* ---------- Tabla ---------- */
-.task-table{max-width:1280px;}
+/* ---------- Lista ----------
+   Una fila por tarea, agrupadas por etapa. Los datos se ven como en la tarjeta y se cambian ahí
+   mismo: el control del navegador va encima, transparente, y solo asoma al enfocarlo o al pasar. */
 .tt-scroll{
+  container-type:inline-size;
   position:relative;
   overflow-x:auto;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);
 }
-.tt{width:100%;min-width:640px;border-collapse:collapse;font-size:13px;table-layout:fixed;}
-.tt th{padding:0;text-align:left;font-weight:500;border-bottom:1px solid var(--line-strong);}
-.tt td{padding:3px 6px;border-top:1px solid var(--line);vertical-align:middle;min-width:0;}
-.tt tbody tr:first-child td{border-top:none;}
-.tt tbody tr:hover{background:var(--hover);}
-.tt .tt-col-title{width:36%;}
-.tt .tt-col-status{width:19%;}
-.tt .tt-col-labels{width:21%;}
-.tt .tt-col-assignee{width:16%;}
-.tt .tt-col-priority{width:120px;}
-.tt .tt-col-due{width:150px;}
-.tt .tt-col-open{width:44px;text-align:center;}
+.tt{width:100%;min-width:820px;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+.tt thead th{padding:0;text-align:left;font-weight:500;}
+.tt td{height:42px;padding:3px 6px;border-top:1px solid var(--line);vertical-align:middle;}
+.tt .tt-col-status{width:160px;}
+.tt .tt-col-client{width:12%;}
+.tt .tt-col-labels{width:18%;}
+.tt .tt-col-assignee{width:13%;}
+.tt .tt-col-priority{width:112px;}
+.tt .tt-col-due{width:152px;}
+.tt-set{display:flex;align-items:center;gap:5px;min-width:0;}
+.tt-set.is-narrow{display:none;}
+/* Con menos sitio ceden las demás columnas: lo que no se puede perder es el título. */
+@container (max-width:1120px){
+  .tt .tt-col-status{width:136px;}
+  .tt .tt-col-client{width:132px;}
+  .tt .tt-col-labels{width:152px;}
+  .tt .tt-col-assignee{width:114px;}
+  .tt .tt-col-priority{width:102px;}
+  .tt .tt-col-due{width:146px;}
+  .tt-who,.tt-set.is-wide{display:none;}
+  .tt-set.is-narrow{display:flex;}
+}
 
 .tt-sort{
   display:flex;align-items:center;gap:6px;width:100%;height:36px;padding:0 12px;
-  font:inherit;font-size:12px;font-weight:550;color:var(--ink-soft);text-align:left;
+  font:inherit;font-size:12px;font-weight:500;color:var(--ink-faint);text-align:left;white-space:nowrap;
   background:transparent;border:none;cursor:pointer;
 }
+.tt-col-title .tt-sort{padding-left:16px;}
 .tt-sort:hover{color:var(--ink);background:var(--hover);}
 .tt-sort:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
 .tt th[aria-sort="ascending"] .tt-sort,.tt th[aria-sort="descending"] .tt-sort{color:var(--ink);}
 .tt-arrow{font-style:normal;font-size:12px;min-width:10px;}
 
-/* Los controles ocupan la celda y solo se marcan al pasar o al enfocar. */
-#taskTable input.tt-title,#taskTable input.tt-due,#taskTable select.tt-status,#taskTable button.tt-cell-btn{
-  width:100%;height:32px;margin:0;padding:0 7px;
-  font:inherit;font-size:13px;color:var(--ink);
-  background:transparent;border:1px solid transparent;border-radius:var(--r-sm);
-  box-shadow:none;
+.tl-head th{padding:7px 16px;text-align:left;font-size:12.5px;font-weight:550;color:var(--ink);background:var(--surface-2);border-top:1px solid var(--line);}
+.tl-head .dot{display:inline-block;margin-right:8px;vertical-align:0;}
+.tl-head .count{margin-left:8px;color:var(--ink-faint);font-weight:450;font-variant-numeric:tabular-nums;}
+
+.tl-row{color:var(--ink-soft);cursor:pointer;}
+.tl-row:hover{background:var(--hover);}
+.tl-row.is-selected,.tl-row.is-selected:hover{background:var(--accent-soft);}
+.tt-main{display:flex;align-items:center;gap:8px;min-width:0;padding-left:4px;}
+.tl-title{
+  flex:0 1 auto;min-width:0;min-height:32px;padding:0 4px;
+  font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);text-align:left;
+  background:transparent;border:none;border-radius:var(--r-sm);cursor:pointer;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-#taskTable input.tt-title{font-weight:500;text-overflow:ellipsis;}
-#taskTable input.tt-title:hover,#taskTable input.tt-due:hover,#taskTable select.tt-status:hover,#taskTable button.tt-cell-btn:hover{border-color:var(--line-strong);}
-#taskTable input.tt-title:focus,#taskTable input.tt-due:focus,#taskTable select.tt-status:focus,#taskTable button.tt-cell-btn:focus-visible{outline:none;border-color:var(--accent-solid);background:var(--surface-solid);box-shadow:0 0 0 3px var(--focus);}
-.tt tr.is-done .tt-title,.tt tr.is-done .tt-text{color:var(--ink-soft);}
-.tt-text{display:block;padding:0 8px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.tt tr.is-undecryptable .tt-text{color:var(--ink-faint);}
+.tl-title:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
+.tl-row.is-done .tl-title{color:var(--ink-soft);}
+.tl-extra{display:flex;align-items:center;gap:8px;flex:none;color:var(--ink-faint);font-size:12.5px;}
+.tt-edit{flex:none;width:28px;height:28px;color:var(--ink-faint);opacity:0;}
+/* Mientras no se ve, no le quita sitio al título. */
+@media (hover:hover){.tl-row:not(:hover) .tt-edit:not(:focus-visible){width:0;margin-left:-8px;}}
+.tl-row:hover .tt-edit,.tt-edit:focus-visible{opacity:1;}
+@media (hover:none){.tt-edit{opacity:1;}}
+#taskList input.tt-title{
+  flex:1;min-width:0;height:32px;margin:0;padding:0 7px;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);
+  background:var(--surface-solid);border:1px solid var(--accent-solid);border-radius:var(--r-sm);box-shadow:0 0 0 3px var(--focus);outline:none;
+}
+.tl-row .card-client{max-width:100%;padding:0 6px;}
 
-.tt-status-wrap{display:flex;align-items:center;gap:6px;min-width:0;padding-left:6px;}
-.tt-status-wrap .dot,.tml-label .dot,.tml-loose-item .dot{width:9px;height:9px;flex:none;border-radius:50%;border:2px solid var(--st);background:transparent;}
-.tt-status-wrap .dot.is-final,.tml-label .dot.is-final,.tml-loose-item .dot.is-final{background:var(--st);}
-#taskTable select.tt-status{flex:1;min-width:0;padding-left:2px;cursor:pointer;appearance:auto;}
-.tt-status-wrap > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Dato a la vista con el control encima. */
+.tt-over{position:relative;display:flex;align-items:center;min-width:0;height:32px;padding:0 6px;border:1px solid transparent;border-radius:var(--r-sm);}
+.tt-shown{display:flex;align-items:center;gap:8px;min-width:0;}
+.tt-over.is-status{flex:none;}
+.tt-main .tt-over.is-status{justify-content:center;width:26px;height:28px;padding:0;}
+.tt-status-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tt-shown .dot,.tl-head .dot,.tml-label .dot,.tml-loose-item .dot{width:9px;height:9px;flex:none;border-radius:50%;border:2px solid var(--st);background:transparent;}
+.tt-shown .dot.is-final,.tl-group.is-final .tl-head .dot,.tml-label .dot.is-final,.tml-loose-item .dot.is-final{background:var(--st);}
+#taskList .tt-over select,#taskList .tt-over input{
+  position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0 6px;
+  font:inherit;font-size:13px;color:var(--ink);background:transparent;border:none;opacity:0;cursor:pointer;color-scheme:light dark;
+}
+.tt-over:has(select:hover),.tt-over:has(input:hover){border-color:var(--line-strong);}
+.tt-over:has(select:focus-visible),.tt-over:has(input:focus-visible){border-color:var(--accent-solid);box-shadow:0 0 0 3px var(--focus);}
+/* Con el teclado, la fecha se escribe: entonces se ve el campo. */
+#taskList .tt-over input.tt-due:focus-visible{opacity:1;background:var(--surface-solid);border-radius:var(--r-sm);}
 
-.tt-cell-btn{display:flex;align-items:center;gap:5px;overflow:hidden;cursor:pointer;text-align:left;}
+#taskList .tt-cell-btn{
+  display:flex;align-items:center;gap:5px;width:100%;height:32px;margin:0;padding:0 6px;
+  font:inherit;font-size:13px;color:var(--ink);text-align:left;
+  background:transparent;border:1px solid transparent;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;
+}
+#taskList .tt-cell-btn:hover{border-color:var(--line-strong);}
+#taskList .tt-cell-btn:focus-visible{outline:none;border-color:var(--accent-solid);box-shadow:0 0 0 3px var(--focus);}
 .tt-chips,.tt-people{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;}
-span.tt-chips,span.tt-people{padding:0 8px;}
-.tt-chips .label-chip{flex:none;max-width:100%;}
+span.tt-chips,span.tt-people{padding:0 6px;}
+.tt-chips .label-chip{display:block;line-height:20px;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tt-chips .label-chip::before{display:inline-block;margin-right:6px;vertical-align:1px;}
+.tt-chips .label-more{flex:none;}
 .tt-who{overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);}
-.tt-none{color:var(--ink-faint);font-size:12.5px;}
-.tt-due{font-variant-numeric:tabular-nums;cursor:pointer;color-scheme:light dark;}
-.tt-due.is-empty:not(:focus){color:var(--ink-faint);}
-.tt-due.is-overdue,.tt-date-text.is-overdue{color:var(--late);}
-.tt-due.is-today,.tt-date-text.is-today{color:var(--today);}
-.tt-date-text{padding:0 8px;font-variant-numeric:tabular-nums;}
-.tt-open{width:30px;height:30px;color:var(--ink-faint);}
+/* Lo que está sin poner no hace ruido: se lee al pasar por la fila o al llegar con el teclado. */
+.tt-none{color:var(--ink-faint);font-size:12.5px;white-space:nowrap;opacity:0;}
+.tl-row:hover .tt-none,.tl-row:focus-within .tt-none{opacity:1;}
+@media (hover:none){.tt-none{opacity:1;}}
 .tt-add{margin-top:8px;}
+
+/* Seleccionando, cada fila lleva delante su casilla y no se edita nada en ella. */
+#boardWrap.is-selecting .tt-col-title .tt-main{position:relative;padding-left:32px;}
+#boardWrap.is-selecting .tl-row .tt-main::before{content:'';position:absolute;top:50%;left:7px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-strong);transform:translateY(-50%);box-sizing:border-box;}
+#boardWrap.is-selecting .tl-row.is-selected .tt-main::before{content:'✓';border-color:var(--accent);background:var(--accent);color:var(--accent-ink, #fff);font-size:11px;font-weight:700;line-height:13px;text-align:center;}
+#boardWrap.is-selecting .tt-edit,#boardWrap.is-selecting .tt-none{visibility:hidden;}
 
 .tt-pop{
   position:fixed;z-index:60;overflow:auto;padding:6px;
@@ -101,19 +149,21 @@ span.tt-chips,span.tt-people{padding:0 8px;}
   overflow-x:auto;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);
 }
-.tml-grid{--label-w:168px;--day-min:56px;min-width:calc(var(--label-w) + var(--days) * var(--day-min));}
+.tml-grid{--label-w:190px;--day-min:56px;min-width:calc(var(--label-w) + var(--days) * var(--day-min));}
 .tml-grid.is-month{--day-min:30px;}
 .tml-head,.tml-group{display:flex;align-items:stretch;}
 .tml-group{border-top:1px solid var(--line);}
 .tml-label{
   position:sticky;left:0;z-index:3;flex:0 0 var(--label-w);
+  /* Todas las filas miden lo mismo: un nombre largo pasa a la segunda línea y no empuja los días. */
+  box-sizing:border-box;width:var(--label-w);min-width:0;
   display:flex;align-items:flex-start;gap:7px;margin:0;padding:12px 12px 10px;
   font-size:12.5px;font-weight:550;letter-spacing:0;color:var(--ink);
   background:var(--surface-solid);border-right:1px solid var(--line);
 }
-.tml-label > span:not(.count):not(.dot){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tml-label > span:not(.count):not(.dot):not(.avatar){min-width:0;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .tml-label .dot{margin-top:4px;}
-.tml-label .count{margin-left:auto;color:var(--ink-faint);font-weight:450;font-variant-numeric:tabular-nums;}
+.tml-label .count{flex:none;margin-left:auto;color:var(--ink-faint);font-weight:450;font-variant-numeric:tabular-nums;}
 .tml-label .avatar{flex:none;}
 .tml-track{position:relative;flex:1 1 0;min-width:0;}
 .tml-head .tml-track{display:grid;grid-template-columns:repeat(var(--days), minmax(0, 1fr));}
@@ -142,15 +192,14 @@ span.tt-chips,span.tt-people{padding:0 8px;}
   background:var(--surface-solid);
   background:color-mix(in srgb, var(--st) 16%, var(--surface-solid));
   border:1px solid color-mix(in srgb, var(--st) 45%, transparent);
-  border-left:3px solid var(--st);
   border-radius:var(--r-sm);cursor:pointer;user-select:none;touch-action:pan-y;
 }
 .tml-task:hover{box-shadow:var(--shadow-sm);filter:brightness(.985);}
 .tml-task:focus-visible{outline:2px solid var(--accent-solid);outline-offset:1px;}
 .tml-task[hidden]{display:none;}
 .tml-task.is-done{opacity:.62;}
-.tml-task.is-overdue{border-color:var(--late);border-left-color:var(--late);}
-.tml-task.is-open{border-style:dashed;border-left-style:solid;}
+.tml-task.is-overdue{border-color:var(--late);}
+.tml-task.is-open{border-style:dashed;}
 .tml-task.is-cut-start{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0;border-left-style:dashed;}
 .tml-task.is-cut-end{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0;border-right-style:dashed;}
 .tml-task.is-dragging{z-index:4;box-shadow:var(--shadow-drag);cursor:grabbing;}
@@ -211,9 +260,27 @@ span.tt-chips,span.tt-people{padding:0 8px;}
 .cf-new .btn{height:36px;white-space:nowrap;}
 
 @media (max-width:700px){
-  .tml-grid{--label-w:112px;}
+  .tml-grid{--label-w:124px;}
+  .tml-label{gap:6px;padding:12px 8px 10px;}
   .tml-title{flex:1 1 100%;order:-1;margin:0;}
   .cf-form{grid-template-columns:1fr;}
   .cf-new{grid-template-columns:1fr;}
   .tt-add{width:100%;}
+  /* En el móvil cada fila es un bloque: el título arriba y debajo solo los datos que tiene. */
+  .tt{display:block;min-width:0;}
+  .tt thead{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);}
+  .tt thead tr{display:flex;}
+  .tt thead th{width:auto !important;flex:none;}
+  .tt-sort{height:40px;}
+  .tt tbody,.tl-head,.tl-head th{display:block;}
+  .tt tbody:first-of-type .tl-head th{border-top:none;}
+  .tl-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:5px 8px 7px;border-top:1px solid var(--line);}
+  .tt td{display:block;width:auto !important;max-width:100%;height:auto;padding:0;border:none;}
+  .tt td.tt-col-title{flex:1 1 100%;}
+  .tt td.is-blank{display:none;}
+  .tt-set.is-wide{display:flex;}
+  .tt-set.is-narrow{display:none;}
+  .tt-main{padding-left:0;}
+  .tl-title{flex:1 1 auto;padding:6px 4px;white-space:normal;overflow-wrap:anywhere;}
+  .tt td.tt-col-due{margin-left:auto;}
 }

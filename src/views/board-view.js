@@ -6,10 +6,10 @@
   const clientColors = Workhub.views.clientColors;
   const {fmtDate, ymd} = Workhub.utils.dates;
   const prefs = Workhub.services.preferences;
-  /* Tablero, lista, tabla o cronograma: se recuerda en este navegador. La tabla y el cronograma
-     los pintan TaskTableView y TaskTimelineView (el controlador decide cuál toca). */
+  /* Tablero, lista o cronograma: se recuerda en este navegador. La lista la pinta TaskListView y el
+     cronograma, TaskTimelineView (se lo pide el controlador). */
   const MODE_KEY = 'workhub_task_mode';
-  const MODES = ['board', 'list', 'table', 'timeline'];
+  const MODES = ['board', 'list', 'timeline'];
   /* Clientes que se ofrecen como filtro rápido (los que más tareas abiertas tienen). */
   const QUICK_CLIENTS = 5;
   /* Opción «Sin etiqueta» del filtro por etiqueta (un valor que no puede ser el nombre de una). */
@@ -51,6 +51,7 @@
       this.keyboardStatus = document.getElementById('boardKeyboardStatus');
       this.wrap = document.getElementById('boardWrap');
       this.list = document.getElementById('taskList');
+      this.listView = new Workhub.views.TaskListView();
       this.quick = document.getElementById('quickFilters');
       this.modeSeg = document.getElementById('taskMode');
       this.filterBtn = document.getElementById('btnTaskFilter');
@@ -60,7 +61,9 @@
       /* Filtro rápido «Vencen esta semana». */
       this.week = false;
       this.mode = prefs.read(MODE_KEY, 'board');
-      /* Solo las vistas que esta página ofrece (la demo no trae tabla ni cronograma). */
+      /* La antigua vista Tabla se unió a la lista. */
+      if(this.mode === 'table') this.mode = 'list';
+      /* Solo las vistas que esta página ofrece (la demo no trae el cronograma). */
       if(MODES.indexOf(this.mode) === -1 || !this.modeSeg || !this.modeSeg.querySelector('[data-task-mode="' + this.mode + '"]')) this.mode = 'board';
       this._applyMode();
       this._bindFilterPanel();
@@ -283,7 +286,15 @@
         else el.removeAttribute('aria-pressed');
       };
       this.board.querySelectorAll('.card').forEach(paint);
-      if(this.list) this.list.querySelectorAll('.tl-row').forEach(paint);
+      /* En la lista, seleccionando, solo queda activo el título: el resto de la fila es para marcarla. */
+      if(this.list) this.list.querySelectorAll('.tl-row').forEach((row) => {
+        const on = this.selected.has(row.getAttribute('data-id'));
+        row.classList.toggle('is-selected', on);
+        const title = row.querySelector('button.tl-title');
+        if(title && this.selecting) title.setAttribute('aria-pressed', on ? 'true' : 'false');
+        else if(title) title.removeAttribute('aria-pressed');
+        row.querySelectorAll('td:not(.tt-col-title) > *, .tt-main > :not(.tl-title)').forEach((el) => { el.inert = this.selecting; });
+      });
       if(this.wrap) this.wrap.classList.toggle('is-selecting', this.selecting);
       const n = this.selected.size;
       this.selectBar.hidden = !this.selecting;
@@ -394,16 +405,11 @@
 
     bindOpen(handler){
       if(this.list){
+        /* Toda la fila abre la tarea, menos los controles que cambian un dato en ella. */
         this.list.addEventListener('click', (ev) => {
           const row = closest(ev.target, '.tl-row');
-          if(row && !this._selectClick(row.getAttribute('data-id'), ev)) handler(row.getAttribute('data-id'));
-        });
-        this.list.addEventListener('keydown', (ev) => {
-          const row = closest(ev.target, '.tl-row');
-          if(row && (ev.key === 'Enter' || ev.key === ' ')){
-            ev.preventDefault();
-            if(!this._selectClick(row.getAttribute('data-id'), ev)) handler(row.getAttribute('data-id'));
-          }
+          if(!row || closest(ev.target, 'input, select, button:not(.tl-title)')) return;
+          if(!this._selectClick(row.getAttribute('data-id'), ev)) handler(row.getAttribute('data-id'));
         });
       }
       this.board.addEventListener('click', (ev) => {
@@ -723,7 +729,7 @@
       });
 
       this.renderQuick(all);
-      this.renderList(tasks, stages);
+      if(this.mode === 'list') this.listView.render(tasks, stages, all);
       const canEdit = Workhub.views.team.canEdit();
       const n = stages.length;
       this.board.style.setProperty('--cols', n);
@@ -879,32 +885,12 @@
       '</article>';
   }
 
-  /* Fila de la vista de lista: lo mismo que la tarjeta, en una línea. */
-  function rowHtml(t){
-    const T = Workhub.views.team;
-    const who = T.enabled() ? T.stack(T.assigned(t), 3) : '';
-    return '<div class="tl-row' + (TaskModel.isDone(t) ? ' is-done' : '') + (t._undecryptable ? ' is-undecryptable' : '') + '" role="button" tabindex="0" data-id="' + esc(t.id) + '">' +
-      '<span class="tl-title" translate="no">' + esc(t._undecryptable ? Workhub.t('No se puede descifrar') : t.title) + '</span>' +
-      /* Cada dato en su columna (vacía si no lo hay), para que las filas queden alineadas. */
-      (clientHtml(t) || '<span class="card-client"></span>') +
-      (tagsHtml(t) || '<span class="card-tag"></span>') +
-      '<span class="tl-extra">' + priorityHtml(t) + blockedHtml(t) + progressHtml(t) + (t.repeat ? '<span class="repeat-badge" title="Se repite">' + iconSpan('repeat') + '</span>' : '') + '</span>' +
-      (who ? '<span class="card-assignees">' + who + '</span>' : '') +
-      '<span class="tl-due">' + dueHtml(t) + '</span>' +
-      '</div>';
-  }
-
-  /* Las mismas tareas que el tablero, agrupadas por etapa, una por fila. Para moverlas
-     entre etapas se usa el tablero o el desplegable de estado de la ficha. */
-  BoardView.prototype.renderList = function(tasks, stages){
-    if(!this.list) return;
-    this.list.innerHTML = stages.map((s) => {
-      const items = tasks.filter((t) => TaskModel.stageKey(t) === s.key).sort(TaskModel.byOrder);
-      return '<section class="tl-group' + (s.done ? ' is-final' : '') + '" data-status="' + esc(s.key) + '" style="--st:' + s.dot + '">' +
-        '<h2 class="tl-head"><span class="dot"></span><span translate="no">' + esc(s.label) + '</span><span class="count">' + items.length + '</span></h2>' +
-        (items.length ? '<div class="tl-rows">' + items.map(rowHtml).join('') + '</div>' : '<p class="tl-empty">' + esc(Workhub.t('Sin tareas')) + '</p>') +
-        '</section>';
-    }).join('');
+  /* Los datos de la tarjeta que la vista de lista enseña igual en su fila. */
+  BoardView.parts = {
+    client: clientHtml,
+    priority: priorityHtml,
+    due: dueHtml,
+    extra: (t) => blockedHtml(t) + progressHtml(t) + (t.repeat ? '<span class="repeat-badge" title="' + esc(Workhub.t('Se repite')) + '">' + iconSpan('repeat') + '</span>' : '')
   };
 
   Workhub.views.BoardView = BoardView;

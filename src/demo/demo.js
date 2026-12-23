@@ -137,6 +137,7 @@
   board.bindQuickAdd(() => lock('new'));
   board.bindColumnMenu(() => lock('column'));
   board.bindColumnMove(() => {});
+  board.listView.bind({create: () => lock('new'), status: (id, status) => { tasks.move(id, status); }});
 
   detail.bindClose(() => $('dlgTaskView').close());
   detail.bindEdit(() => lock('edit'));

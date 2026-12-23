@@ -1837,10 +1837,11 @@
     'Bajar':'Move down',
     'Próxima repetición creada para el {fecha}':'Next repeat created for {fecha}',
 
-    /* ---------- Tabla, cronograma y campos personalizados ---------- */
-    'Tabla':'Table',
+    /* ---------- Lista, cronograma y campos personalizados ---------- */
     'Cronograma':'Timeline',
-    'Tareas en tabla':'Tasks as a table',
+    'Lista de tareas':'Task list',
+    'Agrupar por estado':'Group by status',
+    'Cambiar el título':'Change the title',
     'Cronograma de tareas':'Task timeline',
     'Responsable':'Assignee',
     'Sin etiquetas':'No labels',
@@ -1849,7 +1850,7 @@
     '{n} tareas':'{n} tasks',
     'Aún no hay tareas':'No tasks yet',
     'Ninguna tarea coincide':'No tasks match',
-    'Crea la primera y aparecerá aquí, en el tablero y en la lista.':'Create the first one and it will show up here, on the board and in the list.',
+    'Crea la primera y aparecerá aquí y en el tablero.':'Create the first one and it will show up here and on the board.',
     'Cambia la búsqueda o quita los filtros para verlas.':'Change the search or clear the filters to see them.',
     'Este proyecto no tiene etiquetas. Créalas desde el formulario de una tarea.':'This project has no labels. Create them from a task\'s form.',
     'No hay miembros.':'No members.',

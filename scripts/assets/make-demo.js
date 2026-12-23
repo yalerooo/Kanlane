@@ -43,23 +43,23 @@ side = side.slice(0, side.indexOf('    <div class="sidebar-foot">')) +
 /* Barra de la vista: solo el título y las herramientas de Tareas. */
 let head = cut('  <header class="page-head top glass">', '</header>');
 head = head.slice(0, head.indexOf('    <div class="bar-tools" data-bar="calendar"')) + '  </header>';
-/* Tabla, cronograma y campos personalizados son de la aplicación completa: la demo no los trae. */
-head = head.replace(/\n {8}<button type="button" role="radio" data-task-mode="(table|timeline)"[^\n]*/g, '');
+/* Cronograma y campos personalizados son de la aplicación completa: la demo no los trae. */
+head = head.replace(/\n {8}<button type="button" role="radio" data-task-mode="timeline"[^\n]*/g, '');
 head = head.replace(/\n {6}<button type="button" class="icon-only" id="btnFields"[^\n]*/, '');
 
 const tasks = cut('  <section id="viewTasks">', '</section>')
-  .split('\n').filter((line) => !/id="(taskTable|tableStatus|taskTimeline|timelineHelp|timelineStatus)"/.test(line)).join('\n');
+  .split('\n').filter((line) => !/id="(taskTimeline|timelineHelp|timelineStatus)"/.test(line)).join('\n');
 const detail = cut('<dialog id="dlgTaskView"', '</dialog>');
 
 const CSS = ['fonts', 'tokens', 'base', 'layout', 'components/skeleton', 'components/sumi', 'components/buttons', 'components/forms',
   'components/dropdown', 'components/toolbar', 'components/cards', 'components/dialogs', 'components/overlays',
-  'components/projects', 'components/extensions', 'views/board', 'views/task-detail', 'components/rich', 'views/calendar', 'views/vault',
+  'components/projects', 'components/extensions', 'views/board', 'views/task-views', 'views/task-detail', 'components/rich', 'views/calendar', 'views/vault',
   'views/clients', 'views/github', 'components/plugin-form', 'views/team', 'views/plugins', 'views/settings',
   'responsive', 'components/appearance'];
 const JS = ['core/namespace', 'i18n/i18n', 'core/emitter', 'utils/html', 'utils/dates', 'utils/urls', 'utils/markdown', 'utils/autoscroll',
   'utils/ui', 'demo/demo-stubs', 'models/collection-model', 'models/project-templates', 'models/task-model',
   'views/client-colors', 'views/labels', 'views/attachments', 'views/team-ui', 'views/plugin-icons', 'views/extensions', 'views/sumi', 'views/dropdown',
-  'views/client-select', 'views/board-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
+  'views/client-select', 'views/board-view', 'views/task-list-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
 
 const html = `<!doctype html>
 <html lang="es">

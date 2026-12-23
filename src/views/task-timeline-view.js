@@ -288,7 +288,7 @@
         lanes.forEach((l) => { shown += l.length; });
         const scheduled = g.items.filter((t) => TaskModel.rangeOf(t)).length;
         return '<section class="tml-group" data-group="' + esc(g.key) + '">' +
-          '<h3 class="tml-label">' + g.html + '<span' + (g.translated ? '' : ' translate="no"') + '>' + esc(g.label) + '</span><span class="count">' + scheduled + '</span></h3>' +
+          '<h3 class="tml-label">' + g.html + '<span' + (g.translated ? '' : ' translate="no"') + ' title="' + esc(g.label) + '">' + esc(g.label) + '</span><span class="count">' + scheduled + '</span></h3>' +
           '<div class="tml-track">' + cols + (lanes.length ? lanes.map((l) => '<div class="tml-lane">' + l.map(taskBar).join('') + '</div>').join('') : '<div class="tml-lane is-empty"></div>') + '</div>' +
           '</section>';
       }).join('');

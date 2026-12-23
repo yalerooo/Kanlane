@@ -40,6 +40,7 @@ module.exports = async function checkLanding(browser, origin){
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'portada sin desbordamiento a ' + width);
     }
     assert.equal(await page.locator('#heroWin').getAttribute('data-phase'), '0', 'con movimiento reducido la tarea de la cabecera no se mueve');
+    assert.deepEqual(await page.locator('.closing-sumi .sumi').evaluate((el) => [el.style.transform, el.querySelectorAll('rect.sumi-arm').length]), ['', 3], 'y el Sumi del cierre está quieto y a la vista');
 
     await page.goto(origin + '/demo/', {waitUntil:'load'});
     await page.locator('.card-progress').first().waitFor();
@@ -111,5 +112,18 @@ module.exports = async function checkLanding(browser, origin){
       assert.equal(await basic.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, route + ' no desborda en móvil');
     }
   }finally{ await noScript.close(); }
+  /* El saludo del cierre: espera escondido, ocurre una vez y acaba en el dibujo de siempre, respirando. */
+  const moving = await browser.newContext({viewport:{width:1280,height:900}, locale:'es-ES', reducedMotion:'no-preference'});
+  const hi = await moving.newPage();
+  const failures = [];
+  hi.on('pageerror', (error) => failures.push(error.message));
+  await hi.goto(origin + '/?portada', {waitUntil:'load'});
+  const closing = hi.locator('.closing-sumi .sumi');
+  assert.match(await closing.evaluate((el) => el.style.transform), /translateY\(66/, 'hasta que se ve, está bajo el borde');
+  await hi.evaluate(() => document.querySelector('.closing').scrollIntoView({block:'end', behavior:'instant'}));
+  await hi.locator('.closing-sumi .sumi.is-alive').waitFor({state:'visible', timeout:15000});
+  assert.deepEqual(await closing.evaluate((el) => [el.style.transform, el.querySelectorAll('rect.sumi-arm').length]), ['', 3], 'al terminar el saludo queda el Sumi de siempre');
+  assert.deepEqual(failures, [], 'sin errores durante el saludo');
+  await moving.close();
   console.log('OK   portada: interacciones, móvil, movimiento reducido y tarjetas sin solapamientos');
 };

@@ -273,7 +273,7 @@ a.lang-opt:hover{color:var(--text);text-decoration:underline;}
 .closing h2{font-size:clamp(38px, 5.6vw, 80px);}
 .closing p{margin-top:18px;}
 /* Asoma por el borde de abajo. */
-.closing-sumi{display:block;align-self:end;margin-bottom:-64px;color:var(--sumi);}
+.closing-sumi{display:block;align-self:end;margin:0 16px -78px 0;color:var(--sumi);}
 .foot{padding:56px 0 32px;font-size:15px;}
 .foot-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr);gap:40px;}
 .foot-brand p{max-width:28ch;margin-top:14px;color:var(--text-2);}
@@ -364,7 +364,7 @@ html.js-motion .mesa .mc-move{position:relative;z-index:2;}
   .mrow-c{grid-column:1 / -1;}
   .closing-in{grid-template-columns:minmax(0,1fr);gap:0;}
   .closing-in > div{padding:56px 0 24px;}
-  .closing-sumi{justify-self:center;}
+  .closing-sumi{justify-self:center;margin:0 0 -64px;}
   .closing-sumi .sumi{width:240px;height:240px;}
   .foot-cols{grid-template-columns:repeat(2,minmax(0,1fr));}
 }

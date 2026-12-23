@@ -1,23 +1,22 @@
 /* ---------- Página no encontrada (404.html y en/404.html) ----------
-   Un mensaje centrado con el camino de vuelta. Usa los mismos tokens que la app. */
-body.not-found{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px;}
-.nf{width:100%;max-width:460px;text-align:center;}
-.nf-brand{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);text-decoration:none;}
-.nf-brand img{display:block;border-radius:8px;}
-.nf-sumi{display:block;margin:30px auto 0;color:var(--ink);}
-.nf-code{margin:14px 0 0;font-size:56px;font-weight:600;letter-spacing:-0.05em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;}
-.nf h1{margin:14px 0 10px;font-size:26px;font-weight:600;letter-spacing:-0.03em;line-height:1.2;text-wrap:balance;}
-.nf-lead{margin:0 0 26px;font-size:15px;line-height:1.65;color:var(--ink-soft);text-wrap:pretty;}
-.nf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
-.nf-btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 18px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:500;line-height:1;text-decoration:none;white-space:nowrap;transition:background .15s ease, opacity .15s ease, transform .15s ease;}
-.nf-btn:hover{background:var(--hover);}
-.nf-btn.is-primary{border-color:transparent;background:var(--accent-solid);color:var(--accent-ink);font-weight:550;}
-.nf-btn.is-primary:hover{background:var(--accent-solid);opacity:.88;}
-.nf-btn:active{transform:translateY(1px);}
-.nf-alt{margin:30px 0 0;font-size:13px;}
-.nf-alt a{color:var(--ink-faint);text-decoration:none;}
-.nf-alt a:hover{color:var(--accent);text-decoration:underline;}
-.nf a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-md);}
+   Gris de lado a lado, el texto a la izquierda y Sumi, enorme, buscando la página.
+   Colores de la web pública: site.css. */
+body.not-found{min-height:100vh;min-height:100dvh;background:var(--field);color:var(--text);font-size:17px;overflow-x:clip;}
+body.not-found::before{content:none;}
+.nf{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:min(1240px, 100% - 64px);min-height:100vh;min-height:100dvh;margin:0 auto;padding:20px 0 40px;overflow:hidden;}
+.nf-brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:auto;font-size:19px;font-weight:750;letter-spacing:-0.03em;color:inherit;text-decoration:none;}
+.nf-brand img{display:block;width:32px;height:32px;border-radius:8px;}
+.nf .nf-sumi{position:absolute;right:0;bottom:-6vh;width:min(48vw, 92vh);height:min(48vw, 92vh);color:var(--sumi);}
+.nf-code{margin:48px 0 0;font-size:19px;font-weight:700;}
+.nf h1{max-width:9ch;margin:8px 0 18px;font-size:clamp(40px, 6.6vw, 96px);font-weight:800;letter-spacing:-0.045em;line-height:.96;color:inherit;}
+.nf-lead{position:relative;max-width:36ch;margin:0 0 30px;line-height:1.55;}
+.nf-actions{position:relative;display:flex;flex-wrap:wrap;gap:12px;}
+.nf-btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 24px;border:2px solid currentColor;border-radius:8px;color:inherit;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap;}
+.nf-btn.is-primary,.nf-btn:hover{background:var(--text);border-color:var(--text);color:var(--paper);}
+.nf-btn.is-primary:hover{background:transparent;color:inherit;}
+.nf-alt{margin:auto 0 0;padding-top:40px;font-size:15px;}
+.nf-alt a{color:inherit;}
+.nf a:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px;}
 
 /* Sumi busca la página a los lados, una sola vez. */
 @media (prefers-reduced-motion: no-preference){
@@ -25,9 +24,9 @@ body.not-found{min-height:100vh;min-height:100dvh;display:flex;align-items:cente
 }
 @keyframes nf-look{0%,100%{transform:translateX(0);}25%{transform:translateX(-2.2px);}65%{transform:translateX(2.2px);}}
 
-@media (max-width:480px){
-  .nf-sumi{width:80px;height:80px;}
-  .nf-code{font-size:48px;}
-  .nf h1{font-size:22px;}
-  .nf-actions .nf-btn{flex:1 1 100%;}
+@media (max-width:760px){
+  .nf{width:calc(100% - 32px);}
+  .nf .nf-sumi{position:static;width:230px;height:230px;margin:32px 0 0 -14px;}
+  .nf-code{margin-top:12px;}
+  .nf-actions,.nf-actions .nf-btn{width:100%;}
 }

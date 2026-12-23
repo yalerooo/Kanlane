@@ -3,13 +3,11 @@ body.project-locked .main-inner > section:not(#projectLockScreen),
 body.project-locked .main-inner > .page-head{display:none !important;}
 
 /* ---------- Estructura ----------
-   Barra lateral y barra de vista de cristal, separadas 12px entre sí y del borde.
-   El contenido (tarjetas, paneles, tablas) va en superficies sólidas, sin cristal. */
+   Barra lateral a ras de la ventana, separada por una línea, y el contenido sobre el fondo.
+   Nada flota: solo tienen sombra los menús y los diálogos. */
 .app{
   display:grid;
   grid-template-columns:236px minmax(0,1fr);
-  gap:12px;
-  padding:12px;
   min-height:100vh;
   min-height:100dvh;
 }
@@ -17,14 +15,17 @@ body.project-locked .main-inner > .page-head{display:none !important;}
 /* Barra lateral */
 .sidebar{
   position:sticky;
-  top:12px;
-  height:calc(100vh - 24px);
-  height:calc(100dvh - 24px);
+  top:0;
+  height:100vh;
+  height:100dvh;
   display:flex;
   flex-direction:column;
   gap:1px;
-  padding:12px 10px 10px;
-  border-radius:var(--r-glass);
+  padding:14px 10px 10px;
+  background:var(--sidebar);
+  border:0;
+  border-right:1px solid var(--line);
+  box-shadow:none;
   overflow-y:auto;
   scrollbar-width:none;
   z-index:30;
@@ -132,25 +133,27 @@ body.project-locked .main-inner > .page-head{display:none !important;}
 }
 
 /* Contenido */
-.main{--main-px:6px;min-width:0;}
+.main{--main-px:6px;min-width:0;padding:0 14px 12px;}
 .main-inner{max-width:none;}
-.main-inner > section{padding:0 6px 12px;}
+.main-inner > section{padding:0 6px;}
 
 /* Barra de la vista: título, herramientas de la sección y acción principal. */
 header.page-head{
   position:sticky;
-  top:12px;
+  top:0;
   z-index:20;
   display:flex;
   align-items:center;
   gap:10px;
-  min-height:52px;
-  padding:9px 10px 9px 16px;
-  margin-bottom:14px;
-  border-radius:var(--r-glass);
+  min-height:60px;
+  margin:0 -14px 8px;
+  padding:12px 20px;
+  background:var(--head);
+  border:0;
+  box-shadow:none;
 }
 .page-head .titles{flex:none;min-width:0;}
-.page-head h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-0.01em;white-space:nowrap;}
+.page-head h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-0.025em;white-space:nowrap;}
 .bar-tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
 .bar-tools[hidden],.bar-tools.is-locked{display:none;}
 .bar-sep{width:1px;height:18px;background:var(--line-strong);flex:none;}
@@ -208,19 +211,21 @@ header.page-head{
 .chip .client-dot{width:8px;height:8px;border-radius:3px;background:hsl(var(--h) 62% var(--chip-dot-l));flex:none;}
 
 /* ---------- Navegación arriba (Ajustes → Apariencia) ----------
-   La misma barra de cristal, tumbada: marca, proyecto, secciones en línea y la cuenta a la
+   La misma barra, tumbada: marca, proyecto, secciones en línea y la cuenta a la
    derecha. Se ocultan los contadores y los subtítulos. Solo en escritorio: en móvil y tableta
    la navegación va siempre abajo (responsive.css). */
 @media (min-width:901px){
   :root[data-nav="top"] .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-content:start;}
   :root[data-nav="top"] .sidebar{
     position:sticky;
-    top:12px;
+    top:0;
     height:auto;
     flex-direction:row;
     align-items:center;
     gap:2px;
-    padding:8px 10px;
+    padding:8px 16px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
     overflow:visible;
   }
   :root[data-nav="top"] .brand-row{padding:0 12px 0 6px;}
@@ -270,18 +275,11 @@ header.page-head{
 
 /* Cambio de pestaña (ShellView._animateIn): la sección entra deslizándose y fundiéndose.
    Sin relleno al terminar, para no dejar un transform que estorbe a lo fijo o a arrastrar. */
-.view-in{animation:view-in .42s cubic-bezier(.3, .5, .2, 1) backwards;}
-.view-fade{animation:view-fade .36s cubic-bezier(.3, .5, .2, 1) backwards;}
+.view-in{animation:view-in .22s cubic-bezier(.3, .5, .2, 1) backwards;}
+.view-fade{animation:view-fade .2s cubic-bezier(.3, .5, .2, 1) backwards;}
 .tab-pop{animation:tab-pop .3s cubic-bezier(.3, 1.3, .5, 1);}
-/* Llega un poco desenfocada y desde cerca, y se asienta. */
-@keyframes view-in{
-  from{opacity:0;filter:blur(4px);transform:translate3d(0, calc(22px * var(--view-dir, 1)), 0);}
-  60%{filter:blur(0);}
-}
-@keyframes view-in-x{
-  from{opacity:0;filter:blur(4px);transform:translate3d(calc(28px * var(--view-dir, 1)), 0, 0);}
-  60%{filter:blur(0);}
-}
+@keyframes view-in{from{opacity:0;transform:translate3d(0, calc(8px * var(--view-dir, 1)), 0);}}
+@keyframes view-in-x{from{opacity:0;transform:translate3d(calc(12px * var(--view-dir, 1)), 0, 0);}}
 @keyframes view-fade{from{opacity:0;transform:translate3d(-5px, 0, 0);}}
 @keyframes tab-pop{from{transform:scale(.96);}}
 /* Mientras entra de lado no debe aparecer desplazamiento horizontal en la página. */

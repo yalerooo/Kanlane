@@ -290,8 +290,9 @@
         root.style.setProperty('--hue-a', v.veil[0]);
         root.style.setProperty('--hue-b', v.veil[1]);
       }
-      [['data-glass', v.glass], ['data-wash', v.wash], ['data-motion', v.motion]].forEach(([attr, value]) => {
-        if(value && value !== 'normal') root.setAttribute(attr, value);
+      /* De serie no hay cristal ni velo, así que «normal» también se marca; las animaciones, solo si cambian. */
+      [['data-glass', v.glass], ['data-wash', v.wash], ['data-motion', v.motion === 'normal' ? null : v.motion]].forEach(([attr, value]) => {
+        if(value) root.setAttribute(attr, value);
         else root.removeAttribute(attr);
       });
       this.schedule('theme', () => this.theme());

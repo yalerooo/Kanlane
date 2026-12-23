@@ -13,7 +13,7 @@ body{
   -moz-osx-font-smoothing:grayscale;
   text-rendering:optimizeLegibility;
 }
-/* Fondo: color plano y dos velos muy difusos del tono del acento, uno en cada esquina. Nada más. */
+/* Velo de color en dos esquinas del fondo: invisible de serie (--wash:0), lo enciende Apariencia. */
 body::before{
   content:"";
   position:fixed;

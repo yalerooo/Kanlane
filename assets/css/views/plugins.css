@@ -161,15 +161,9 @@
 body.plugin-open .main-inner > .page-head{display:none;}
 #pluginStage .plugin-bar{
   gap:12px;
-  min-height:52px;
-  margin:0 -6px 12px;
-  padding:8px 10px 8px 10px;
-  background:var(--glass);
-  border:1px solid var(--glass-line);
-  border-radius:var(--r-glass);
-  -webkit-backdrop-filter:var(--glass-blur);
-  backdrop-filter:var(--glass-blur);
-  box-shadow:var(--glass-shadow);
+  min-height:60px;
+  margin:0 0 8px;
+  padding:12px 0;
 }
 #pluginStage .plugin-bar-text strong{font-size:15px;}
 #pluginStage .plugin-bar-text span{font-size:12.5px;}

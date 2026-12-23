@@ -18,17 +18,11 @@ module.exports = async function checkLanding(browser, origin){
   page.on('pageerror', (error) => errors.push(error.message));
   try{
     await page.goto(origin + '/?portada', {waitUntil:'load'});
-    const tasks = page.locator('[data-day-task]');
-    for(let i = 0; i < 3; i++) await tasks.nth(i).check();
-    assert.equal(await page.locator('#dayPending').textContent(), '0');
-    assert.equal(await page.locator('#dayCount').textContent(), '3 / 3');
-    await tasks.nth(0).uncheck();
-    assert.equal(await page.locator('#dayPending').textContent(), '1');
     await page.locator('[data-client="coast"]').click();
     assert.equal(await page.locator('#clientName').textContent(), 'Taller Costa');
+    assert.equal(await page.locator('#clientSector').textContent(), 'Comercio y mantenimiento');
     assert.equal(await page.locator('#clientPerson').textContent(), 'Lucas Costa');
-    await page.locator('[data-role="viewer"]').click();
-    assert.deepEqual(await page.locator('#roleRights span').allTextContents(), ['Sí','No','No']);
+    assert.deepEqual(await page.locator('#roleRights tbody tr').evaluateAll(rows => rows.map(r => r.lastElementChild.textContent)), ['Sí','No','No'], 'el lector solo puede ver');
     await page.locator('[data-plugin="appearance"]').click();
     await page.locator('[data-accent="purple"]').click();
     assert.equal(await page.locator('#appearanceExample').evaluate(el => el.style.getPropertyValue('--preview-accent')), '#4F46E5');
@@ -45,7 +39,7 @@ module.exports = async function checkLanding(browser, origin){
       await page.setViewportSize({width,height:900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'portada sin desbordamiento a ' + width);
     }
-    assert.equal(await page.locator('.is-waiting').count(), 0, 'con movimiento reducido no se oculta el contenido');
+    assert.equal(await page.locator('#heroWin').getAttribute('data-phase'), '0', 'con movimiento reducido la tarea de la cabecera no se mueve');
 
     await page.goto(origin + '/demo/', {waitUntil:'load'});
     await page.locator('.card-progress').first().waitFor();

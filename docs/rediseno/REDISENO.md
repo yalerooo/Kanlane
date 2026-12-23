@@ -1,5 +1,7 @@
 # Rediseño de Kanlane: «cristal limpio»
 
+> **Histórico.** Desde diciembre de 2026 manda la norma «una sola tinta» de la sección 2 de `CONTEXT.md`.
+
 Documento de traspaso para aplicar a toda la web el diseño aprobado en la maqueta.
 Está escrito para que otra sesión pueda hacerlo sin el contexto de la conversación original.
 

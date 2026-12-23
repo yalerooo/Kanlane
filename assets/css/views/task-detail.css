@@ -170,23 +170,19 @@
 .tv-status-field .dd{width:100%;}
 .tv-chips{display:flex;flex-wrap:wrap;gap:5px;}
 
-/* Secciones: título pequeño en versalitas y, a la derecha, su recuento. */
+/* Secciones: título y, a la derecha, su recuento. */
 .tv-section{margin-top:26px;}
 .tv-section > h3{
   display:flex;
   align-items:center;
   gap:8px;
-  font-size:11.5px;
-  font-weight:550;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  color:var(--ink-faint);
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:-0.01em;
+  color:var(--ink);
   margin:0 0 10px;
 }
-/* Una línea fina lleva del título al recuento (en las subtareas ese hueco es la barra de progreso). */
-.tv-section > h3::after{content:"";order:1;flex:1;height:1px;background:var(--line);}
-#tvChecklistWrap > h3::after{display:none;}
-.tv-section > h3 .tv-count{order:2;}
+.tv-section > h3 .tv-count{order:2;margin-left:auto;}
 .tv-count{font-size:12px;font-weight:450;letter-spacing:0;text-transform:none;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
 .tv-count:empty{display:none;}
 .tv-empty{font-size:13px;color:var(--ink-faint);margin:0;}

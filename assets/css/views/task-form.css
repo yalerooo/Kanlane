@@ -96,18 +96,16 @@
 #dlg .field-help{display:none;line-height:1.45;}
 #dlg .field:focus-within > .field-help{display:block;}
 
-/* Secciones: título pequeño en versalitas con una línea fina, como en la ficha. */
+/* Secciones: mismo título que en la ficha. */
 .tf-section{margin-top:26px;gap:10px;}
 .tf-section > label,
 .tf-section .check-heading .field-label{
-  font-size:11.5px;
-  font-weight:550;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  color:var(--ink-faint);
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:-0.01em;
+  color:var(--ink);
 }
 .tf-section > label{display:flex;align-items:center;gap:8px;}
-.tf-section > label::after{content:"";flex:1;height:1px;background:var(--line);}
 .tf-section .check-heading{gap:10px;}
 /* En las subtareas, la barra de progreso va en el título, entre el nombre y el porcentaje. */
 #fChecklistField{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;align-items:center;column-gap:10px;row-gap:8px;}

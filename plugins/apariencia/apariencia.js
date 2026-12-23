@@ -9,7 +9,7 @@
   var MANIFEST = {
     id: 'workhub.apariencia',
     name: 'Apariencia',
-    version: '2.0.0',
+    version: '2.1.0',
     description: 'Temas listos y ajustes finos para cada proyecto: colores, cristal y velo del fondo, navegación, tipografía, esquinas, espaciado y animaciones.',
     author: 'Kanlane',
     icon: 'sparkles',
@@ -41,7 +41,7 @@
      navegación, el tamaño del texto ni las animaciones. */
   var PRESET_KEYS = ['theme', 'palette', 'accent', 'veil', 'glass', 'wash', 'font', 'radius', 'density'];
   var PRESETS = [
-    {id:'kanlane', name:'Kanlane', set:{theme:'default', palette:'default', accent:null, veil:'accent', glass:'normal', wash:'normal', font:'default', radius:'normal', density:'normal'}},
+    {id:'kanlane', name:'Kanlane', set:{theme:'default', palette:'default', accent:null, veil:'accent', glass:'solid', wash:'none', font:'default', radius:'normal', density:'normal'}},
     {id:'aurora', name:'Aurora', set:{theme:'dark', palette:'slate', accent:'#9B4DFF', veil:'aurora', glass:'strong', wash:'strong', font:'default', radius:'round', density:'normal'}},
     {id:'medianoche', name:'Medianoche', set:{theme:'dark', palette:'cool', accent:'#0B84C6', veil:'oceano', glass:'normal', wash:'normal', font:'default', radius:'normal', density:'normal'}},
     {id:'atardecer', name:'Atardecer', set:{theme:'light', palette:'warm', accent:'#E0492D', veil:'atardecer', glass:'normal', wash:'strong', font:'default', radius:'round', density:'normal'}},
@@ -52,7 +52,7 @@
   ];
   /* Colores de las miniaturas (los mismos que usa la app para cada tema y paleta). */
   var ART_BG = {
-    light: {'default':'#F4F5F7', warm:'#F6F2EC', cool:'#EEF3F8', slate:'#ECEEF2'},
+    light: {'default':'#FFFFFF', warm:'#F6F2EC', cool:'#EEF3F8', slate:'#ECEEF2'},
     dark: {'default':'#0A0A0C', warm:'#0F0C0A', cool:'#080B10', slate:'#0D0E12'}
   };
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -115,9 +115,13 @@
     return list.indexOf(v) !== -1 ? v : fallback;
   }
 
-  /* Lo guardado puede venir de una versión anterior (sin cristal, velo ni movimiento). */
+  /* Lo guardado puede venir de una versión anterior (sin cristal, velo ni movimiento). Hasta la
+     2.0 «normal» era lo de serie y se guardaba siempre: sin la marca rev, pasa a lo de serie de
+     ahora (sólido y sin velo), salvo el velo de quien eligió sus propios colores. */
   function norm(v){
     v = v && typeof v === 'object' ? v : {};
+    var old = v.rev !== 2;
+    var ownVeil = !!v.veil && v.veil !== 'accent';
     return {
       theme: pick(THEMES, v.theme, 'default'),
       palette: pick(PALETTES, v.palette, 'default'),
@@ -125,8 +129,9 @@
       veil: v.veil === 'custom' || VEILS[v.veil] ? v.veil : 'accent',
       veilA: hex(v.veilA, '#9B4DFF'),
       veilB: hex(v.veilB, '#0EA5A4'),
-      glass: pick(GLASSES, v.glass, 'normal'),
-      wash: pick(WASHES, v.wash, 'normal'),
+      rev: 2,
+      glass: old && v.glass === 'normal' ? 'solid' : pick(GLASSES, v.glass, 'solid'),
+      wash: old && v.wash === 'normal' && !ownVeil ? 'none' : pick(WASHES, v.wash, 'none'),
       nav: pick(NAVS, v.nav, 'default'),
       font: pick(FONTS, v.font, 'default'),
       textSize: pick(TEXT_SIZES, v.textSize, 'normal'),

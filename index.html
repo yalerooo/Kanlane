@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kanlane · Gestor de tareas y proyectos para equipos</title>
   <meta name="description" content="Kanlane es un gestor de tareas y proyectos con tableros kanban, calendario, clientes y trabajo en equipo. Una alternativa sencilla a Trello para organizar tu trabajo.">
-  <meta name="last-modified" content="2026-10-07">
+  <meta name="last-modified" content="2026-12-23">
   <link rel="canonical" href="https://kanlane.com/">
   <link rel="alternate" hreflang="es" href="https://kanlane.com/">
   <link rel="alternate" hreflang="en" href="https://kanlane.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://kanlane.com/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)">
 
   <meta property="og:type" content="website">
@@ -37,6 +37,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Geist-Variable.woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/components/sumi.css">
   <link rel="stylesheet" href="assets/css/landing.css">
   <script src="src/landing/landing-boot.js"></script>
@@ -52,7 +53,7 @@
         "name": "Kanlane",
         "inLanguage": "es"
       },
-      {"@type":"WebPage","@id":"https://kanlane.com/#pagina","url":"https://kanlane.com/","name":"Kanlane · Gestor de tareas y proyectos para equipos","isPartOf":{"@id":"https://kanlane.com/#sitio"},"about":{"@id":"https://kanlane.com/#aplicacion"},"inLanguage":"es","dateModified":"2026-10-07"},
+      {"@type":"WebPage","@id":"https://kanlane.com/#pagina","url":"https://kanlane.com/","name":"Kanlane · Gestor de tareas y proyectos para equipos","isPartOf":{"@id":"https://kanlane.com/#sitio"},"about":{"@id":"https://kanlane.com/#aplicacion"},"inLanguage":"es","dateModified":"2026-12-23"},
       {
         "@type": "SoftwareApplication",
         "@id": "https://kanlane.com/#aplicacion",
@@ -109,32 +110,10 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2A5.5 5.5 0 0 1 15.5 19v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a5 5 0 0 1 3 4.7V20"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
-    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15L6 17z"/><path d="M10 21.5a2.2 2.2 0 0 0 4 0"/></symbol>
-    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M6.5 8v8M17.5 12v.5a3.5 3.5 0 0 1-3.5 3.5H9"/></symbol>
-    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.5.9-1.5 2.3-3 3.500M6.5 7.600C4.4 9 3 11 2.5 12c1 1.8 4.5 6 9.5 6 1.3 0 2.5-.3 3.5-.7"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.500c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.500V6z"/><path d="M9 12l2.2 2.200L15.2 10"/></symbol>
-    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.500l5-2.500v8l-5-2.5"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
-    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M19.4 11H18V7a1 1 0 0 0-1-1h-4V4.6a2.1 2.1 0 1 0-4 0V6H5a1 1 0 0 0-1 1v3.6h1.4a2.1 2.1 0 1 1 0 4H4V19a1 1 0 0 0 1 1h3.6v-1.4a2.1 2.1 0 1 1 4 0V20H17a1 1 0 0 0 1-1v-4h1.4a2.1 2.1 0 1 0 0-4Z"/></symbol>
-    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></symbol>
-    <symbol id="i-case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
     <symbol id="i-logo" viewBox="0 0 64 64"><path d="M10 37C5.5 34 4 29.5 4 26C4 15.5 18 8 32 8C46 8 60 15.5 60 26C60 29.5 58.5 34 54 37V40H42a2 2 0 0 0 -4 0H26a2 2 0 0 0 -4 0H10Z"/><rect x="10" y="34" width="12" height="15" rx="6"/><rect x="26" y="34" width="12" height="21" rx="6"/><rect x="42" y="34" width="12" height="17" rx="6"/><circle cx="24" cy="26" r="4.4" fill="var(--accent-solid)"/><circle cx="40" cy="26" r="4.4" fill="var(--accent-solid)"/></symbol>
   </defs>
 </svg>
@@ -142,272 +121,165 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
 <header class="nav" id="top">
-  <div class="nav-in glass">
+  <div class="wrap nav-in">
     <a class="brand" href="/" aria-label="Kanlane, inicio"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20"><use href="#i-logo"/></svg></span><span>Kanlane</span></a>
     <nav class="nav-links" aria-label="Principal">
       <a href="#funciones">Funciones</a>
       <a href="#extensiones">Plugins</a>
-      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#como-funciona">Cómo empezar</a>
       <a href="#seguridad">Seguridad</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
     <div class="nav-cta">
       <div class="lang-switch" role="group" aria-label="Idioma"><span class="lang-opt" lang="es" aria-current="true">ES</span><a class="lang-opt" href="/en/" hreflang="en" lang="en" aria-label="View this page in English">EN</a></div>
-      <a class="btn btn-ghost nav-signin" href="app/"><span class="long">Iniciar sesión</span><span class="short">Entrar</span></a>
-      <a class="btn btn-primary" href="app/?registro=1">Crear cuenta</a>
+      <a class="nav-signin" href="app/"><span class="long">Iniciar sesión</span><span class="short">Entrar</span></a>
+      <a class="btn" href="app/?registro=1">Crear cuenta</a>
     </div>
   </div>
 </header>
 
 <main id="contenido">
 
-  <!-- Portada: titular y una ventana de ejemplo en la que una tarea avanza de columna al bajar. -->
-  <section class="hero" aria-labelledby="h-hero" data-hue="grafito">
-    <div class="wrap hero-copy">
-      <p class="eyebrow pill-eyebrow"><span class="live" aria-hidden="true"></span>Gestor de tareas y proyectos</p>
-      <h1 id="h-hero">Organiza tu trabajo<br>en un solo sitio.</h1>
-      <p class="lead">Kanlane es un gestor de proyectos con tableros kanban, calendario, clientes y trabajo en equipo. Una alternativa sencilla a Trello para profesionales y pequeños equipos.</p>
-      <div class="cta">
-        <a class="btn btn-primary btn-lg" href="app/?registro=1">Crear cuenta</a>
-        <a class="btn btn-ghost btn-lg" href="#prueba">Explorar el tablero <svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <!-- Portada: Sumi, la mascota, con sus tres brazos convertidos en las columnas del tablero.
+       Una tarea avanza sola de columna una vez al cargar (landing.js). -->
+  <section class="hero field" aria-labelledby="h-hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <h1 id="h-hero">Las tareas, las citas y las claves de tus clientes, juntas.</h1>
+        <p class="lead">Kanlane es un gestor de tareas y proyectos para autónomos y equipos pequeños. Cada cliente tiene su tablero, su calendario, sus contactos y sus contraseñas cifradas.</p>
+        <div class="cta">
+          <a class="btn btn-lg" href="app/?registro=1">Crear cuenta gratis</a>
+          <a class="btn btn-lg btn-line" href="#prueba">Probar el tablero</a>
+        </div>
+        <p class="hero-note">No pide tarjeta. Se abre en el navegador y también se instala como app.</p>
       </div>
-      <p class="hero-note">Gratis para empezar. Sin tarjeta. Sin complicaciones.</p>
-      <p class="hero-plat"><span><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-globe"/></svg>En tu navegador</span><span><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-phone"/></svg>También como app</span></p>
+      <div class="mesa" id="heroWin" data-phase="0" role="img" aria-label="Ejemplo de tablero con tres columnas: una tarea pasa de Pendiente a Completada">
+        <span class="mesa-sumi" data-sumi="normal" data-sumi-size="168" data-sumi-class="is-alive" data-sumi-follow aria-hidden="true"></span>
+        <p class="mesa-top">Tareas</p>
+        <div class="lanes">
+          <div class="lane"><p class="lane-h">Pendiente<b data-count="0">2</b></p><div class="slot" data-slot="0"><div class="mc mc-move"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte</span><strong>Maquetar la nueva portada</strong><span class="mpill late">30 sept</span></div></div><div class="mc"><span class="mc-top"><i class="cdot costa"></i>Taller Costa</span><strong>Preparar el presupuesto</strong><span class="mpill">8 oct</span></div></div>
+          <div class="lane"><p class="lane-h">En proceso<b data-count="1">2</b></p><div class="slot" data-slot="1"></div><div class="mc"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte</span><strong>Integrar el formulario</strong><span class="mpill today">Hoy</span></div><div class="mc"><span class="mc-top"><i class="cdot interno"></i>Interno</span><strong>Ordenar las facturas</strong><span class="mpill">11 oct</span></div></div>
+          <div class="lane"><p class="lane-h">Completada<b data-count="2">1</b></p><div class="slot" data-slot="2"></div><div class="mc is-done"><span class="mc-top"><i class="cdot aldea"></i>Casa Aldea</span><strong>Entregar las fotografías</strong><span class="mpill ok">28 sept</span></div></div>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <section class="intro" id="alternativa-trello" aria-label="Qué resuelve Kanlane">
+    <div class="wrap intro-in">
+      <p class="intro-big">Lo normal es tener las tareas en una aplicación, el calendario en otra, los contactos en el correo y las contraseñas en una nota. Aquí todo cuelga del cliente.</p>
+      <p>Si vienes de un tablero de tarjetas, te sonará: es una <a href="/alternativa-a-trello/">alternativa a Trello</a> con calendario, clientes, contactos y permisos de equipo ya incluidos.</p>
+    </div>
+  </section>
+
+  <!-- Tablero: la demo real, que se pide al acercarse -->
+  <section class="section" id="funciones" aria-labelledby="h-funciones">
+    <div class="wrap" id="prueba">
+      <div class="head"><h2 id="h-funciones">Un tablero para cada proyecto</h2><p>Elige uno de soporte, de desarrollo o kanban, o define tus propias columnas y su límite de tareas. Este de abajo es el tablero real con datos inventados: arrastra una tarjeta o ábrela.</p></div>
+      <div class="demo">
+        <iframe id="demoFrame" title="Demo interactiva del tablero de Kanlane" data-src="demo/" loading="lazy" width="1240" height="680"></iframe>
+        <noscript><p class="demo-nojs">La demo necesita JavaScript. <a href="demo/">Ábrela en una página aparte</a>.</p></noscript>
+      </div>
+      <p class="after"><a href="demo/" target="_blank" rel="noopener">Abrir la demo en otra pestaña <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- Calendario -->
+  <section class="section field" aria-labelledby="h-calendario">
     <div class="wrap">
-      <div class="win" id="heroWin" data-phase="0" role="img" aria-label="Vista de ejemplo del tablero de Kanlane">
-        <div class="win-side">
-          <span class="win-brand"><span class="brand-mark"><svg width="16" height="16"><use href="#i-logo"/></svg></span>Kanlane</span>
-          <span class="win-project"><i>EM</i><span><b>Estudio Marta</b><small>Soporte y tickets</small></span></span>
-          <span class="win-nav on"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-board"/></svg>Tareas<em>5</em></span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-calendar"/></svg>Calendario<em>2</em></span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-lock"/></svg>Contraseñas</span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-case"/></svg>Clientes<em>4</em></span>
-          <span class="win-label">Sistema</span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-puzzle"/></svg>Plugins</span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-db"/></svg>Copia de seguridad</span>
-          <span class="win-nav"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</span>
-          <span class="win-foot"><i class="av">AL</i><span><b>Ana López</b><small>ana@estudio.example</small></span></span>
-        </div>
-        <div class="win-main">
-          <div class="win-bar"><strong>Tareas</strong><span class="win-seg"><i class="on"><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-board"/></svg></i><i><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-list"/></svg></i></span><span class="win-find"><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-search"/></svg></span><span class="win-new"><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-plus"/></svg>Nueva tarea</span></div>
-          <div class="mini-chips win-chips"><span class="on">Todas</span><span>Vencen esta semana</span><span><i class="cdot norte"></i>Estudio Norte</span><span><i class="cdot costa"></i>Taller Costa</span></div>
-          <div class="win-board">
-            <div class="mcol"><span class="mcol-h"><i class="ring"></i>Pendiente <b data-count="0">3</b></span><div class="slot" data-slot="0"><div class="mc mc-move"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte<em>Diseño</em></span><strong>Maquetar la nueva portada</strong><small>Pasar el diseño aprobado a HTML y comprobar que se ve bien en el móvil.</small><span class="mc-foot"><span class="mpill late"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>30 sept</span></span></div></div><div class="mc"><span class="mc-top"><i class="cdot costa"></i>Taller Costa</span><strong>Preparar el presupuesto</strong><small>Incluye el mantenimiento mensual y las horas de la tienda.</small><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>8 oct</span></span></div><div class="mc"><span class="mc-top"><i class="cdot aldea"></i>Casa Aldea<em>Textos</em></span><strong>Revisar textos de la web</strong><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>15 oct</span></span></div><span class="mc-add"><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-plus"/></svg>Añadir tarea</span></div>
-            <div class="mcol"><span class="mcol-h"><i class="ring proc"></i>En proceso <b data-count="1">3</b></span><div class="slot" data-slot="1"></div><div class="mc"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte<em>Web</em></span><strong>Integrar el formulario</strong><small>Conectar el formulario con el correo de administración y añadir el aviso legal.</small><span class="mc-foot"><span class="mpill today"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>Hoy</span></span></div><div class="mc"><span class="mc-top"><i class="cdot interno"></i>Interno</span><strong>Ordenar facturas</strong><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>11 oct</span></span></div><div class="mc"><span class="mc-top"><i class="cdot costa"></i>Taller Costa<em>Marca</em></span><strong>Aprobar el logotipo</strong><small>Pendiente de que Lucas confirme la versión en negativo.</small><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>13 oct</span></span></div></div>
-            <div class="mcol"><span class="mcol-h"><i class="ring done"></i>Completada <b data-count="2">2</b></span><div class="slot" data-slot="2"></div><div class="mc is-done"><span class="mc-top"><i class="cdot aldea"></i>Casa Aldea</span><strong>Entregar fotografías</strong><span class="mc-foot"><span class="mpill ok"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>28 sept</span></span></div><div class="mc is-done"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte</span><strong>Reunión de arranque</strong><span class="mc-foot"><span class="mpill ok"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>24 sept</span></span></div></div>
-          </div>
-        </div>
-      </div>
-      <p class="scroll-hint" aria-hidden="true">Baja y mira cómo avanza el trabajo</p>
+      <div class="head"><h2 id="h-calendario">La semana entera, con todos tus clientes</h2><p>Reuniones y fechas límite en el mismo calendario. Arrastra para cambiar un día, entra a la videollamada desde la propia cita y elige con cuánta antelación te avisa.</p></div>
+      <figure class="cal" aria-label="Calendario de ejemplo">
+        <div class="cal-top"><strong>Octubre 2026</strong><span class="seg" role="group" aria-label="Vista del calendario"><button type="button" data-calendar="month" aria-pressed="false">Mes</button><button type="button" data-calendar="week" class="on" aria-pressed="true">Semana</button><button type="button" data-calendar="day" aria-pressed="false">Día</button></span></div>
+        <div class="mweek" id="calendarPreview"><div class="mday"><span>Lun</span><b>5</b><em class="meet"><i class="cdot norte"></i><s>10:00</s>Arranque</em><em><i class="cdot costa"></i>Presupuesto</em></div><div class="mday"><span>Mar</span><b>6</b><em><i class="cdot costa"></i>Logotipo</em></div><div class="mday now"><span>Mié</span><b>7</b><em class="meet"><i class="cdot norte"></i><s>16:30</s>Revisión con Marta</em><em><i class="cdot norte"></i>Formulario</em></div><div class="mday"><span>Jue</span><b>8</b><em><i class="cdot interno"></i>Facturas</em></div><div class="mday"><span>Vie</span><b>9</b><em class="meet"><i class="cdot aldea"></i><s>12:00</s>Entrega de fotos</em></div><div class="mday we"><span>Sáb</span><b>10</b></div><div class="mday we"><span>Dom</span><b>11</b></div></div>
+      </figure>
+      <p class="cal-caption" id="calendarCaption" aria-live="polite">Semana del 5 al 11 de octubre</p>
     </div>
   </section>
 
-  <!-- Presentación -->
-  <section class="statement" aria-label="Qué resuelve Kanlane" data-hue="grafito">
-    <div class="wrap">
-      <p class="statement-text" data-words>Las tareas en una aplicación, el calendario en otra, los contactos en el correo y las contraseñas en una nota. Kanlane lo reúne en un solo sitio, ordenado por cliente.</p>
-      <ul class="facts">
-        <li data-r style="--i:0"><strong>0 €</strong><span>para empezar, sin tarjeta</span></li>
-        <li data-r style="--i:1"><strong>AES-256</strong><span>cifrado en tu navegador para las contraseñas</span></li>
-        <li data-r style="--i:2"><strong data-count="4">4</strong><span>plugins oficiales, instalables por proyecto</span></li>
-        <li data-r style="--i:3"><strong data-count="3">3</strong><span>roles de equipo: propietario, editor y lector</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Funciones: recorrido que avanza con el scroll -->
-  <section class="section tour-section" id="funciones" aria-labelledby="h-funciones" data-hue="azul">
-    <div class="wrap"><div class="head" data-r><p class="eyebrow">Funciones</p><h2 id="h-funciones">Los detalles que hacen<br>más fácil cada día.</h2><p class="lead">Cada cosa en su sitio y todo conectado: una tarea sabe de qué cliente es, con quién hablas y qué contraseña necesitas.</p></div></div>
-    <div class="tour" id="tour" data-step="0">
-      <div class="tour-pin">
-        <div class="wrap tour-in">
-          <ol class="tour-steps" aria-label="Recorrido por las funciones">
-            <li><button type="button" data-goto="0" class="on"><span>01</span>Tablero</button></li><li><button type="button" data-goto="1"><span>02</span>Tareas</button></li><li><button type="button" data-goto="2"><span>03</span>Calendario</button></li><li><button type="button" data-goto="3"><span>04</span>Contraseñas</button></li>
-          </ol>
-          <div class="chapters">
-            <article class="chapter on" data-chapter="0">
-              <div class="chapter-copy"><p class="chapter-num">01 · Tablero</p><h3>Un tablero para cada proyecto</h3><p>Arrastra las tareas entre etapas. Elige un tablero de soporte, de desarrollo o kanban, o define las etapas que necesites, con límites por columna.</p><ul class="ticks"><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Filtros rápidos por cliente y por lo que vence esta semana</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Vista de tablero o de lista</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Etapas, colores y límites a tu medida</li></ul></div>
-              <figure class="chapter-view glass" aria-label="Vista de ejemplo: Tablero"><div class="mini-chips"><span class="on">Todas</span><span>Vencen esta semana</span><span><i class="cdot norte"></i>Estudio Norte</span></div><div class="mini-board"><div class="mcol"><span class="mcol-h"><i class="ring"></i>Pendiente <b>2</b></span><div class="mc"><span class="mc-top"><i class="cdot costa"></i>Taller Costa</span><strong>Preparar el presupuesto</strong><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>8 oct</span></span></div><div class="mc"><span class="mc-top"><i class="cdot aldea"></i>Casa Aldea<em>Textos</em></span><strong>Revisar textos de la web</strong><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>15 oct</span></span></div></div><div class="mcol"><span class="mcol-h"><i class="ring proc"></i>En proceso <b>2/3</b></span><div class="mc is-lift"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte<em>Web</em></span><strong>Integrar el formulario</strong><span class="mc-foot"><span class="mpill today"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>Hoy</span></span></div><div class="mc"><span class="mc-top"><i class="cdot interno"></i>Interno</span><strong>Ordenar facturas</strong><span class="mc-foot"><span class="mpill"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>11 oct</span></span></div></div><div class="mcol"><span class="mcol-h"><i class="ring done"></i>Completada <b>1</b></span><div class="mc is-done"><span class="mc-top"><i class="cdot aldea"></i>Casa Aldea</span><strong>Entregar fotografías</strong><span class="mc-foot"><span class="mpill ok"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>28 sept</span></span></div></div></div></figure>
-            </article>
-            <article class="chapter" data-chapter="1">
-              <div class="chapter-copy"><p class="chapter-num">02 · Tareas</p><h3>Subtareas y repeticiones</h3><p>Divide una tarea en pasos y haz que se repita cada semana, cada mes o cada año. La siguiente aparece sola al terminar.</p><ul class="ticks"><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Progreso a la vista en cada tarjeta</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Notas con imágenes y vínculos a contactos y contraseñas</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Fechas límite que avisan cuando toca</li></ul></div>
-              <figure class="chapter-view glass" aria-label="Vista de ejemplo: Tareas"><div class="mini-task"><div class="mt-main"><span class="mc-top"><i class="cdot norte"></i>Estudio Norte<em>Web</em></span><h4>Integrar el formulario de contacto</h4><p>Conectar el formulario con el correo de administración y añadir el aviso legal.</p><div class="mt-sub"><strong>Subtareas</strong><span>2 de 4</span><i class="mt-bar"><b></b></i></div><ul class="mt-checks"><li class="ok"><i><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></i>Maquetar el formulario</li><li class="ok"><i><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></i>Validar los campos</li><li class="next"><i><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></i>Conectar con el correo</li><li><i><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></i>Añadir el aviso legal</li></ul></div><div class="mt-side"><span>Estado</span><b><i class="ring proc"></i>En proceso</b><span>Fecha límite</span><b><span class="mpill today"><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-calendar"/></svg>Hoy</span></b><span>Se repite</span><b><svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-repeat"/></svg>Cada semana</b></div></div></figure>
-            </article>
-            <article class="chapter" data-chapter="2">
-              <div class="chapter-copy"><p class="chapter-num">03 · Calendario</p><h3>La semana, de un vistazo</h3><p>Las reuniones y las fechas límite de todos tus clientes en un mismo calendario. Cambia entre mes, semana y día, y filtra por cliente cuando quieras centrarte.</p><ul class="ticks"><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Arrastra para cambiar la fecha</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Enlaces de videollamada con un botón «Unirse»</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Avisos de lo que vence y de lo que está a punto de empezar</li></ul></div>
-              <figure class="chapter-view glass" aria-label="Vista de ejemplo: Calendario"><div class="mini-cal"><div class="mini-top"><strong>Octubre 2026</strong><span class="mseg" role="group" aria-label="Vista del calendario"><button type="button" data-calendar="month" aria-pressed="false">Mes</button><button type="button" data-calendar="week" class="on" aria-pressed="true">Semana</button><button type="button" data-calendar="day" aria-pressed="false">Día</button></span></div><div class="mweek" id="calendarPreview"><div class="mday"><span>Lun</span><b>5</b><em class="meet"><i class="cdot norte"></i><s>10:00</s>Arranque</em><em><i class="cdot costa"></i>Presupuesto</em></div><div class="mday"><span>Mar</span><b>6</b><em><i class="cdot costa"></i>Logotipo</em></div><div class="mday now"><span>Mié</span><b>7</b><em class="meet"><i class="cdot norte"></i><s>16:30</s>Revisión</em><em><i class="cdot norte"></i>Formulario</em></div><div class="mday"><span>Jue</span><b>8</b><em><i class="cdot interno"></i>Facturas</em></div><div class="mday"><span>Vie</span><b>9</b><em class="meet"><i class="cdot aldea"></i><s>12:00</s>Entrega</em></div><div class="mday we"><span>Sáb</span><b>10</b></div><div class="mday we"><span>Dom</span><b>11</b></div></div><p class="mini-note cal-caption" id="calendarCaption" aria-live="polite">Una semana. Todos tus clientes.</p></div></figure>
-            </article>
-            <article class="chapter" data-chapter="3">
-              <div class="chapter-copy"><p class="chapter-num">04 · Contraseñas</p><h3>Las claves de tus clientes, a buen recaudo</h3><p>Guarda accesos de correo, servidores, escritorios remotos y más, junto al cliente al que pertenecen. Lo sensible se cifra en tu navegador y solo se descifra cuando tú lo pides.</p><ul class="ticks"><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Cifrado en el navegador con tu contraseña maestra</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Clave de recuperación que puedes descargar y guardar</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Vincúlalas a una tarea para tenerlas a mano</li></ul></div>
-              <figure class="chapter-view glass" aria-label="Vista de ejemplo: Contraseñas"><div class="mini-vault"><div class="mini-top"><strong>Contraseñas</strong><span class="mpill ok"><svg class="ico" width="12" height="12" aria-hidden="true"><use href="#i-shield"/></svg>Desbloqueado</span></div><div class="mrow"><span class="mrow-c"><i class="cdot norte"></i>Estudio Norte</span><span class="mrow-n"><strong>Correo de administración</strong><small>admin@estudionorte.example</small></span><code>••••••••••</code><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-eye-off"/></svg></div><div class="mrow"><span class="mrow-c"><i class="cdot costa"></i>Taller Costa</span><span class="mrow-n"><strong>Servidor de la tienda</strong><small>203.0.113.24</small></span><code>••••••••••</code><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-eye-off"/></svg></div><div class="mrow"><span class="mrow-c"><i class="cdot aldea"></i>Casa Aldea</span><span class="mrow-n"><strong>Panel del dominio</strong><small>casaaldea</small></span><code>••••••••••</code><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-eye-off"/></svg></div><p class="mini-note"><svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-lock"/></svg>Cifradas · AES-256</p></div></figure>
-            </article>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Demo real -->
-  <section class="section demo-section" id="prueba" aria-labelledby="h-demo" data-hue="violeta">
-    <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">Tócalo. Es de verdad.</p><h2 id="h-demo">Tu próximo tablero,<br>sin tener que imaginarlo.</h2><p class="lead">Arrastra una tarjeta, abre sus detalles o marca una subtarea. Esta demo usa el tablero real, con datos de ejemplo. No necesitas una cuenta.</p></div>
-      <div class="demo-frame glass" data-r>
-        <div class="demo-cap"><span><span class="live" aria-hidden="true"></span>Espacio de demostración</span><a href="demo/" target="_blank" rel="noopener">Abrir demo completa <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></div>
-        <div class="demo">
-          <iframe id="demoFrame" title="Demo interactiva del tablero de Kanlane" data-src="demo/" loading="lazy" width="1120" height="680"></iframe>
-          <noscript><p class="demo-nojs">La demo necesita JavaScript. <a href="demo/">Ábrela en una página aparte</a>.</p></noscript>
-        </div>
-      </div>
-      <ul class="demo-notes" data-r><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-board"/></svg>Arrastra entre columnas</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>Abre una tarea y prueba sus subtareas</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-users"/></svg>Filtra por cliente</li></ul>
-    </div>
-  </section>
-
-  <!-- Clientes -->
-  <section class="section" id="clientes" aria-labelledby="h-clientes" data-hue="verde">
-    <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">El contexto también importa</p><h2 id="h-clientes">Cambia de cliente.<br>No pierdas el hilo.</h2><p class="lead">La reunión del jueves, el contacto de siempre y esa tarea a medias. Todo tiene un sitio, y todo está relacionado.</p></div>
-      <div class="explorer">
-        <div class="explorer-list panel" data-r aria-label="Explorar clientes de ejemplo">
-          <button class="cli is-active" type="button" data-client="north" aria-pressed="true"><span class="mono norte">N</span><span><strong>Estudio Norte</strong><small>Diseño y comunicación</small></span></button>
-          <button class="cli" type="button" data-client="coast" aria-pressed="false"><span class="mono costa">C</span><span><strong>Taller Costa</strong><small>Comercio y mantenimiento</small></span></button>
-          <button class="cli" type="button" data-client="house" aria-pressed="false"><span class="mono aldea">A</span><span><strong>Casa Aldea</strong><small>Web y contenidos</small></span></button>
-          <p>Un ejemplo de cómo se conecta la información de tus clientes.</p>
-        </div>
-        <div class="explorer-detail panel" id="clientDetail" data-r style="--i:1" aria-live="polite" aria-atomic="true">
-          <div class="explorer-head"><span class="mono norte" id="clientInitial">N</span><div><p>Todo a mano</p><h3 id="clientName">Estudio Norte</h3></div><span class="tag">Ejemplo</span></div>
-          <div class="ctx">
-            <article><span class="ctx-l"><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-board"/></svg>El siguiente paso</span><h4 id="clientTask">Maquetar la nueva portada</h4><span class="mpill" id="clientStatus">En proceso</span></article>
-            <article><span class="ctx-l"><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-users"/></svg>La persona adecuada</span><h4 id="clientPerson">Marta Ruiz</h4><p id="clientPersonRole">Responsable de comunicación</p></article>
-            <article><span class="ctx-l"><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg>El próximo encuentro</span><h4 id="clientMeeting">Revisión del diseño</h4><p id="clientDate">Miércoles · 16:30</p></article>
-            <article><span class="ctx-l"><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-lock"/></svg>Los accesos, ubicados</span><h4 id="clientAccess">Panel de la web</h4><p>Contraseña cifrada en tu cofre personal</p></article>
-          </div>
-        </div>
-      </div>
-      <div class="benefits"><p data-r style="--i:0"><strong>Proyectos independientes.</strong> Separa trabajo y clientes con tableros, etapas y datos propios.</p><p data-r style="--i:1"><strong>Una búsqueda para encontrarlo.</strong> Tareas, notas, contactos y reuniones desde Ctrl K.</p><p data-r style="--i:2"><strong>Menos volver a empezar.</strong> Abre una ficha y recupera el contexto que necesitas.</p></div>
-    </div>
-  </section>
-
-  <!-- Un día -->
-  <section class="section" aria-labelledby="h-dia" data-hue="ambar">
+  <!-- Una tarea por dentro -->
+  <section class="section" aria-labelledby="h-tareas">
     <div class="wrap duo">
-      <div>
-        <div class="head" data-r><p class="eyebrow">Del pendiente al hecho</p><h2 id="h-dia">Haz espacio<br>para avanzar.</h2><p class="lead">Un encargo, un cliente, un siguiente paso. Así de sencillo puede ser tu día.</p></div>
-        <h3 class="more-title" data-r>Y también</h3>
-        <ul class="more">
-          <li data-r style="--i:0"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-search"/></svg><div><strong>Búsqueda global</strong><span>Con Ctrl K encuentras tareas, notas, clientes y contactos.</span></div></li>
-          <li data-r style="--i:1"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-bell"/></svg><div><strong>Recordatorios</strong><span>Avisos de lo que vence y de las reuniones próximas.</span></div></li>
-          <li data-r style="--i:2"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-git"/></svg><div><strong>GitHub Projects</strong><span>Sincroniza un tablero con un proyecto de GitHub.</span></div></li>
-          <li data-r style="--i:3"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-plug"/></svg><div><strong>Plugins</strong><span>Amplía Kanlane con registro de horas y más.</span></div></li>
-          <li data-r style="--i:0"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-phone"/></svg><div><strong>Instalable</strong><span>Úsalo como una app y también sin conexión.</span></div></li>
-          <li data-r style="--i:1"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-download"/></svg><div><strong>Tus datos, contigo</strong><span>Exporta una copia de seguridad cuando quieras.</span></div></li>
-          <li data-r style="--i:2"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-moon"/></svg><div><strong>Claro y oscuro</strong><span>Sigue el tema de tu sistema o elige el tuyo.</span></div></li>
-          <li data-r style="--i:3"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-globe"/></svg><div><strong>Español e inglés</strong><span>La interfaz completa en los dos idiomas.</span></div></li>
-        </ul>
-      </div>
-      <div class="day panel" data-r aria-label="Ejemplo interactivo de una jornada de trabajo">
-        <div class="kicker"><span><span class="live" aria-hidden="true"></span>Un día con Kanlane</span><span class="tag">Ejemplo</span></div>
-        <div class="day-head"><div><p>Miércoles, 7 de octubre</p><h3>Vamos, a tu ritmo.</h3></div><span class="av">AL</span></div>
-        <div class="day-metrics"><div><strong id="dayPending">3</strong><span>por hacer</span></div><div><strong>2</strong><span>clientes</span></div><div><strong>16:30</strong><span>próxima reunión</span></div></div>
-        <div class="day-list" aria-label="Marca las tareas del ejemplo como completadas">
-          <label class="day-task"><input type="checkbox" data-day-task><span class="box" aria-hidden="true"><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></span><span class="day-text"><strong>Dar forma a la nueva portada</strong><small><i class="cdot norte"></i>Estudio Norte <em>Diseño</em></small></span><span class="day-time">09:00</span></label>
-          <label class="day-task"><input type="checkbox" data-day-task><span class="box" aria-hidden="true"><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></span><span class="day-text"><strong>Enviar el presupuesto</strong><small><i class="cdot costa"></i>Taller Costa <em>Gestión</em></small></span><span class="day-time">11:00</span></label>
-          <label class="day-task"><input type="checkbox" data-day-task><span class="box" aria-hidden="true"><svg class="ico" width="10" height="10" aria-hidden="true"><use href="#i-check"/></svg></span><span class="day-text"><strong>Preparar la entrega</strong><small><i class="cdot norte"></i>Estudio Norte <em>Revisión</em></small></span><span class="day-time">15:00</span></label>
-        </div>
-        <div class="day-meet"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#i-video"/></svg><div><strong>Revisión con Marta</strong><span>16:30 – 17:00 · Estudio Norte</span></div><span class="avs" aria-hidden="true"><i class="av">AL</i><i class="av b">MR</i></span></div>
-        <div class="day-foot"><span id="dayFeedback" aria-live="polite">Prueba a completar una tarea.</span><span id="dayCount">0 / 3</span></div>
-        <div class="day-track" aria-hidden="true"><span id="dayProgress"></span></div>
+      <figure class="sheet" aria-label="Ejemplo de una tarea abierta">
+        <div class="sheet-main"><p class="mc-top"><i class="cdot norte"></i>Estudio Norte<em>Web</em></p><h3>Integrar el formulario de contacto</h3><p>Conectar el formulario con el correo de administración y añadir el aviso legal.</p>
+          <p class="sheet-sub"><strong>Subtareas</strong><span>2 de 4</span></p>
+          <ul class="checks"><li class="ok"><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Maquetar el formulario</li><li class="ok"><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Validar los campos</li><li><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Conectar con el correo</li><li><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Añadir el aviso legal</li></ul></div>
+        <dl class="sheet-side"><dt>Estado</dt><dd>En proceso</dd><dt>Fecha límite</dt><dd class="is-today">Hoy</dd><dt>Se repite</dt><dd>Cada semana</dd></dl>
+      </figure>
+      <div class="duo-copy"><h2 id="h-tareas">Tareas que se dividen y se repiten</h2><p>Parte un encargo en pasos y marca los que vas cerrando. Si es algo de cada semana, de cada mes o de cada año, la siguiente tarea se crea sola al terminar esta.</p><ul class="ruled"><li>Notas con imágenes, enlazadas a contactos y contraseñas</li><li>Avisos de lo que vence hoy y de lo que ya va tarde</li><li>Tablero, lista, tabla o cronograma de las mismas tareas</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Clientes: tres carpetas con pestaña -->
+  <section class="section ink" id="clientes" aria-labelledby="h-clientes">
+    <div class="wrap">
+      <div class="head"><h2 id="h-clientes">Abre un cliente y está todo</h2><p>Qué le debes, con quién hablas, cuándo os veis y dónde están sus accesos. Prueba a cambiar de carpeta.</p></div>
+      <div class="folders" role="group" aria-label="Clientes de ejemplo"><button type="button" data-client="north" aria-pressed="true" class="is-active"><i class="cdot norte"></i>Estudio Norte</button><button type="button" data-client="coast" aria-pressed="false"><i class="cdot costa"></i>Taller Costa</button><button type="button" data-client="house" aria-pressed="false"><i class="cdot aldea"></i>Casa Aldea</button></div>
+      <div class="folder" id="clientDetail" aria-live="polite" aria-atomic="true">
+        <div class="folder-head"><span class="mono norte" id="clientInitial">N</span><div><h3 id="clientName">Estudio Norte</h3><p id="clientSector">Diseño y comunicación</p></div></div>
+        <dl class="ctx">
+          <div><dt>Tarea abierta</dt><dd id="clientTask">Maquetar la nueva portada</dd><dd id="clientStatus">En proceso</dd></div>
+          <div><dt>Contacto</dt><dd id="clientPerson">Marta Ruiz</dd><dd id="clientPersonRole">Responsable de comunicación</dd></div>
+          <div><dt>Próxima reunión</dt><dd id="clientMeeting">Revisión del diseño</dd><dd id="clientDate">Miércoles, 16:30</dd></div>
+          <div><dt>Acceso guardado</dt><dd id="clientAccess">Panel de la web</dd><dd>Cifrado con tu contraseña maestra</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- Equipo -->
-  <section class="section" id="equipos" aria-labelledby="h-equipo" data-hue="rosa">
-    <div class="wrap duo">
-      <div><div class="head" data-r><p class="eyebrow">A solas o en equipo</p><h2 id="h-equipo">Compartir el trabajo.<br>Conservar el control.</h2><p class="lead">Invita por correo, asigna tareas y sigue los comentarios en el mismo proyecto. Cada persona ve el tablero actualizado.</p></div><div data-r><ul class="ticks"><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Un responsable claro para cada tarea</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Comentarios y actividad junto al trabajo</li><li><svg class="ico" width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg>Permisos según lo que cada persona necesita</li></ul><p class="fine">Los equipos requieren cuenta. Tu cofre de contraseñas sigue siendo personal.</p></div></div>
-      <div class="team panel" data-r>
-        <div class="kicker"><span>Proyecto compartido</span><span class="tag">Ejemplo</span></div>
-        <h3>Una buena entrega es cosa de equipo.</h3>
-        <div class="team-people"><span class="avs"><i class="av">AL</i><i class="av b">MR</i><i class="av c">LC</i></span><span>3 personas, un mismo tablero</span></div>
-        <div class="seg roles" aria-label="Explorar permisos de equipo"><button type="button" data-role="owner" aria-pressed="true" class="is-active">Propietario</button><button type="button" data-role="editor" aria-pressed="false">Editor</button><button type="button" data-role="viewer" aria-pressed="false">Lector</button></div>
-        <div id="roleDescription" class="role-desc" aria-live="polite"><strong>El proyecto, en tus manos.</strong><p>Gestiona el trabajo, invita a otras personas y decide quién puede editar o consultar.</p></div>
-        <ul class="rights" id="roleRights"><li>Consultar tareas y comentarios <span>Sí</span></li><li>Crear y editar trabajo <span>Sí</span></li><li>Gestionar miembros y permisos <span>Sí</span></li></ul>
-      </div>
+  <!-- Equipo y lo demás -->
+  <section class="section" id="equipos" aria-labelledby="h-equipo">
+    <div class="wrap">
+      <div class="head"><h2 id="h-equipo">En equipo, cada cual con su permiso</h2><p>Invita por correo, asigna tareas y comenta dentro de ellas. Hacen falta cuentas para compartir un proyecto, y tu cofre de contraseñas sigue siendo solo tuyo.</p></div>
+      <table class="roles" id="roleRights"><thead><tr><th scope="col">Qué puede hacer</th><th scope="col">Propietario</th><th scope="col">Editor</th><th scope="col">Lector</th></tr></thead><tbody><tr><th scope="row">Ver tareas y comentarios</th><td class="yes">Sí</td><td class="yes">Sí</td><td class="yes">Sí</td></tr><tr><th scope="row">Crear y editar tareas</th><td class="yes">Sí</td><td class="yes">Sí</td><td class="no">No</td></tr><tr><th scope="row">Invitar y cambiar permisos</th><td class="yes">Sí</td><td class="no">No</td><td class="no">No</td></tr></tbody></table>
+      <h2 class="also-h">Lo que también trae</h2>
+      <dl class="also"><div><dt>Buscador global</dt><dd>Ctrl K encuentra tareas, notas, clientes y contactos.</dd></div><div><dt>Recordatorios</dt><dd>Varios por reunión: el día antes y diez minutos antes, por ejemplo.</dd></div><div><dt>GitHub Projects</dt><dd>Un tablero puede ir sincronizado con un proyecto de GitHub.</dd></div><div><dt>Sin conexión</dt><dd>Abre tus últimos datos sin red y envía los cambios al volver.</dd></div><div><dt>Copia de seguridad</dt><dd>Exporta tus datos cuando quieras.</dd></div><div><dt>Español e inglés</dt><dd>La aplicación entera, en claro y en oscuro.</dd></div></dl>
     </div>
   </section>
 
   <!-- Plugins -->
-  <section class="section" id="extensiones" aria-labelledby="h-plugins" data-hue="violeta">
+  <section class="section field" id="extensiones" aria-labelledby="h-plugins">
     <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">Tu espacio, a tu manera</p><h2 id="h-plugins">Lo esencial de serie.<br>Lo demás, lo eliges tú.</h2><p class="lead">Instala plugins solo en los proyectos donde los necesitas. Horas, informes o una apariencia distinta: cada espacio puede trabajar a tu manera.</p></div>
-      <div class="showcase">
-        <div class="showcase-menu" data-r aria-label="Explorar plugins oficiales">
-          <button class="plug is-active" type="button" data-plugin="smartgp" aria-pressed="true"><span class="plug-ic"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-calendar"/></svg></span><span><strong>Smart GP</strong><small>Las horas, con contexto</small></span></button>
-          <button class="plug" type="button" data-plugin="timer" aria-pressed="false"><span class="plug-ic"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-clock"/></svg></span><span><strong>Temporizador</strong><small>Cada tarea tiene su tiempo</small></span></button>
-          <button class="plug" type="button" data-plugin="report" aria-pressed="false"><span class="plug-ic"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-list"/></svg></span><span><strong>Informe de trabajo</strong><small>De los datos a la perspectiva</small></span></button>
-          <button class="plug" type="button" data-plugin="appearance" aria-pressed="false"><span class="plug-ic"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg></span><span><strong>Apariencia</strong><small>Hazlo sentir tuyo</small></span></button>
-        </div>
-        <div class="showcase-win panel" data-r style="--i:1">
-          <div class="kicker"><span>Plugins oficiales</span><span class="tag">Vistas de ejemplo</span></div>
-          <div class="plugin-panel" id="plugin-smartgp"><h3>¿Dónde se ha ido tu semana?</h3><p>Registra horas al terminar una tarea, repártelas entre días y consulta tu jornada por proyecto. Define un máximo diario para planificar con criterio.</p><div class="hours" aria-label="Ejemplo: lunes 6 horas, martes 4, miércoles 7, jueves 5 y viernes 3"><div style="--h:75%"><span>6 h</span><i></i><small>Lun</small></div><div style="--h:50%"><span>4 h</span><i></i><small>Mar</small></div><div style="--h:87.5%"><span>7 h</span><i></i><small>Mié</small></div><div style="--h:62.5%"><span>5 h</span><i></i><small>Jue</small></div><div style="--h:37.5%"><span>3 h</span><i></i><small>Vie</small></div></div><div class="sum"><span>Tiempo registrado · ejemplo</span><strong>25 h</strong></div></div>
-          <div class="plugin-panel" id="plugin-timer" hidden><h3>Céntrate en la tarea. El tiempo queda anotado.</h3><p>Mide el tiempo dedicado a cada tarea y consulta los totales por cliente. El temporizador añade sus controles a la propia ficha.</p><div class="timer"><span>Maquetar la nueva portada</span><strong>01<i>:</i>24<i>:</i>08</strong><small>Estudio Norte · ejemplo de sesión</small></div><div class="sum"><span>Horas asociadas al trabajo</span><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></div></div>
-          <div class="plugin-panel" id="plugin-report" hidden><h3>Lo que está hecho. Lo que necesita atención.</h3><p>Consulta tareas por cliente y estado, detecta vencimientos y revisa lo completado. Copia el resumen o descárgalo en CSV.</p><div class="report"><div><span>Estudio Norte</span><i style="--w:80%"></i><strong>8 tareas</strong></div><div><span>Taller Costa</span><i style="--w:50%"></i><strong>5 tareas</strong></div><div><span>Casa Aldea</span><i style="--w:30%"></i><strong>3 tareas</strong></div></div><div class="sum"><span>Una visión por cliente</span><strong>CSV</strong></div></div>
-          <div class="plugin-panel" id="plugin-appearance" hidden><h3>Un proyecto que se sienta tuyo.</h3><p>Elige colores, tema, tipografía y densidad para cada proyecto. Prueba aquí un color de acento sobre esta tarjeta.</p><div class="look" id="appearanceExample"><span>Mi espacio</span><h4>Menos ruido.<br>Más foco.</h4><em>Diseñado a tu ritmo</em></div><div class="swatches" aria-label="Color de la vista de ejemplo"><button type="button" data-accent="blue" aria-label="Azul" aria-pressed="true" class="is-active" style="--sw:#2563EB"></button><button type="button" data-accent="purple" aria-label="Violeta" aria-pressed="false" style="--sw:#4F46E5"></button><button type="button" data-accent="green" aria-label="Verde" aria-pressed="false" style="--sw:#0D8F6F"></button></div></div>
+      <div class="head"><h2 id="h-plugins">Plugins, solo donde hagan falta</h2><p>Se instalan por proyecto, piden permiso para lo que leen y ninguno puede ver tus contraseñas. <a href="https://github.com/yalerooo/Kanlane/blob/main/docs/PLUGINS.md" target="_blank" rel="noopener">Crea tu propio plugin</a>.</p></div>
+      <div class="plugs">
+        <div class="plug-list" role="group" aria-label="Plugins oficiales"><button type="button" data-plugin="smartgp" aria-pressed="true" class="is-active"><strong>Smart GP</strong><span>Registro de horas</span></button><button type="button" data-plugin="timer" aria-pressed="false"><strong>Temporizador</strong><span>Tiempo por tarea</span></button><button type="button" data-plugin="report" aria-pressed="false"><strong>Informe de trabajo</strong><span>Resumen por cliente</span></button><button type="button" data-plugin="appearance" aria-pressed="false"><strong>Apariencia</strong><span>Color, tema y letra</span></button></div>
+        <div class="plug-view">
+          <div class="plugin-panel" id="plugin-smartgp"><h3>Las horas de la semana, por proyecto</h3><p>Al terminar una tarea anotas las horas y el proyecto. Puedes repartirlas entre varios días y poner un máximo diario.</p><div class="hours" role="img" aria-label="Ejemplo: lunes 6 horas, martes 4, miércoles 7, jueves 5 y viernes 3"><div style="--h:75%"><span>6 h</span><i></i><small>Lun</small></div><div style="--h:50%"><span>4 h</span><i></i><small>Mar</small></div><div style="--h:87.5%"><span>7 h</span><i></i><small>Mié</small></div><div style="--h:62.5%"><span>5 h</span><i></i><small>Jue</small></div><div style="--h:37.5%"><span>3 h</span><i></i><small>Vie</small></div></div><p class="sum"><span>Total de la semana</span><strong>25 h</strong></p></div>
+          <div class="plugin-panel" id="plugin-timer" hidden><h3>Un cronómetro dentro de la tarea</h3><p>Mide lo que tardas en cada tarea y suma los totales por cliente.</p><div class="timer"><span>Maquetar la nueva portada</span><strong>01:24:08</strong></div><p class="sum"><span>Total de Estudio Norte</span><strong>4 h 10 min</strong></p></div>
+          <div class="plugin-panel" id="plugin-report" hidden><h3>Lo hecho y lo pendiente de cada cliente</h3><p>Tareas por cliente y estado, con las que han vencido aparte. Se copia como texto o se descarga en CSV.</p><div class="report"><div><span>Estudio Norte</span><i style="--w:80%"></i><strong>8 tareas</strong></div><div><span>Taller Costa</span><i style="--w:50%"></i><strong>5 tareas</strong></div><div><span>Casa Aldea</span><i style="--w:30%"></i><strong>3 tareas</strong></div></div><p class="sum"><span>Descargar CSV</span><svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg></p></div>
+          <div class="plugin-panel" id="plugin-appearance" hidden><h3>Cada proyecto con su color</h3><p>Color, tema, tipografía y densidad por proyecto. Prueba un color en esta muestra.</p><div class="look" id="appearanceExample"><strong>Estudio Norte</strong><em><svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-plus"/></svg>Nueva tarea</em></div><div class="swatches" role="group" aria-label="Color de la muestra"><button type="button" data-accent="graphite" aria-label="Grafito" aria-pressed="true" class="is-active" style="--sw:#52525B"></button><button type="button" data-accent="purple" aria-label="Violeta" aria-pressed="false" style="--sw:#4F46E5"></button><button type="button" data-accent="green" aria-label="Verde" aria-pressed="false" style="--sw:#0D8F6F"></button></div></div>
         </div>
       </div>
-      <div class="showcase-foot" data-r><p>Permisos explícitos. Instalación por proyecto. Ningún plugin puede leer tus contraseñas.</p><a href="https://github.com/yalerooo/Kanlane/blob/main/docs/PLUGINS.md" target="_blank" rel="noopener">Crea tu propio plugin <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></div>
     </div>
   </section>
 
   <!-- Cómo empezar -->
-  <section class="section" aria-labelledby="h-anywhere" data-hue="azul">
+  <section class="section" id="como-funciona" aria-labelledby="h-como">
     <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">Elige cómo empezar</p><h2 id="h-anywhere">Tu escritorio no tiene<br>por qué ser un lugar.</h2><p class="lead">En el ordenador, desde el móvil o sin conexión durante un viaje. Kanlane se adapta a cómo trabajas.</p></div>
-      <div class="trio">
-        <article class="panel" data-r style="--i:0"><span class="chapter-num">01 · En la nube</span><h3>Abre tu cuenta.<br>Retoma donde estabas.</h3><p>Entra con Google, GitHub o correo. Tus proyectos y ajustes te acompañan entre navegadores y dispositivos.</p><a href="app/?registro=1">Crear mi cuenta <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></article>
-        <article class="panel" data-r style="--i:1"><span class="chapter-num">02 · Sin registro</span><h3>Prueba primero.<br>Decide después.</h3><p>Entra como invitado desde el acceso. Tus datos se guardan en ese navegador; no se sincronizan con otros dispositivos.</p><a href="app/">Ir al acceso de invitado <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></article>
-        <article class="panel" data-r style="--i:2"><span class="chapter-num">03 · A tu alcance</span><h3>Instálalo.<br>Llévatelo contigo.</h3><p>Conserva el acceso a tus últimos datos sin conexión. Los cambios se envían al recuperar la red. Los recordatorios requieren tener Kanlane abierto.</p><span class="fine">Instalable desde navegadores compatibles</span></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Cómo funciona -->
-  <section class="section" id="como-funciona" aria-labelledby="h-como" data-hue="grafito">
-    <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">Cómo funciona</p><h2 id="h-como">Listo para usar en tres pasos</h2></div>
-      <ol class="steps" id="steps">
-        <li data-r style="--i:0"><span class="num">01</span><h3>Crea tu cuenta</h3><p>Con tu correo, con Google o con GitHub. Si solo quieres echar un vistazo, puedes entrar como invitado con un nombre.</p></li>
-        <li data-r style="--i:1"><span class="num">02</span><h3>Elige el tipo de proyecto</h3><p>Soporte, desarrollo, kanban o uno a tu medida. Con clientes o sin ellos, según cómo trabajes.</p></li>
-        <li data-r style="--i:2"><span class="num">03</span><h3>Añade clientes y tareas</h3><p>Empieza con lo que tengas entre manos. Kanlane se encarga de que cada cosa quede donde debe.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- Alternativa a Trello -->
-  <section class="section" id="alternativa-trello" aria-labelledby="h-alternativa" data-hue="grafito">
-    <div class="wrap narrow">
-      <div class="head" data-r><p class="eyebrow">Una alternativa sencilla a Trello</p><h2 id="h-alternativa">Tableros kanban con todo el contexto del proyecto</h2><p class="lead">Si buscas una <a href="/alternativa-a-trello/">alternativa a Trello</a> para reunir tareas, calendario, clientes y contactos, Kanlane te da un espacio claro para trabajar sin saltar entre herramientas.</p></div>
-      <div class="alt panel" data-r><p><strong>Empieza con un tablero kanban</strong> y añade solo lo que necesitas: fechas límite, subtareas, reuniones, responsables y permisos para tu equipo.</p><p><strong>Pruébalo sin compromiso.</strong> Puedes abrir la demo, entrar como invitado o crear una cuenta gratis. Tus datos son exportables y no pedimos tarjeta para empezar.</p></div>
+      <h2 id="h-como">Tres formas de empezar</h2>
+      <ul class="starts">
+        <li><h3>Con una cuenta</h3><p>Entra con Google, GitHub o tu correo. Tus proyectos te siguen en cualquier navegador.</p><a href="app/?registro=1">Crear cuenta</a></li>
+        <li><h3>Como invitado</h3><p>Sin registrarte. Los datos se quedan en ese navegador y no pasan a otros dispositivos.</p><a href="app/">Entrar como invitado</a></li>
+        <li><h3>Instalada</h3><p>Desde Chrome, Edge o Safari, en el móvil o en el ordenador. Los avisos necesitan tenerla abierta.</p></li>
+      </ul>
     </div>
   </section>
 
   <!-- Seguridad -->
-  <section class="section" id="seguridad" aria-labelledby="h-seg" data-hue="verde">
+  <section class="section ink" id="seguridad" aria-labelledby="h-seg">
     <div class="wrap">
-      <div class="head" data-r><p class="eyebrow">Seguridad y privacidad</p><h2 id="h-seg">Pensado para guardar datos de otras personas</h2><p class="lead">Trabajas con información de tus clientes. Por eso Kanlane intenta saber lo mínimo y proteger lo máximo.</p></div>
-      <div class="trio">
-        <article class="panel feat" data-r style="--i:0"><span class="feat-ic"><svg class="ico" width="19" height="19" aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Cifrado en tu navegador</h3><p>Las contraseñas y sus notas se cifran con AES-256 antes de salir de tu dispositivo: sin tu contraseña maestra o tu clave de recuperación, nadie puede leerlas. Al crear un proyecto puedes elegir que se cifre también el resto de su contenido.</p></article>
-        <article class="panel feat" data-r style="--i:1"><span class="feat-ic"><svg class="ico" width="19" height="19" aria-hidden="true"><use href="#i-users"/></svg></span><h3>Tus datos, solo para ti</h3><p>Cada cuenta solo accede a lo suyo y a los proyectos que le comparten. Puedes exportar una copia de tus datos cuando quieras.</p></article>
-        <article class="panel feat" data-r style="--i:2"><span class="feat-ic"><svg class="ico" width="19" height="19" aria-hidden="true"><use href="#i-eye-off"/></svg></span><h3>Sin publicidad ni analítica</h3><p>No hay anuncios ni analítica de terceros, y las tipografías se sirven desde el propio sitio. Más detalles en la <a href="legal/privacidad/">política de privacidad</a>.</p></article>
+      <div class="safe">
+        <div><h2 id="h-seg">Las contraseñas se cifran antes de salir de tu navegador</h2><p>Se usa AES-256 con una contraseña maestra que solo sabes tú. Sin ella, o sin tu clave de recuperación, no las puede leer nadie, tampoco nosotros.</p></div>
+        <figure class="vault" aria-label="Ejemplo del cofre de contraseñas"><p class="vault-top"><strong>Contraseñas</strong><span>Desbloqueado</span></p><div class="mrow"><span class="mrow-c"><i class="cdot norte"></i>Estudio Norte</span><span class="mrow-n"><strong>Correo de administración</strong><small>admin@estudionorte.example</small></span><code>••••••••</code></div><div class="mrow"><span class="mrow-c"><i class="cdot costa"></i>Taller Costa</span><span class="mrow-n"><strong>Servidor de la tienda</strong><small>203.0.113.24</small></span><code>••••••••</code></div><div class="mrow"><span class="mrow-c"><i class="cdot aldea"></i>Casa Aldea</span><span class="mrow-n"><strong>Panel del dominio</strong><small>casaaldea</small></span><code>••••••••</code></div></figure>
       </div>
+      <dl class="also"><div><dt>Y el resto del proyecto, si quieres</dt><dd>Al crear un proyecto puedes cifrar también sus tareas, notas, clientes y reuniones.</dd></div><div><dt>Cada cuenta ve lo suyo</dt><dd>Solo accedes a tus proyectos y a los que te comparten. La copia de tus datos te la llevas cuando quieras.</dd></div><div><dt>Sin anuncios ni analítica</dt><dd>No hay rastreadores de terceros y hasta las tipografías salen de este sitio. Está en la <a href="legal/privacidad/">política de privacidad</a>.</dd></div></dl>
     </div>
   </section>
 
   <!-- Preguntas -->
-  <section class="section" id="preguntas" aria-labelledby="h-faq" data-hue="grafito">
-    <div class="wrap narrow">
-      <div class="head" data-r><p class="eyebrow">Preguntas frecuentes</p><h2 id="h-faq">Lo que suele preguntarse</h2></div>
-      <div class="faq panel" data-r>
+  <section class="section" id="preguntas" aria-labelledby="h-faq">
+    <div class="wrap faq-in">
+      <h2 id="h-faq">Preguntas frecuentes</h2>
+      <div class="faq">
         <details>
           <summary>¿Cuánto cuesta Kanlane?</summary>
           <p>Crear una cuenta es gratis y no pedimos tarjeta. Si algún día hubiera planes de pago, se anunciaría antes y lo que ya tienes seguiría siendo tuyo.</p>
@@ -449,17 +321,17 @@
   </section>
 
   <!-- Cierre -->
-  <section class="closing" aria-labelledby="h-cierre" data-hue="grafito">
-    <div class="wrap">
-      <div class="closing-in glass" data-r>
-        <span class="closing-sumi" data-sumi="contento" data-sumi-size="76" data-sumi-play="wave" aria-hidden="true"></span>
-        <h2 id="h-cierre">Empieza a trabajar con orden.</h2>
-        <p>Crea tu cuenta en un minuto y organiza tu primer proyecto hoy.</p>
+  <section class="closing field" aria-labelledby="h-cierre">
+    <div class="wrap closing-in">
+      <div>
+        <h2 id="h-cierre">Monta tu primer tablero</h2>
+        <p>Crear la cuenta lleva un minuto. Si no te convence, exportas tus datos y listo.</p>
         <div class="cta">
-          <a class="btn btn-primary btn-lg" href="app/?registro=1">Crear cuenta</a>
-          <a class="btn btn-ghost btn-lg" href="app/">Iniciar sesión</a>
+          <a class="btn btn-lg" href="app/?registro=1">Crear cuenta gratis</a>
+          <a class="btn btn-lg btn-line" href="app/">Iniciar sesión</a>
         </div>
       </div>
+      <span class="closing-sumi" data-sumi="contento" data-sumi-size="340" data-sumi-play="wave" aria-hidden="true"></span>
     </div>
   </section>
 
@@ -475,7 +347,7 @@
       <div>
         <h2>Producto</h2>
         <a href="#funciones">Funciones</a>
-        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#como-funciona">Cómo empezar</a>
         <a href="#seguridad">Seguridad</a>
         <a href="#preguntas">Preguntas</a>
       </div>

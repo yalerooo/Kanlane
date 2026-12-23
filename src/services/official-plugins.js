@@ -34,7 +34,7 @@ Workhub.services.officialPlugins = [
     manifest: {
       id: 'workhub.apariencia',
       name: 'Apariencia',
-      version: '2.0.0',
+      version: '2.1.0',
       description: 'Temas listos y ajustes finos para cada proyecto: colores, cristal y velo del fondo, navegación, tipografía, esquinas, espaciado y animaciones.',
       author: 'Kanlane',
       icon: 'sparkles',

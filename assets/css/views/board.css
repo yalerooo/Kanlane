@@ -117,8 +117,8 @@
 .card:hover{border-color:var(--line-strong);}
 /* Selección de varias tareas: la marcada lleva borde, fondo y una señal en la esquina (no solo color). */
 .card.is-selected,.card.is-selected:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft);}
-.card.is-selected::after,.tl-row.is-selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink, #fff);font-size:12px;font-weight:700;line-height:18px;text-align:center;}
-#boardWrap.is-selecting .card,#boardWrap.is-selecting .tl-row{cursor:default;}
+.card.is-selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink, #fff);font-size:12px;font-weight:700;line-height:18px;text-align:center;}
+#boardWrap.is-selecting .card,#boardWrap.is-selecting .tl-row,#boardWrap.is-selecting .tl-title{cursor:default;}
 .select-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px 10px 8px 14px;border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);}
 .select-bar[hidden]{display:none;}
 .select-count{font-size:13px;font-weight:600;color:var(--ink);}
@@ -188,8 +188,6 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 .priority-badge{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 7px;font-size:12px;border-radius:var(--r-sm);white-space:nowrap;background:var(--surface-2);color:var(--ink-soft);}
 .priority-badge.is-high{background:var(--late-bg);color:var(--late);}
 .priority-badge.is-medium{background:var(--today-bg);color:var(--today);}
-.tl-extra .priority-badge{padding:0 6px;}
-.tl-extra .priority-text{display:none;}
 /* Relaciones entre tareas en el formulario: tipo y tarea, uno al lado del otro. */
 .relation-add{display:grid;grid-template-columns:minmax(0, 190px) minmax(0, 1fr);gap:8px;}
 .linked-row.is-blocking .linked-meta{color:var(--late);}
@@ -350,49 +348,8 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 .stat-link:hover{color:var(--ink);}
 @media (hover:none){.col-head{cursor:default;}}
 
-/* ---------- Vista de lista ----------
-   Las mismas tareas agrupadas por etapa: un panel por etapa y una fila por tarea. */
-.task-list{display:flex;flex-direction:column;gap:18px;max-width:1100px;}
-.tl-head{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:12.5px;font-weight:550;letter-spacing:0;}
-.tl-head .count{color:var(--ink-faint);font-weight:450;font-variant-numeric:tabular-nums;}
-.tl-rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);overflow:hidden;}
-.tl-row{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-height:42px;
-  padding:6px 14px;
-  font-size:13px;
-  color:var(--ink-faint);
-  cursor:pointer;
-}
-.tl-row + .tl-row{border-top:1px solid var(--line);}
-.tl-row:hover{background:var(--hover);}
-/* En modo selección cada fila lleva delante su casilla: vacía o marcada. */
-.tl-row{position:relative;}
-#boardWrap.is-selecting .tl-row{padding-left:40px;}
-#boardWrap.is-selecting .tl-row::after{content:'';position:absolute;top:50%;left:13px;right:auto;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-strong);background:transparent;transform:translateY(-50%);box-sizing:border-box;}
-#boardWrap.is-selecting .tl-row.is-selected::after{content:'✓';border-color:var(--accent);background:var(--accent);color:var(--accent-ink, #fff);font-size:11px;font-weight:700;line-height:13px;text-align:center;}
-.tl-row.is-selected,.tl-row.is-selected:hover{background:var(--accent-soft);}
-.tl-row:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
-.tl-title{flex:1 1 220px;min-width:0;font-size:13.5px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.tl-row.is-done .tl-title{color:var(--ink-soft);}
-.tl-row .card-client{flex:0 0 170px;font-size:12.5px;color:var(--ink-soft);}
-.tl-row .card-tag{margin-left:0;flex:0 0 130px;font-size:12.5px;}
-.tl-extra{display:flex;align-items:center;gap:8px;flex:0 0 76px;}
-.tl-row .card-assignees{margin-left:0;}
-.tl-due{display:flex;justify-content:flex-end;flex:0 0 96px;}
-body.no-clients .tl-row .card-client{display:none;}
-.tl-empty{margin:0 2px;font-size:12.5px;color:var(--ink-faint);}
 @media (max-width:700px){
   .select-hint{display:none;}
-}
-@media (max-width:700px){
-  .tl-row{flex-wrap:wrap;gap:6px 10px;padding:9px 12px;}
-  .tl-title{flex:1 1 100%;white-space:normal;}
-  .tl-row .card-client,.tl-row .card-tag,.tl-extra,.tl-due{flex:0 1 auto;}
-  .tl-row .card-client:empty,.tl-row .card-tag:empty,.tl-extra:empty,.tl-due:empty{display:none;}
-  .tl-due{margin-left:auto;}
 }
 
 /* Archivados: columnas y tareas archivadas, con restaurar y eliminar. */

@@ -342,36 +342,85 @@ async function newProject(page, name){
     assert.equal(await coverOf('Vence hoy'), null);
     assert.equal(await page.locator('.card-cover').count(), 0);
 
-    /* ---- Tabla, cronograma y campos personalizados: otras vistas de las mismas tareas ---- */
+    /* ---- Lista, cronograma y campos personalizados: otras vistas de las mismas tareas ---- */
     const taskBy = (title) => page.evaluate((x) => { const t = Workhub.app.models.tasks.items.find((i) => i.title === x); return t ? JSON.parse(JSON.stringify(t)) : null; }, title);
-    const rowOf = (title) => page.locator('#taskTable tbody tr').filter({has:page.locator('input.tt-title[value="' + title + '"]')});
-    await page.locator('#taskMode [data-task-mode="table"]').click();
+    const rowOf = (title) => page.locator('#taskList .tl-row').filter({has:page.locator('.tl-title[title="' + title + '"]')});
+    /* El lápiz sale al pasar por la fila. */
+    const pencil = async (row) => { await row.hover(); await row.locator('[data-edit]').click(); };
+    const rowTitles = () => page.locator('#taskList .tl-title').allTextContents();
+    assert.deepEqual(await page.locator('#taskMode [data-task-mode]').evaluateAll((els) => els.map((x) => x.getAttribute('data-task-mode'))), ['board', 'list', 'timeline']);
+    await page.locator('#taskMode [data-task-mode="list"]').click();
     assert.equal(await page.locator('#board').isVisible(), false);
-    assert.equal(await page.locator('#taskTable tbody tr').count(), 2, 'una fila por tarea');
-    /* Edición directa: el título con Intro y la fecha límite en su celda. */
-    await rowOf('Vence hoy').locator('input.tt-title').fill('Vence hoy (tabla)');
+    assert.equal(await page.locator('#taskList .tl-row').count(), 2, 'una fila por tarea');
+    assert.equal(await page.locator('#taskList .tl-head').count(), await page.locator('.board .col[data-status]').count(), 'un grupo por etapa');
+    /* Edición directa: el título con el lápiz e Intro; Escape lo deja como estaba. */
+    await pencil(rowOf('Vence hoy'));
+    await page.locator('#taskList input.tt-title').fill('No se guarda');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#taskList input.tt-title').count(), 0);
+    /* Y con el teclado: del título al lápiz con el tabulador. */
+    assert.equal(await page.evaluate(() => document.activeElement.classList.contains('tl-title')), true, 'Escape devuelve el foco al título');
+    await page.mouse.move(5, 5);
+    await page.keyboard.press('Tab');
+    assert.ok((await rowOf('Vence hoy').locator('[data-edit]').boundingBox()).width > 20, 'con el foco, el lápiz se ve');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => Workhub.app.models.tasks.items.some((t) => t.title === 'Vence hoy (tabla)'));
+    await page.locator('#taskList input.tt-title').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#dlgTaskView').isVisible(), false, 'editar no abre la ficha');
+    await pencil(rowOf('Vence hoy'));
+    await page.locator('#taskList input.tt-title').fill('Vence hoy (lista)');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => Workhub.app.models.tasks.items.some((t) => t.title === 'Vence hoy (lista)'));
     assert.equal(await page.evaluate(() => Workhub.app.models.tasks.items.length), 2, 'editar no duplica la tarea');
-    await rowOf('Vence hoy (tabla)').locator('input.tt-title').fill('Vence hoy');
-    await page.keyboard.press('Enter');
+    /* Al salir del campo también se guarda. */
+    await pencil(rowOf('Vence hoy (lista)'));
+    await page.locator('#taskList input.tt-title').fill('Vence hoy');
+    await page.locator('#taskList .tl-head').first().click();
     await page.waitForFunction(() => Workhub.app.models.tasks.items.some((t) => t.title === 'Vence hoy'));
-    /* Ordenar por título: ascendente y descendente. */
-    await page.locator('#taskTable button[data-sort="title"]').click();
-    assert.deepEqual(await page.locator('#taskTable input.tt-title').evaluateAll((els) => els.map((e) => e.value)), ['Vence dentro de un mes', 'Vence hoy']);
-    await page.locator('#taskTable button[data-sort="title"]').click();
-    assert.deepEqual(await page.locator('#taskTable input.tt-title').evaluateAll((els) => els.map((e) => e.value)), ['Vence hoy', 'Vence dentro de un mes']);
-    assert.equal(await page.locator('#taskTable th.tt-col-title').getAttribute('aria-sort'), 'descending');
+    /* Estado, urgencia y fecha límite, sin salir de la fila. */
+    const wasStatus = (await taskBy('Vence hoy')).status;
+    await rowOf('Vence hoy').locator('select.tt-status').selectOption('done');
+    await page.locator('#taskList .tl-group[data-status="done"] .tl-title', {hasText:'Vence hoy'}).waitFor();
+    await rowOf('Vence hoy').locator('select.tt-status').selectOption(wasStatus);
+    await page.locator('#taskList .tl-group[data-status="' + wasStatus + '"] .tl-title', {hasText:'Vence hoy'}).waitFor();
+    await rowOf('Vence hoy').locator('select.tt-priority').selectOption('high');
+    await rowOf('Vence hoy').locator('.priority-badge.is-high').waitFor();
+    await rowOf('Vence hoy').locator('select.tt-priority').selectOption('');
+    await rowOf('Vence hoy').locator('.priority-badge').waitFor({state:'detached'});
+    await rowOf('Vence hoy').locator('input.tt-due').fill(await ymdOf(2));
+    await page.waitForFunction((d) => Workhub.app.models.tasks.items.some((t) => t.title === 'Vence hoy' && t.dueDate === d), await ymdOf(2));
+    await rowOf('Vence hoy').locator('input.tt-due').fill(todayKey);
+    await page.waitForFunction((d) => Workhub.app.models.tasks.items.some((t) => t.title === 'Vence hoy' && t.dueDate === d), todayKey);
+    /* Ordenar por título: ascendente, descendente y de vuelta a los grupos. */
+    await page.locator('#taskList button[data-sort="title"]').click();
+    assert.deepEqual(await rowTitles(), ['Vence dentro de un mes', 'Vence hoy']);
+    await page.locator('#taskList button[data-sort="title"]').click();
+    assert.deepEqual(await rowTitles(), ['Vence hoy', 'Vence dentro de un mes']);
+    assert.equal(await page.locator('#taskList th.tt-col-title').getAttribute('aria-sort'), 'descending');
+    assert.equal(await page.locator('#taskList .tl-head').count(), 0, 'ordenada es una sola lista');
+    assert.equal(await page.locator('#taskList td.tt-col-status').count(), 2, 'y el estado pasa a su columna');
+    await page.locator('#taskList button[data-sort="title"]').click();
+    assert.ok(await page.locator('#taskList .tl-head').count() > 0);
     /* La búsqueda es la misma del tablero y no toca los datos. */
     await page.locator('#search').fill('un mes');
-    assert.equal(await page.locator('#taskTable tbody tr').count(), 1);
+    assert.equal(await page.locator('#taskList .tl-row').count(), 1);
     await page.locator('#search').fill('nada que coincida');
-    await page.locator('#taskTable .view-empty').waitFor();
+    await page.locator('#taskList .view-empty').waitFor();
     await page.locator('#search').fill('');
-    assert.equal(await page.locator('#taskTable tbody tr').count(), 2);
+    assert.equal(await page.locator('#taskList .tl-row').count(), 2);
     assert.equal(await page.evaluate(() => Workhub.app.models.tasks.items.length), 2, 'filtrar no modifica ni duplica tareas');
-    /* Abrir la ficha desde la fila. */
-    await rowOf('Vence hoy').locator('button[data-open]').click();
+    /* Los controles de la fila no abren la ficha; el resto de la fila, sí. */
+    await rowOf('Vence hoy').locator('[data-pop="labels"]').click();
+    await page.locator('#taskList .tt-pop').waitFor({state:'visible'});
+    assert.equal(await page.locator('#dlgTaskView').isVisible(), false);
+    await page.keyboard.press('Escape');
+    await page.locator('#taskList .tt-pop').waitFor({state:'hidden'});
+    await rowOf('Vence hoy').locator('td.tt-col-title').click({position:{x:300, y:20}});
+    await page.locator('#dlgTaskView').waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await page.locator('#dlgTaskView').waitFor({state:'hidden'});
+    /* Abrir la ficha desde el título. */
+    await rowOf('Vence hoy').locator('.tl-title').click();
     await page.locator('#dlgTaskView').waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
@@ -382,6 +431,15 @@ async function newProject(page, name){
     await todayBar.waitFor();
     assert.match(await todayBar.getAttribute('class'), /is-day/);
     assert.equal(await page.locator('#taskTimeline .tml-task').count(), 1, 'lo que cae fuera de estas fechas no se pinta');
+    /* Un nombre de etapa largo no desplaza los días de su fila respecto a los demás. */
+    assert.deepEqual(await page.evaluate(() => {
+      const name = document.querySelector('#taskTimeline .tml-group .tml-label > span[title]');
+      const before = name.textContent;
+      name.textContent = 'Esperando la respuesta definitiva del cliente';
+      const x = Array.from(document.querySelectorAll('#taskTimeline .tml-track')).map((n) => Math.round(n.getBoundingClientRect().left));
+      name.textContent = before;
+      return Array.from(new Set(x)).length;
+    }), 1, 'todas las filas del cronograma empiezan en el mismo sitio');
     /* Cada pulsación va a la barra (locator.press la enfoca antes): al guardar, el cronograma se
        repinta y el foco vuelve a la barra un instante después de que cambie el dato. */
     await todayBar.press('Alt+ArrowRight');
@@ -488,7 +546,8 @@ async function newProject(page, name){
     assert.deepEqual(await selectedNames(), ['Borrar A', 'Borrar C', 'Borrar D']);
     await page.locator('#taskMode [data-task-mode="list"]').click();
     assert.deepEqual(await page.locator('.tl-row.is-selected .tl-title').allTextContents(), ['Borrar A', 'Borrar C', 'Borrar D']);
-    await page.locator('.tl-row').filter({hasText:'Borrar D'}).click();
+    /* Vale cualquier punto de la fila, también encima de un dato que fuera de este modo se edita. */
+    await page.locator('.tl-row').filter({hasText:'Borrar D'}).locator('td.tt-col-due').click();
     assert.equal(await countText(), '2 tareas seleccionadas', 'en la lista también se marca con un clic');
     await page.locator('#taskMode [data-task-mode="board"]').click();
     /* Lo que un filtro esconde deja de estar seleccionado: no se borra nada que no se vea. */
@@ -639,7 +698,7 @@ async function newProject(page, name){
     assert.deepEqual(await en.locator('.backup-version-actions button').allInnerTexts(), ['Download', 'Import', 'Delete']);
     assert.deepEqual(await en.evaluate(() => Workhub.i18n.missing().filter((text) => /[áéíóúñ¿¡]/i.test(text))), [], 'sin textos en español sin traducir');
     await english.close();
-    console.log('OK   navegador: proyectos, tareas, teclado, copia, cofre, filtros, lista, tabla, cronograma, campos, navegación y móvil');
+    console.log('OK   navegador: proyectos, tareas, teclado, copia, cofre, filtros, lista, cronograma, campos, navegación y móvil');
   }finally{
     await browser.close();
   }

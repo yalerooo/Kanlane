@@ -76,15 +76,13 @@
         removeColumn: (key) => this.removeArchivedColumn(key)
       });
 
-      /* Tabla y cronograma: otras dos vistas de las mismas tareas. */
-      this.table = new Workhub.views.TaskTableView();
-      this.table.bind({
-        open: (id) => this.openDetail(id),
+      /* Lista y cronograma: otras dos vistas de las mismas tareas. */
+      this.board.listView.bind({
         create: () => this.openNew(),
         title: (id, title) => this.patchTask(id, {title:title}),
         status: (id, status) => this.moveWithActivity(id, status),
         labels: (id, labels) => this.patchTask(id, {labels:labels}),
-        assignees: (id, uids) => this.patchTask(id, {assignees:uids}),
+        assignee: (id, uids) => this.patchTask(id, {assignees:uids}),
         priority: (id, priority) => this.patchTask(id, {priority:priority}),
         due: (id, date) => this.setDue(id, date)
       });
@@ -181,17 +179,16 @@
       let list = this.tasks.filter(f.query, f.cliente, f.assignee, f);
       if(f.week) list = this.board.dueThisWeek(list);
       this.board.render(list, this.tasks.items);
-      if(this.board.mode === 'table') this.table.render(list, this.tasks.items);
-      else if(this.board.mode === 'timeline'){
+      if(this.board.mode === 'timeline'){
         this.timeline.setHidden(this.hiddenColumns());
         this.timeline.render(list, this.tasks.items);
       }
       if(this.archive.isOpen()) this.renderArchive();
     }
 
-    /* ---------- Tabla y cronograma ---------- */
+    /* ---------- Lista y cronograma ---------- */
 
-    /* Cambio hecho en una celda de la tabla: se ve al momento y se guarda. */
+    /* Cambio hecho en una fila de la lista: se ve al momento y se guarda. */
     patchTask(id, patch){
       const t = this.tasks.find(id);
       if(!t || t._undecryptable || !this.tasks.isReady() || !Workhub.views.team.canEdit()) return false;
@@ -204,7 +201,7 @@
       return true;
     }
 
-    /* Fecha límite desde la tabla ('' la quita, y con ella la hora). A una tarea que se repite no
+    /* Fecha límite desde la lista ('' la quita, y con ella la hora). A una tarea que se repite no
        se le quita: la repetición parte de esa fecha, y perderla sin decir nada sería peor. */
     setDue(id, date){
       const t = this.tasks.find(id);

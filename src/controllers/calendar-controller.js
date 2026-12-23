@@ -175,17 +175,24 @@
     /* ---------- Reuniones ---------- */
 
     openNewMeeting(date){
-      this.view.openNewMeeting(this.app.clientNames(), this.view.clientFilter() || '', date || this.selected || todayYmd());
+      this.view.openNewMeeting(this.app.clientNames(), this.view.clientFilter() || '', date || this.selected || todayYmd(), this.leadPrefs());
+    }
+
+    /* Avisos de reuniones según Ajustes: {on, leads}. */
+    leadPrefs(){
+      const p = this.app.controllers.reminders.prefs;
+      return {on:p.on, leads:p.meetLeads};
     }
 
     openEditMeeting(id){
       const m = this.meetings.find(id);
-      if(m) this.view.openEditMeeting(m, this.app.clientNames());
+      if(m) this.view.openEditMeeting(m, this.app.clientNames(), this.leadPrefs());
     }
 
     openMeetingDetail(id){
       const m = this.meetings.find(id);
-      if(m) this.view.openMeetingDetail(m);
+      const reminders = this.app.controllers.reminders;
+      if(m) this.view.openMeetingDetail(m, reminders.prefs.on ? reminders.leadsFor(m) : []);
     }
 
     saveMeeting(id, values){
@@ -196,7 +203,8 @@
         return;
       }
       this.meetings.save(id, result.body).then(() => {
-        toast.success(id ? 'Reunión actualizada' : 'Reunión programada');
+        if(result.body.reminders && this.meetings.remindersUnsupported) toast.error('Reunión guardada, pero sin sus avisos propios: se usarán los de Ajustes.');
+        else toast.success(id ? 'Reunión actualizada' : 'Reunión programada');
         this.view.closeMeeting();
         this.selectDate(result.body.date);
       }).catch(() => this.view.showMeetingError('No se pudo guardar la reunión. Inténtalo de nuevo.'));

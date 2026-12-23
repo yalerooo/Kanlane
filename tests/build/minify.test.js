@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
-const {minify, minifyTree} = require('../../scripts/minify');
+const {minify, minifyTree} = require('../../scripts/build/minify');
 
 const repo = path.join(__dirname, '../..');
 const ok = (name) => console.log('ok   ' + name);

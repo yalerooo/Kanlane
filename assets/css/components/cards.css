@@ -95,8 +95,7 @@
 .icon svg{display:block;}
 .btn .icon{margin-right:0;color:currentColor;}
 
-/* Contraseñas: la tabla está en views/vault.css. */
-.vault-card .cat,
+/* Contraseñas: las tarjetas están en views/vault.css. */
 dialog .dlg-inner > .cat{
   display:flex;
   align-items:center;

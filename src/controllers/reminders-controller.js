@@ -7,30 +7,48 @@
   const prefs = Workhub.services.preferences;
   const toast = Workhub.views.toast;
   const TaskModel = Workhub.models.TaskModel;
-  const {ymd, parseYmd, todayYmd} = Workhub.utils.dates;
+  const MeetingModel = Workhub.models.MeetingModel;
+  const {parseYmd, todayYmd} = Workhub.utils.dates;
 
   const PREFS_KEY = 'workhub_reminders';
   const SEEN_KEY = 'workhub_reminded';
   const TICK_MS = 60000;
   const KEEP_MS = 10 * 86400000;
   const SUMMARY_FROM = 4;   /* desde cuántos avisos nuevos se agrupan en uno solo */
-  const DEFAULTS = {on:true, taskLead:0, meetLead:10};
+  const DEFAULTS = {on:true, taskLead:0, meetLeads:[10]};
 
   function readJson(key, fallback){
     try{ return JSON.parse(prefs.read(key, '')) || fallback; }catch(e){ return fallback; }
+  }
+
+  function meetingText(mt, due){
+    const t = Workhub.t;
+    const title = mt.title || t('Reunión');
+    if(due.minutes === 0) return t('«{title}» empieza ahora', {title});
+    if(due.minutes !== null && due.minutes <= 60) return t('«{title}» empieza en {n} min', {title, n:due.minutes});
+    const timed = due.minutes !== null;
+    const data = {title, n:due.days, hora:mt.start};
+    if(due.days === 0) return t(timed ? '«{title}» es hoy a las {hora}' : '«{title}» es hoy', data);
+    if(due.days === 1) return t(timed ? '«{title}» es mañana a las {hora}' : '«{title}» es mañana', data);
+    return t(timed ? '«{title}» es en {n} días, a las {hora}' : '«{title}» es en {n} días', data);
   }
 
   class RemindersController {
     constructor(app, view){
       this.app = app;
       this.view = view;
-      this.prefs = Object.assign({}, DEFAULTS, readJson(PREFS_KEY, {}));
+      const saved = readJson(PREFS_KEY, {});
+      /* Antes había una sola antelación para las reuniones (meetLead). */
+      if(!Array.isArray(saved.meetLeads) && saved.meetLead) saved.meetLeads = [saved.meetLead];
+      delete saved.meetLead;
+      this.prefs = Object.assign({}, DEFAULTS, saved);
+      this.prefs.meetLeads = MeetingModel.cleanLeads(this.prefs.meetLeads);
       this.seen = readJson(SEEN_KEY, {});
 
       this.view.bind({
         toggle: (on) => { this.prefs.on = on; this.savePrefs(); if(on) this.check(); },
         taskLead: (d) => { this.prefs.taskLead = d; this.savePrefs(); this.check(); },
-        meetLead: (m) => { this.prefs.meetLead = m; this.savePrefs(); this.check(); },
+        meetLeads: (list) => { this.prefs.meetLeads = list; this.savePrefs(); this.check(); },
         notify: () => this.askPermission()
       });
       this.view.render(this.prefs, this.permission());
@@ -61,6 +79,11 @@
       Notification.requestPermission().then(() => this.view.render(this.prefs, this.permission())).catch(() => {});
     }
 
+    /* Antelaciones de una reunión: las suyas o, si no tiene, las de Ajustes. */
+    leadsFor(meeting){
+      return meeting && Array.isArray(meeting.reminders) ? MeetingModel.cleanLeads(meeting.reminders) : this.prefs.meetLeads;
+    }
+
     /* Avisos que tocan ahora: [{key, text, run}] (los que ya se dieron no salen). */
     due(){
       const m = this.app.models;
@@ -87,14 +110,13 @@
       });
 
       const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
       m.meetings.items.forEach((mt) => {
-        if(mt.date !== today || !/^\d{2}:\d{2}$/.test(mt.start || '')) return;
-        const min = (+mt.start.slice(0, 2)) * 60 + (+mt.start.slice(3, 5)) - nowMin;
-        if(min < 0 || min > this.prefs.meetLead) return;
-        const title = mt.title || t('Reunión');
-        list.push({key:'m:' + mt.id + ':' + mt.date + ':' + mt.start, kind:'meeting',
-          text:min === 0 ? t('«{title}» empieza ahora', {title}) : t('«{title}» empieza en {n} min', {title, n:min}),
+        if(!mt.date) return;
+        const due = MeetingModel.dueReminder(mt, this.leadsFor(mt), now);
+        if(!due) return;
+        /* La antelación va en la clave: cada una avisa una vez. */
+        list.push({key:'m:' + mt.id + ':' + mt.date + ':' + (mt.start || '') + ':' + due.lead, kind:'meeting',
+          text:meetingText(mt, due),
           run:() => { this.app.navigate('calendar'); this.app.controllers.calendar.selectDate(mt.date); this.app.controllers.calendar.openMeetingDetail(mt.id); }});
       });
 

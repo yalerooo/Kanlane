@@ -69,6 +69,7 @@ jobs:
           node tests/worker/notify.test.js
           node tests/worker/account-mail.test.js
           node tests/tasks/mentions.test.js
+          node tests/meetings/reminders.test.js
           node tests/worker/totp.test.js
           node tests/worker/domains.test.js
           node tests/e2e/hreflang-check.js

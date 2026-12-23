@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
-const {bundle, DIR} = require('../../scripts/bundle');
+const {bundle, DIR} = require('../../scripts/build/bundle');
 
 const repo = path.join(__dirname, '../..');
 let passed = 0;

@@ -18,6 +18,7 @@
      absences   [{id, name, color}]   tipos de incidencia añadidos a mano (los fijos van en ABSENCES)
      logged     {idTarea: true}    tareas ya registradas u omitidas (subtareas: «idTarea/idSubtarea»)
      taskhours  {idTarea: horas}   total por tarea (para la etiqueta de la tarjeta)
+     taskprojects {idTarea: idProyecto}  proyecto fijado a mano a una tarea: sus horas van siempre ahí
      prefs      {project, askSubs} el último proyecto usado (las horas siempre empiezan en 0) y
                                    si se pregunta al completar una subtarea (false = no) */
 (function(){
@@ -26,7 +27,7 @@
   var MANIFEST = {
     id: 'workhub.smartgp',
     name: 'Smart GP',
-    version: '1.3.0',
+    version: '1.4.0',
     description: 'Al terminar una tarea o una subtarea, anota las horas, los días y el proyecto. Después míralo todo en un calendario por día y proyecto.',
     author: 'Kanlane',
     icon: 'clock',
@@ -71,6 +72,12 @@
     'Preguntar las horas al completar una subtarea':'Ask for hours when a subtask is completed',
     'Añade horas a mano.':'Add hours by hand.', 'Registro manual':'Manual entry', 'Guardar':'Save', 'Omitir':'Skip', 'Pon 0 si ya tienes sus horas registradas.':'Enter 0 if its hours are already logged.', 'Sin horas nuevas para «{t}»':'No new hours for “{t}”', 'Cancelar':'Cancel',
     '{h} h registradas en {p}':'{h} h logged in {p}',
+    'Proyecto de horas':'Hours project', 'Elegir a qué proyecto van siempre las horas de esta tarea':'Choose which project this task\'s hours always go to',
+    'Las horas de esta tarea irán siempre a este proyecto.':'This task\'s hours will always go to this project.',
+    'Sin fijar':'Not set', 'Sin fijar, se propone el del cliente o el último que usaste.':'If not set, the client\'s project or the last one you used is suggested.',
+    'Proyecto fijado: {p}':'Project set: {p}', 'La tarea ya no tiene un proyecto fijado':'The task no longer has a set project',
+    'Es el proyecto fijado en esta tarea.':'This is the project set for this task.',
+    'Es el último que usaste. Para fijar uno, usa «Proyecto de horas» en la ficha de la tarea.':'This is the last one you used. To set one, use “Hours project” in the task.',
     'Editar registro':'Edit entry', 'Registro eliminado':'Entry deleted',
     'Añade proyectos para agrupar tus horas (clientes, líneas de trabajo…).':'Add projects to group your hours (clients, lines of work…).',
     'Aún no hay proyectos. Crea el primero abajo.':'No projects yet. Create the first one below.',
@@ -112,7 +119,7 @@
   var wh = null;
   var now = new Date();
   var st = {
-    projects: [], absences: [], logged: {}, taskHours: {}, prefs: {project: ''}, schedule: [],
+    projects: [], absences: [], logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [],
     tasks: [], doneKeys: [],
     month: {y: now.getFullYear(), m: now.getMonth()}, selected: '', hidden: {},
     view: 'calendar', entries: [], armed: '', colorPicker: '', newColor: '', newName: ''
@@ -263,9 +270,13 @@
     return run;
   }
 
+  /* Sube al cambiar una preferencia: una lectura empezada antes no la pisa con la de antes. */
+  var prefsRev = 0;
+
   function loadBase(){
-    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', [])]).then(function(r){
-      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5];
+    var rev = prefsRev;
+    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', []), get('taskprojects', {})]).then(function(r){
+      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; if(rev === prefsRev) st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5]; st.taskProjects = r[6];
     });
   }
   function loadMonth(){
@@ -334,6 +345,39 @@
     };
   }
 
+  /* Proyecto fijado en la tarea, o '' (también si ese proyecto ya se ha eliminado). */
+  function fixedProject(task){
+    var id = task ? st.taskProjects[task.id] : '';
+    return id && project(id) ? id : '';
+  }
+
+  /* Fija (o quita) el proyecto al que van siempre las horas de una tarea. */
+  function assignProject(task){
+    var field = projectField(fixedProject(task) || (st.projects.length ? '_' : ''));
+    if(st.projects.length) field.options.unshift({value: '_', label: tr('Sin fijar')});
+    field.hint = tr('Sin fijar, se propone el del cliente o el último que usaste.');
+    return wh.ui.form({
+      title: tr('Proyecto de horas'), subtitle: task.title,
+      intro: tr('Las horas de esta tarea irán siempre a este proyecto.'),
+      submit: tr('Guardar'), cancel: tr('Cancelar'), fields: [field]
+    }).then(function(v){
+      if(!v) return false;
+      return resolveProject(v.project === '_' ? '' : v.project).then(function(pid){
+        return serial(function(){
+          /* Se relee: el panel y el segundo plano escriben el mismo dato. */
+          return get('taskprojects', {}).then(function(map){
+            if(pid) map[task.id] = pid; else delete map[task.id];
+            st.taskProjects = map;
+            return set('taskprojects', map);
+          });
+        }).then(function(){
+          wh.ui.toast(pid ? tr('Proyecto fijado: {p}', {p: projectName(pid)}) : tr('La tarea ya no tiene un proyecto fijado'), {type: 'important'});
+          return true;
+        });
+      });
+    });
+  }
+
   /* Clave de una subtarea en `logged`. */
   function subKey(taskId, subId){ return taskId + '/' + subId; }
   function subsOf(task){ return task && Array.isArray(task.checklist) ? task.checklist : []; }
@@ -346,17 +390,21 @@
     state = state || {};
     var subs = subsOf(task);
     var logged = task ? (st.taskHours[task.id] || 0) : 0;
-    /* Si el cliente de la tarea se llama igual que un proyecto, ese; si no, el último usado. */
+    /* El proyecto fijado en la tarea; si no hay, el que se llama igual que su cliente; si no, el último usado. */
+    var fixed = fixedProject(task);
     var byClient = task && task.cliente ? st.projects.filter(function(p){ return p.name.toLowerCase() === task.cliente.toLowerCase(); })[0] : null;
     var days = state.days || (dates && dates.length ? dates : [today()]);
     return usedOn(days).then(function(used){
       var hoursField_ = hoursField(state.hours != null ? state.hours : 0, !!task);   /* siempre empieza en 0: cada tarea tiene sus horas */
       if(days.length === 1) hoursField_.hint = limitHint(days[0], used);
       if(task) hoursField_.hint = ((hoursField_.hint || '') + ' ' + tr('Pon 0 si ya tienes sus horas registradas.')).trim();
+      var pf = projectField(state.project !== undefined ? state.project : (fixed || (byClient ? byClient.id : st.prefs.project)));
+      if(fixed) pf.hint = tr('Es el proyecto fijado en esta tarea.');
+      else if(task && !byClient && project(st.prefs.project)) pf.hint = tr('Es el último que usaste. Para fijar uno, usa «Proyecto de horas» en la ficha de la tarea.');
       var fields = [
         hoursField_,
         {key: 'days', type: 'dates', label: tr('Días trabajados'), value: days, hint: tr('Las horas se reparten a partes iguales entre los días.')},
-        projectField(state.project !== undefined ? state.project : (byClient ? byClient.id : st.prefs.project))
+        pf
       ];
       /* Con subtareas, las horas pueden ir a una de ellas. */
       if(subs.length) fields.unshift({key: 'sub', type: 'select', label: tr('Subtarea'), value: subById(task, state.sub) ? state.sub : '_',
@@ -400,7 +448,8 @@
           });
           return addEntries(entries).then(function(){
             if(task) st.logged[sub ? subKey(task.id, sub.id) : task.id] = true;
-            st.prefs = {project: pid, askSubs: st.prefs.askSubs !== false};
+            /* El proyecto fijado de una tarea no cuenta como «el último usado» para las demás. */
+            st.prefs = {project: fixed && pid === fixed ? st.prefs.project || '' : pid, askSubs: st.prefs.askSubs !== false};
             return Promise.all([set('logged', st.logged), set('prefs', st.prefs)]);
           }).then(function(){
             wh.ui.toast(tr('{h} h registradas en {p}', {h: fmt(v.hours), p: projectName(pid)}));
@@ -744,7 +793,8 @@
   }
 
   function refresh(){
-    return Promise.all([loadBase(), loadMonth()]).then(render);
+    /* En la cola: lee cuando ya se ha guardado lo pendiente. */
+    return serial(function(){ return Promise.all([loadBase(), loadMonth()]); }).then(render);
   }
 
   function goMonth(delta){
@@ -857,8 +907,10 @@
       return;
     }
     if(t.getAttribute('data-act') === 'ask-subs'){
-      st.prefs = {project: st.prefs.project || '', askSubs: t.checked};
-      serial(function(){ return set('prefs', st.prefs); }).catch(function(){});
+      var prefs = {project: st.prefs.project || '', askSubs: t.checked};
+      st.prefs = prefs;
+      prefsRev++;
+      serial(function(){ return set('prefs', prefs); }).catch(function(){});
       return;
     }
     if(t.getAttribute('data-act') === 'rule-hours'){
@@ -897,11 +949,15 @@
   var prevSubs = null;      /* «idTarea/idSubtarea» → ¿estaba hecha? */
   var asking = Promise.resolve();
 
+  /* La etiqueta de la tarjeta admite 24 caracteres. */
+  function shortName(name){ return name.length > 14 ? name.slice(0, 13).trim() + '…' : name; }
+
   function updateBadges(){
     var badges = {};
     st.tasks.forEach(function(t){
       var h = st.taskHours[t.id];
-      if(h > 0) badges[t.id] = {text: fmt(h) + ' h', icon: 'clock', tone: 'neutral'};
+      var pid = fixedProject(t);
+      if(h > 0 || pid) badges[t.id] = {text: [h > 0 ? fmt(h) + ' h' : '', pid ? shortName(projectName(pid)) : ''].filter(Boolean).join(' · '), icon: 'clock', tone: 'neutral'};
     });
     return wh.ui.setTaskBadges(badges).catch(function(){});
   }
@@ -949,6 +1005,7 @@
 
   function startBackground(){
     wh.ui.addButton({id: 'log', location: 'task.actions', label: tr('Registrar horas'), icon: 'clock', tooltip: tr('Apuntar las horas de esta tarea')});
+    wh.ui.addButton({id: 'project', location: 'task.actions', label: tr('Proyecto de horas'), icon: 'briefcase', tooltip: tr('Elegir a qué proyecto van siempre las horas de esta tarea')});
     wh.ui.addButton({id: 'add', location: 'command', label: tr('Smart GP: registrar horas'), icon: 'clock'});
     wh.ui.addButton({id: 'absence', location: 'command', label: tr('Smart GP: añadir incidencia'), icon: 'calendar'});
     wh.ui.addButton({id: 'open', location: 'command', label: tr('Abrir Smart GP'), icon: 'calendar'});
@@ -956,6 +1013,9 @@
       if(a.id === 'log'){
         var t = taskById(a.context && a.context.taskId);
         if(t) asking = asking.then(function(){ return logTask(t); }).then(updateBadges).catch(function(){});
+      } else if(a.id === 'project'){
+        var pt = taskById(a.context && a.context.taskId);
+        if(pt) asking = asking.then(function(){ return assignProject(pt); }).then(updateBadges).catch(function(){});
       } else if(a.id === 'add'){
         asking = asking.then(function(){ return logTask(null); }).then(updateBadges).catch(function(){});
       } else if(a.id === 'absence'){

@@ -99,53 +99,74 @@
 .vault-note b{color:var(--ink);font-weight:550;}
 .vault-note .btn{margin-left:auto;flex:none;}
 
-/* Tabla en un panel, agrupada por cliente. Cada fila es una credencial (se puede arrastrar para ordenar). */
-.vault-table{
-  --vcols:minmax(0,1.5fr) minmax(0,1.3fr) 190px minmax(0,1.4fr) 70px;
+/* Una tarjeta por cliente, repartidas en columnas (VaultView._paint). Cada fila es una
+   credencial (se puede arrastrar para ordenar). */
+.vault-grid{display:flex;align-items:flex-start;gap:12px;}
+.vault-grid[hidden]{display:none;}
+.vault-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px;}
+.vault-group{
+  width:100%;
+  min-width:0;
+  padding:6px;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:var(--r-xl);
   box-shadow:var(--shadow-sm);
-  overflow:hidden;
 }
-.vault-head,.vault-card{display:grid;grid-template-columns:var(--vcols);align-items:center;column-gap:14px;padding:0 14px;}
-.vault-head{min-height:38px;font-size:12px;font-weight:500;color:var(--ink-faint);border-bottom:1px solid var(--line);}
-.vault-group{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;font-size:12px;font-weight:500;color:var(--ink-soft);background:var(--hover);border-bottom:1px solid var(--line);}
-.vault-card{min-height:48px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .1s ease;}
-.vault-table > :last-child{border-bottom:0;}
+.vault-group-head{display:flex;align-items:center;gap:8px;min-height:28px;margin:0;padding:0 8px;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--ink);}
+.vault-group-head > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vault-group-head em{margin-left:auto;font-style:normal;font-weight:400;font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+/* Un solo grupo (un cliente filtrado o el proyecto sin clientes): a todo el ancho. */
+.vault-group.is-wide .vault-items{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(280px, 100%), 1fr));column-gap:12px;align-items:start;}
+.vault-card{
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:9px;
+  min-height:42px;
+  padding:4px 4px 4px 8px;
+  border-radius:var(--r-md);
+  cursor:pointer;
+  transition:background .1s ease;
+}
 .vault-card:hover{background:var(--hover);}
-.vault-card > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .vault-card.dragging{opacity:0.4;cursor:grabbing;}
 .vault-card.drag-over{background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--accent-solid);}
-.v-name{display:flex !important;align-items:center;gap:10px;font-weight:550;}
-.v-name > span{overflow:hidden;text-overflow:ellipsis;}
-.v-ic{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:var(--surface-2);color:var(--ink-soft);font-style:normal;}
+.v-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--surface-2);color:var(--ink-soft);font-style:normal;}
 .v-ic .icon{margin:0;color:inherit;}
-.v-user,.v-host,.v-port{color:var(--ink-soft);}
-.v-none{color:var(--ink-faint);}
-.pass-row{display:flex !important;align-items:center;gap:4px;overflow:visible !important;}
+.v-main{min-width:0;line-height:1.3;}
+.v-main > span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.v-name{font-size:13px;font-weight:550;}
+.v-sub{font-size:12px;color:var(--ink-faint);}
+.v-actions{display:flex;align-items:center;}
 .pass-value{flex:1;min-width:0;letter-spacing:.14em;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:pre;}
 .pass-value.is-shown{letter-spacing:0;font-family:var(--mono);font-size:12px;color:var(--ink);-webkit-user-select:text;user-select:text;}
-.vault-notes{grid-column:1 / -1;margin:0 0 10px 38px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:var(--ink-soft);white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--r-md);}
-.type-badge{background:var(--surface-2);color:var(--ink-soft);border-radius:var(--r-sm);}
-@media (max-width:1000px){
-  /* Sin sitio para cinco columnas: cada credencial en dos líneas. */
-  .vault-head{display:none;}
-  .vault-card{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:10px 14px;}
-  .v-name{grid-column:1;}
-  .pass-row{grid-column:2;grid-row:1 / span 2;align-self:center;width:170px;}
-  .v-user{grid-column:1;padding-left:38px;font-size:12.5px;}
-  .v-host{grid-column:1;padding-left:38px;}
-  .v-port{display:none !important;}
-  .vault-card > span:has(> .v-none){display:none;}
+/* La contraseña a la vista se lee entera, aunque ocupe varias líneas. */
+.v-main > .pass-value.is-shown{white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;}
+.vault-notes{grid-column:1 / -1;margin:4px 4px 6px 33px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:var(--ink-soft);white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--r-md);cursor:text;}
+.vault-more{
+  display:block;
+  width:100%;
+  height:30px;
+  padding:0 8px 0 41px;
+  font-family:inherit;
+  font-size:12.5px;
+  text-align:left;
+  color:var(--ink-soft);
+  background:transparent;
+  border:0;
+  border-radius:var(--r-md);
+  cursor:pointer;
 }
+.vault-more:hover{background:var(--hover);color:var(--ink);}
+.vault-more:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
+.type-badge{background:var(--surface-2);color:var(--ink-soft);border-radius:var(--r-sm);}
 @media (max-width:520px){
-  .vault-card{grid-template-columns:minmax(0,1fr);}
-  .pass-row{grid-column:1;grid-row:auto;width:auto;padding-left:38px;}
   .vault-note{flex-wrap:wrap;align-items:flex-start;}
   .vault-note > svg{margin-top:2px;}
-  .vault-note > span{flex:1 1 0;min-width:0;}
-  .vault-note .btn{margin-left:26px;}
+  /* El texto, a todo el ancho; los botones, debajo. */
+  .vault-note > span{flex:1 1 calc(100% - 26px);min-width:0;}
+  .vault-note .btn,.vault-note .btn:not([hidden]) + .btn{margin-left:26px;}
 }
 
 /* ---------- Copia de seguridad ---------- */

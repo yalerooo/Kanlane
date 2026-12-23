@@ -41,7 +41,7 @@ function translated(text){
 }
 
 /* Ejemplos de campos, nombres propios o del sistema: no se traducen. */
-const IGNORE = new Set(['XXXX-XXXX-XXXX-…', 'XXXX', 'ghp_…', 'project', 'read:project', 'Español', 'English', 'start-workhub.bat']);
+const IGNORE = new Set(['XXXX-XXXX-XXXX-…', 'XXXX', 'ghp_…', 'project', 'read:project', 'Español', 'English', 'node scripts/dev/dev.js']);
 
 function needsTranslation(text){
   if(IGNORE.has(text)) return false;

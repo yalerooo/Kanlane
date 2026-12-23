@@ -16,7 +16,7 @@ const cp = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {jsonLd} = require('../../scripts/site-pages');
+const {jsonLd} = require('../../scripts/build/site-pages');
 
 const ROOT = path.join(__dirname, '../..');
 const ORIGIN = 'https://kanlane.com/';

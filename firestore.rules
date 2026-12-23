@@ -118,8 +118,8 @@ service cloud.firestore {
           ]) && textWithin(data, 'nombre', 200)
           && textWithin(data, 'email', 320) && textWithin(data, 'notas', 10000)))
         && (col != 'meetings' || (data.keys().hasOnly([
-            'title', 'cliente', 'date', 'start', 'end', 'link', 'notas', 'createdAt', 'updatedAt'
-          ]) && textWithin(data, 'title', 500)
+            'title', 'cliente', 'date', 'start', 'end', 'link', 'notas', 'createdAt', 'updatedAt', 'reminders'
+          ]) && textWithin(data, 'title', 500) && listWithin(data, 'reminders', 20)
           && textWithin(data, 'notas', 20000) && textWithin(data, 'link', 2048)))
         && (col != 'vault' || (data.keys().hasOnly([
             'tipo', 'cliente', 'label', 'correo', 'web', 'ip', 'usuario', 'puerto',

@@ -433,6 +433,13 @@ async function t(name, fn){
     await assertSucceeds(pb.collection('contacts').doc('k1').set(sealed({createdAt: 1, updatedAt: 1})));
     await assertSucceeds(pb.collection('meetings').doc('k1').set(sealed({date: '2026-10-03', createdAt: 1})));
   });
+  await t('avisos propios de una reunión: una lista corta', async () => {
+    const m = (reminders) => ({title: 'Revisión', date: '2027-01-15', start: '11:30', end: '', link: '', notas: '', reminders, createdAt: 1, updatedAt: 1});
+    await assertSucceeds(pa.collection('meetings').doc('r1').set(m([10, 1440])));
+    await assertSucceeds(pa.collection('meetings').doc('r2').set(m([])));
+    await assertFails(pa.collection('meetings').doc('r3').set(m('10')));
+    await assertFails(pa.collection('meetings').doc('r4').set(m(Array(21).fill(10))));
+  });
   await t('cliente en claro en un proyecto cifrado se rechaza', () => assertFails(pb.collection('clients').doc('k2').set({nombre: 'Acme'})));
   await t('contacto en claro en un proyecto cifrado se rechaza', () => assertFails(pb.collection('contacts').doc('k2').set({nombre: 'Ana', email: 'a@x.com'})));
   await t('credencial sellada con la contraseña en cipherV2', () => assertSucceeds(pb.collection('vault').doc('v1').set(sealed({order: 1, ivV2: 'iv', cipherV2: 'cipher'}))));

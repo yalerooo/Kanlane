@@ -555,7 +555,7 @@
       </div>
       <div id="vaultWrap">
         <div class="state-msg" id="stateMsgVault">Sin credenciales guardadas todavía.</div>
-        <div class="vault-table" id="vaultGrid" hidden></div>
+        <div class="vault-grid" id="vaultGrid" hidden></div>
       </div>
     </div>
   </section>
@@ -771,20 +771,12 @@
                   </select>
                 </div>
               </div>
-              <div class="settings-row">
+              <div class="settings-row is-stack">
                 <div>
                   <h3>Reuniones</h3>
-                  <p>Con cuánta antelación avisar.</p>
+                  <p>Con cuánta antelación avisar. Puedes elegir varias, y cambiarlas en cada reunión.</p>
                 </div>
-                <div class="settings-ctl">
-                  <select id="remindMeetLead" aria-label="Reuniones">
-                    <option value="5">5 minutos antes</option>
-                    <option value="10">10 minutos antes</option>
-                    <option value="15">15 minutos antes</option>
-                    <option value="30">30 minutos antes</option>
-                    <option value="60">1 hora antes</option>
-                  </select>
-                </div>
+                <div class="lead-picker" id="remindMeetLeads" role="group" aria-label="Avisos de las reuniones"></div>
               </div>
               <div class="settings-row">
                 <div>
@@ -2011,6 +2003,11 @@
       <p class="field-hint" id="mLinkHint"></p>
     </div>
     <div class="field">
+      <span class="field-label" id="mLeadsLabel">Avisar antes</span>
+      <div class="lead-picker" id="mLeads" role="group" aria-labelledby="mLeadsLabel"></div>
+      <p class="field-hint" id="mLeadsHint"></p>
+    </div>
+    <div class="field">
       <label for="mNotas">Notas (opcional)</label>
       <textarea id="mNotas" maxlength="1500" placeholder="Orden del día, asistentes, acuerdos…"></textarea>
     </div>
@@ -2030,6 +2027,7 @@
     <div class="cat"><span id="mvCliente" translate="no"></span><span class="type-badge meet-badge" id="mvPlatform"></span></div>
     <h2 id="mvTitle" translate="no"></h2>
     <p class="mv-when" id="mvWhen"></p>
+    <p class="mv-remind" id="mvRemind" hidden></p>
     <div class="mv-link" id="mvLinkWrap" hidden>
       <a class="btn btn-primary" id="mvJoin" target="_blank" rel="noopener noreferrer">Unirse a la reunión</a>
       <button type="button" class="btn btn-ghost" id="mvCopyLink">Copiar enlace</button>

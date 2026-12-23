@@ -1,12 +1,12 @@
 /* ---------- Tablero de tareas ---------- */
 /* El tablero ocupa hasta el final de la ventana (--board-top lo calcula
    BoardView) y cada columna desplaza sus tarjetas por dentro.
-   Las columnas no son cajas: título y tarjetas van directamente sobre el fondo. */
+   Cada columna es un carril: un gris plano de arriba abajo con las tarjetas blancas dentro. */
 .board{
   --board-top:240px;
   display:grid;
   grid-template-columns:repeat(var(--cols, 4),minmax(0,1fr));
-  gap:18px;
+  gap:10px;
   height:calc(100vh - var(--board-top));
   height:calc(100dvh - var(--board-top));
   min-height:420px;
@@ -21,19 +21,21 @@
   flex-direction:column;
   min-width:0;
   min-height:0;
+  padding:8px;
+  background:var(--lane);
   border-radius:var(--r-xl);
   transition:background .15s ease;
 }
-.col.drag-over{background:var(--hover);}
+.col.drag-over{background:color-mix(in srgb, var(--ink) 11%, var(--bg));}
 .col-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
   height:28px;
-  margin:0 2px 8px;
+  margin:0 0 6px 4px;
 }
-.col-head .name{font-size:12.5px;font-weight:550;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0;}
+.col-head .name{font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0;}
 /* Anillo de estado de 9px; relleno en las etapas finales. */
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;}
 .col-head .dot,.board-tab .dot,.tl-head .dot{width:9px;height:9px;border:2px solid var(--st);background:transparent;}
@@ -112,7 +114,7 @@
   cursor:pointer;
   transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease, opacity .15s ease;
 }
-.card:hover{border-color:var(--line-strong);box-shadow:var(--shadow);transform:translateY(-1px);}
+.card:hover{border-color:var(--line-strong);}
 /* Selección de varias tareas: la marcada lleva borde, fondo y una señal en la esquina (no solo color). */
 .card.is-selected,.card.is-selected:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft);}
 .card.is-selected::after,.tl-row.is-selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink, #fff);font-size:12px;font-weight:700;line-height:18px;text-align:center;}
@@ -135,8 +137,7 @@
   z-index:2;
 }
 /* La copia que va bajo el cursor mientras se arrastra (Workhub.utils.ui, opción ghost):
-   de cristal (deja ver, desenfocado, lo que tiene detrás), con sombra, por encima de todo y
-   sin recibir el ratón. Va en <body>, fuera de cualquier otro cristal, así que no se anida. */
+   opaca, con sombra, por encima de todo y sin recibir el ratón. Va en <body>. */
 .card.drag-ghost{
   position:fixed;
   left:0;
@@ -145,20 +146,12 @@
   margin:0;
   pointer-events:none;
   background:var(--surface-solid);
-  background:color-mix(in srgb, var(--surface-solid) 46%, transparent);
-  -webkit-backdrop-filter:blur(14px) saturate(1.6);
-  backdrop-filter:blur(14px) saturate(1.6);
-  border-color:var(--glass-line);
   box-shadow:var(--shadow-drag), inset 0 0 0 1px var(--line);
   opacity:1;
   transition:none;
   animation:none;
   transform-origin:50% 30%;
   will-change:transform;
-}
-/* Sin desenfoque de fondo (navegadores antiguos) la copia vuelve a ser opaca, para que se lea. */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .card.drag-ghost{background:var(--surface-solid);}
 }
 /* Mientras se arrastra con el ratón (Workhub.utils.ui, bindPointerDrag): mano cerrada en toda
    la página, sin seleccionar texto y sin que las demás tarjetas reaccionen al pasar. */

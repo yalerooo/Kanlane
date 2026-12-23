@@ -1,5 +1,5 @@
 /* ---------- Diálogos ---------- */
-/* Diálogos: cristal de ficha (--sheet) sobre un velo que desenfoca lo de detrás. */
+/* Diálogos: --sheet sobre un velo que oscurece lo de detrás. */
 dialog{
   border:1px solid var(--glass-line);
   border-radius:var(--r-sheet);
@@ -13,7 +13,7 @@ dialog{
   max-height:calc(100vh - 48px);
   overflow-y:auto;
 }
-dialog::backdrop{background:var(--overlay);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+dialog::backdrop{background:var(--overlay);}
 dialog[open]{animation:dlg-in .16s cubic-bezier(.2,.8,.2,1);}
 dialog[open]::backdrop{animation:fade-in .16s ease;}
 @keyframes dlg-in{from{opacity:0;transform:translateY(10px) scale(.985);}to{opacity:1;transform:none;}}

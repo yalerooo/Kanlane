@@ -3,6 +3,8 @@
    izquierda el formulario, sobre superficie sólida; a la derecha, un panel de cristal de
    verdad que deja ver el paisaje, con la presentación encima en blanco. */
 .auth-screen{
+  /* Filo claro de sus cristales: aquí sí hay algo detrás (el paisaje). */
+  --glass-line:rgba(255,255,255,0.9);
   position:fixed;
   inset:0;
   z-index:50;
@@ -12,6 +14,8 @@
   overflow-y:auto;
   isolation:isolate;
 }
+:root[data-theme="dark"] .auth-screen{--glass-line:rgba(255,255,255,0.08);}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .auth-screen{--glass-line:rgba(255,255,255,0.08);}}
 body.is-authing .app{display:none;}
 /* Mientras se comprueba la sesión (clase puesta en el <head>): nunca se ve la
    app, y la pantalla de acceso se muestra desde el primer fotograma. */

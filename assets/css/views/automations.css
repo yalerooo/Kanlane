@@ -11,7 +11,7 @@
 .auto-rule-actions{flex:none;display:flex;gap:4px;}
 .auto-empty{margin:0;padding:18px 16px;text-align:center;font-size:13px;color:var(--ink-faint);border:1px dashed var(--line-strong);border-radius:var(--r-lg);}
 .auto-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--ink-faint);}
-.auto-sub{margin:18px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);}
+.auto-sub{margin:18px 0 8px;font-size:14px;font-weight:650;letter-spacing:-0.01em;color:var(--ink);}
 .auto-templates li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--r-lg);background:var(--hover);}
 .auto-templates li > div{flex:1;min-width:0;}
 .auto-templates b{display:block;font-size:13px;font-weight:550;}

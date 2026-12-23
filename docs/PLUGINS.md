@@ -360,8 +360,8 @@ await wh.ui.setAppearance({
   radius: 'round',       // 'sharp' (rectas), 'normal' o 'round' (redondeadas)
   density: 'compact',    // 'compact', 'normal' o 'comfortable'
   nav: 'top',            // 'side' (lateral), 'top' (barra arriba) o null para seguir Ajustes
-  glass: 'strong',       // cristal de las barras y lo superpuesto: 'solid' (opaco), 'soft', 'normal' o 'strong'
-  wash: 'soft',          // velo de color del fondo: 'none', 'soft', 'normal' o 'strong'
+  glass: 'strong',       // cristal de las barras y lo superpuesto: 'solid' (opaco, lo de serie), 'soft', 'normal' o 'strong'
+  wash: 'soft',          // velo de color del fondo: 'none' (lo de serie), 'soft', 'normal' o 'strong'
   veil: ['#9B4DFF', '#0EA5A4'],  // dos colores (#RRGGBB) para el velo, uno por esquina; null = el del acento
   motion: 'reduced'      // 'normal' o 'reduced' (sin transiciones ni animaciones)
 });

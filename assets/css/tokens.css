@@ -1,8 +1,9 @@
 /* ---------- Tokens ----------
-   Estilo «cristal limpio»: base neutra, un solo acento y cristal solo en la barra
-   lateral, la barra de cada vista y lo que se superpone (ficha, diálogos, menús).
-   Los nombres de siempre se mantienen (los plugins dependen de ellos); los nuevos
-   son --glass*, --sheet, --overlay, --wash, --hue-a/b, --surface-solid, --late y --today. */
+   Superficies planas: fondo blanco, barra lateral y carriles un punto más grises, tarjetas
+   blancas y una sola tinta. Sin velos ni cristal de serie: quien los quiera los activa con el
+   plugin Apariencia (data-glass y data-wash, components/appearance.css).
+   Los nombres de siempre se mantienen (los plugins dependen de ellos): --glass*, --sheet,
+   --overlay, --wash, --hue-a/b, --surface-solid, --late y --today. */
 :root{
   /* Acento y velo del fondo: los sobreescribe Ajustes (SettingsView.applyAccent). Por defecto, Grafito. */
   --acc-solid-l:#18181B; --acc-ink-l:#FFFFFF; --acc-text-l:#18181B; --acc-soft-l:rgba(23,24,28,0.07);
@@ -12,10 +13,14 @@
   --font:'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono:'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --bg:#F4F5F7;
-  /* Intensidad del velo de color de las dos esquinas del fondo. */
-  --wash:.18;
-  --sidebar:rgba(255,255,255,0.62);
+  --bg:#FFFFFF;
+  /* Intensidad del velo de color de las dos esquinas del fondo: apagado de serie. */
+  --wash:0;
+  /* Barra lateral, barra de vista y carriles del tablero: salen del fondo, así que valen para
+     cualquier tema y paleta. */
+  --sidebar:color-mix(in srgb, var(--ink) 3.5%, var(--bg));
+  --head:var(--bg);
+  --lane:color-mix(in srgb, var(--ink) 5%, var(--bg));
   --surface:#FFFFFF;
   /* Igual que --surface pero siempre opaca: para lo que tapa contenido al desplazarse. */
   --surface-solid:#FFFFFF;
@@ -28,15 +33,14 @@
   --line:rgba(23,24,28,0.08);
   --line-strong:rgba(23,24,28,0.14);
 
-  /* Cristal: barra lateral y barra de vista. */
-  --glass:rgba(255,255,255,0.62);
-  --glass-line:rgba(255,255,255,0.9);
-  --glass-shadow:0 1px 2px rgba(20,22,40,0.04), 0 12px 32px -12px rgba(20,22,40,0.12);
-  --glass-blur:blur(24px) saturate(1.4);
-  /* Ficha de tarea, diálogos y menús, y el velo de detrás. */
-  --sheet:rgba(255,255,255,0.82);
-  --sheet-blur:blur(32px) saturate(1.5);
-  --overlay:rgba(230,232,238,0.55);
+  /* Lo que se superpone (ficha, diálogos, menús) y el velo de detrás: opaco de serie. */
+  --glass:var(--surface-solid);
+  --glass-line:var(--line-strong);
+  --glass-shadow:0 0 0 0 transparent;
+  --glass-blur:none;
+  --sheet:var(--surface-solid);
+  --sheet-blur:none;
+  --overlay:rgba(23,24,28,0.34);
   --seg-on:#FFFFFF;
 
   --accent:var(--acc-text-l);
@@ -79,8 +83,6 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0A0A0C;
-    --wash:.16;
-    --sidebar:rgba(255,255,255,0.04);
     --surface:rgba(255,255,255,0.045);
     --surface-solid:#17171B;
     --surface-2:rgba(255,255,255,0.07);
@@ -91,11 +93,7 @@
     --ink-faint:#8B8F99;
     --line:rgba(255,255,255,0.075);
     --line-strong:rgba(255,255,255,0.14);
-    --glass:rgba(255,255,255,0.04);
-    --glass-line:rgba(255,255,255,0.08);
-    --glass-shadow:0 12px 32px -12px rgba(0,0,0,0.6);
-    --sheet:rgba(22,22,27,0.78);
-    --overlay:rgba(4,4,6,0.6);
+    --overlay:rgba(0,0,0,0.6);
     --seg-on:rgba(255,255,255,0.11);
     --accent:var(--acc-text-d);
     --accent-solid:var(--acc-solid-d);
@@ -121,8 +119,6 @@
 }
 :root[data-theme="dark"]{
   --bg:#0A0A0C;
-  --wash:.16;
-  --sidebar:rgba(255,255,255,0.04);
   --surface:rgba(255,255,255,0.045);
   --surface-solid:#17171B;
   --surface-2:rgba(255,255,255,0.07);
@@ -133,11 +129,7 @@
   --ink-faint:#8B8F99;
   --line:rgba(255,255,255,0.075);
   --line-strong:rgba(255,255,255,0.14);
-  --glass:rgba(255,255,255,0.04);
-  --glass-line:rgba(255,255,255,0.08);
-  --glass-shadow:0 12px 32px -12px rgba(0,0,0,0.6);
-  --sheet:rgba(22,22,27,0.78);
-  --overlay:rgba(4,4,6,0.6);
+  --overlay:rgba(0,0,0,0.6);
   --seg-on:rgba(255,255,255,0.11);
   --accent:var(--acc-text-d);
   --accent-solid:var(--acc-solid-d);
@@ -159,13 +151,4 @@
   --chip-s:38%; --chip-bg-l:17%; --chip-fg-l:78%; --chip-dot-l:62%;
   --av-l:82%; --av-s:70%;
   color-scheme:dark;
-}
-
-/* Sin backdrop-filter el cristal no desenfoca: se sube la opacidad para que el texto siga leyéndose. */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  :root{--glass:rgba(255,255,255,0.94);--sheet:#FFFFFF;--overlay:rgba(230,232,238,0.88);}
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){--glass:#131316;--sheet:#17171B;--overlay:rgba(4,4,6,0.88);}
-  }
-  :root[data-theme="dark"]{--glass:#131316;--sheet:#17171B;--overlay:rgba(4,4,6,0.88);}
 }

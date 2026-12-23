@@ -1,0 +1,23 @@
+/* ---------- Colores de la web pública ----------
+   Portada, páginas de captación, legales y 404. La aplicación no la carga: usa tokens.css.
+   Los de la marca y nada más: una sola tinta (grafito) sobre blanco, y un gris para las franjas.
+   El único color que aparece es el que ya significa algo: el punto de cada cliente y los estados. */
+:root{
+  --field:#EDEEF0;--paper:#FFFFFF;
+  --tinta:#17181C;--tinta-ink:#F4F4F5;
+  --text:#17181C;--text-2:#55585F;--rule:#D6D8DC;
+  /* Sumi, en oscuro, es blanco. --card: las tarjetas que van dentro de un carril. */
+  --sumi:#17181C;--sumi-ink:#F4F4F5;--card:#FFFFFF;--card-2:#EDEEF0;--card-ink:#17181C;--card-ink-2:#55585F;--card-rule:#D6D8DC;
+}
+:root[data-theme="dark"]{
+  --field:#1B1C20;--paper:#0A0A0C;
+  --tinta:#1B1C20;--text:#EDEDF0;--text-2:#A0A3AD;--rule:#2C2E34;
+  --sumi:#F4F4F5;--sumi-ink:#17181C;--card:#2A2C31;--card-2:#26282D;--card-ink:#EDEDF0;--card-ink-2:#A0A3AD;--card-rule:#2C2E34;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --field:#1B1C20;--paper:#0A0A0C;
+    --tinta:#1B1C20;--text:#EDEDF0;--text-2:#A0A3AD;--rule:#2C2E34;
+    --sumi:#F4F4F5;--sumi-ink:#17181C;--card:#2A2C31;--card-2:#26282D;--card-ink:#EDEDF0;--card-ink-2:#A0A3AD;--card-rule:#2C2E34;
+  }
+}

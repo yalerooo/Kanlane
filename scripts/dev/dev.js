@@ -218,6 +218,8 @@ const server = http.createServer((req, res) => {
   const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
   res.setHeader('Content-Type', type);
   res.setHeader('Cache-Control', 'no-store');
+  /* Igual que en producción (_headers): los plugins, en su origen opaco, usan las tipografías. */
+  if(type === TYPES['.woff2']) res.setHeader('Access-Control-Allow-Origin', '*');
   if(/\.html$/.test(url) && reload){
     return res.end(fs.readFileSync(file, 'utf8').replace('</body>', RELOAD_SNIPPET + '</body>'));
   }

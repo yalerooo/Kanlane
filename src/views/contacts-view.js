@@ -1,6 +1,6 @@
 /* Personas de contacto: el diálogo para ver una (a quién escribir o llamar, sus datos y sus
-   notas) y el de añadirla o editarla. La lista se ve en el perfil de cada cliente
-   (clients-view.js). */
+   notas) y el de añadirla o editarla. La lista se ve en la portada de Clientes
+   y en la ficha de cada uno (clients-view.js). */
 (function(){
   const $ = (id) => document.getElementById(id);
 
@@ -25,7 +25,7 @@
       /* Ver un contacto. */
       this.viewDlg = $('dlgContactView');
       this.cv = {
-        cliente: $('cvCliente'), avatar: $('cvAvatar'), name: $('cvName'),
+        cliente: $('cvCliente'), name: $('cvName'),
         actions: $('cvActions'), mail: $('cvMail'), call: $('cvCall'),
         data: $('cvData'), emailRow: $('cvEmailRow'), email: $('cvEmail'), phoneRow: $('cvPhoneRow'), phone: $('cvPhone'),
         none: $('cvNoData'), notasWrap: $('cvNotasWrap'), notas: $('cvNotas')
@@ -43,15 +43,13 @@
 
     /* hue: el color del cliente (null si el contacto no tiene cliente). */
     openDetail(c, hue){
-      const {initials, hueFor, paintColor} = Workhub.utils.html;
+      const {paintColor} = Workhub.utils.html;
       const cv = this.cv;
       const name = c.nombre || Workhub.t('Sin nombre');
       this.viewDlg.setAttribute('data-id', c.id);
       cv.cliente.textContent = c.cliente || Workhub.t('Sin cliente');
       cv.cliente.classList.toggle('is-none', hue === null);
       if(hue !== null) paintColor(cv.cliente, hue);
-      cv.avatar.style.setProperty('--h', hueFor(name));
-      cv.avatar.textContent = initials(c.nombre);
       cv.name.textContent = name;
       const phoneHref = String(c.telefono || '').replace(/[^\d+]/g, '');
       cv.mail.hidden = !c.email;

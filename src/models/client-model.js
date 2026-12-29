@@ -28,6 +28,58 @@ Workhub.models.ClientModel = class ClientModel extends Workhub.models.Collection
     return this.update(id, {color: Workhub.models.ProjectTemplates.cleanColor(color)});
   }
 
+  /* Para buscar: sin tildes ni mayúsculas. */
+  static fold(text){
+    return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  /* ¿Está q (ya pasado por fold) en el texto? Un teléfono se encuentra con o sin espacios. */
+  static matches(text, q){
+    if(!text || !q) return false;
+    if(ClientModel.fold(text).indexOf(q) !== -1) return true;
+    const digits = q.replace(/\D/g, '');
+    return digits.length > 2 && /^[\d\s+().-]+$/.test(q) && String(text).replace(/\D/g, '').indexOf(digits) !== -1;
+  }
+
+  /* Datos para localizar al cliente. Llegaron en dic-2026 y necesitan sus reglas publicadas. */
+  static get CONTACT_LIMITS(){
+    return {web:300, email:320, telefono:60};
+  }
+
+  /* Solo esos datos, recortados y sin los vacíos. */
+  static contactOf(o){
+    const limits = ClientModel.CONTACT_LIMITS;
+    const out = {};
+    Object.keys(limits).forEach((k) => {
+      const v = o && typeof o[k] === 'string' ? o[k].trim().slice(0, limits[k]) : '';
+      if(v) out[k] = v;
+    });
+    return out;
+  }
+
+  static withoutContact(o){
+    const out = Object.assign({}, o);
+    Object.keys(ClientModel.CONTACT_LIMITS).forEach((k) => { delete out[k]; });
+    return out;
+  }
+
+  /* Escribe un cliente completo. Con unas reglas que aún no conocen esos datos, se guarda sin
+     ellos en vez de perderse. write(datos) → promesa. */
+  static writeTolerant(data, write){
+    return write(data).catch((err) => {
+      if(!err || err.code !== 'permission-denied' || !Object.keys(ClientModel.contactOf(data)).length) throw err;
+      return write(ClientModel.withoutContact(data));
+    });
+  }
+
+  /* Guarda web, correo y teléfono (los vacíos se borran del cliente guardándolos en blanco). */
+  setContact(id, values){
+    const clean = ClientModel.contactOf(values);
+    const patch = {};
+    Object.keys(ClientModel.CONTACT_LIMITS).forEach((k) => { patch[k] = clean[k] || ''; });
+    return this.update(id, patch);
+  }
+
   names(){
     return this.items.map((c) => c.nombre).filter(Boolean).sort();
   }

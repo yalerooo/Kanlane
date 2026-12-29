@@ -1,8 +1,8 @@
-/* Clientes y contactos: la portada con una tarjeta por cliente, el perfil de cada uno (a página
-   completa, con pestañas) y la búsqueda conjunta (cliente, nombre, email, teléfono, notas). */
+/* Clientes y contactos: el mosaico de clientes, la página de cada uno y la búsqueda conjunta
+   (nombre, web, correo, teléfono y notas, sin distinguir tildes). */
 (function(){
   const toast = Workhub.views.toast;
-  /* Entrada de la portada para los contactos cuyo cliente ya no existe. */
+  /* Entrada que reúne los contactos cuyo cliente ya no existe. */
   const ORPHANS_ID = '__sin_cliente__';
 
   class ClientsController {
@@ -15,30 +15,32 @@
       this.vault = app.models.vault;
       this.view = view;
 
-      /* Cliente cuyo perfil está abierto (null: la portada) y la pestaña que se ve. */
+      /* Cliente cuya ficha está abierta (null: la portada). */
       this.openId = null;
-      this.tab = 'overview';
-      /* Qué clientes se enseñan en la portada: 'all', 'open' (con tareas abiertas) o 'late' (con vencidas). */
-      this.filter = 'all';
       /* Cliente que se está editando en el diálogo (null si el diálogo es de «nuevo»). */
       this.editingId = null;
       this.busy = false;
 
       [this.clients, this.tasks, this.contacts, this.vault, this.meetings].forEach((m) => m.on('change', () => this.render()));
 
-      this.view.bindSearch(() => this.render());
-      this.view.bindFilter((filter) => { this.filter = filter; this.render(); });
+      /* Buscar desde una ficha lleva a la portada, que es donde se ven los resultados. */
+      this.view.bindSearch((q) => { if(q) this.openId = null; this.render(); });
       this.view.bindNewContact(() => this.app.controllers.contacts.openNew(this.selectedClientName()));
       this.view.bindNewClient(() => this.openNew());
-      this.view.bindOpen((id) => this.select(id, true), () => this.openNew());
+      this.view.bindHome({
+        open: (id) => this.view.morph(id, () => this.select(id)),
+        contact: (id) => this.app.controllers.contacts.openDetail(id),
+        create: (name) => this.openNew(name),
+        edit: (id) => this.openEdit(id)
+      });
       this.view.bindDialog({
-        save: (name, hue) => this.saveDialog(name, hue),
+        save: (name, hue, contact) => this.saveDialog(name, hue, contact),
         remove: () => this.remove()
       });
 
       this.view.bindActions({
-        back: () => { this.openId = null; this.render(); },
-        tab: (id) => { this.tab = id; this.render(); },
+        back: () => this.view.morph(this.openId, () => this.select(null)),
+        repaint: () => this.render(),
         edit: () => this.openEdit(),
         addContact: () => this.app.controllers.contacts.openNew(this.selectedClientName()),
         openContact: (id) => this.app.controllers.contacts.openDetail(id),
@@ -62,9 +64,8 @@
 
     /* ---------- Datos ---------- */
 
-    /* Clientes (y, si los hay, contactos sin cliente). Con q, solo los que encajan con la búsqueda. */
-    entries(q){
-      const has = (c) => ['nombre', 'email', 'telefono', 'notas'].some((f) => String(c[f] || '').toLowerCase().indexOf(q) !== -1);
+    /* Clientes por orden alfabético y, si los hay, los contactos sin cliente al final. */
+    entries(){
       const byName = (a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es');
       const byClient = {};
       this.contacts.items.forEach((c) => { (byClient[c.cliente || ''] = byClient[c.cliente || ''] || []).push(c); });
@@ -75,34 +76,38 @@
         const meetings = this.meetingsOf(client.nombre);
         return {
           id: client.id,
-          nombre: client.nombre,
+          nombre: client.nombre || '',
           client: client,
           contacts: contacts,
-          stats: this.tasks.statsByClient(client.nombre),
           vaultCount: this.vault.items.filter((v) => v.cliente === client.nombre).length,
-          /* Tareas sin terminar (por fecha) y reuniones (próximas y anteriores), de lo que ya hay cargado. */
-          openTasks: this.openTasks(client.nombre),
           meetings: meetings.upcoming,
           past: meetings.past
         };
       });
       const orphans = Object.keys(byClient).reduce((all, k) => all.concat(byClient[k]), []).sort(byName);
-      if(orphans.length){
-        list.push({id:ORPHANS_ID, nombre:'Sin cliente', client:null, contacts:orphans, stats:{total:0, open:0}, vaultCount:0, openTasks:[], meetings:[], past:[]});
-      }
-      if(!q) return list;
-      return list.map((e) => {
-        const nameMatch = !!e.client && e.nombre.toLowerCase().indexOf(q) !== -1;
-        const matches = e.contacts.filter(has).length;
-        return Object.assign({}, e, {nameMatch:nameMatch, matches:matches});
-      }).filter((e) => e.nameMatch || e.matches);
+      if(orphans.length) list.push({id:ORPHANS_ID, nombre:'', client:null, contacts:orphans, vaultCount:0, meetings:[], past:[]});
+      return list;
     }
 
-    /* Tareas sin terminar del cliente: primero las que tienen fecha, de la más próxima a la más lejana. */
-    openTasks(name){
+    /* Lo que encaja con q: clientes por sus datos y contactos por los suyos. */
+    find(all, q){
+      const has = (o, fields) => fields.some((f) => Workhub.models.ClientModel.matches(o[f], q));
+      return {
+        clients: all.filter((e) => e.client && has(e.client, ['nombre', 'web', 'email', 'telefono'])),
+        people: all.reduce((out, e) => out.concat(e.contacts.filter((c) => has(c, ['nombre', 'email', 'telefono', 'notas'])).map((c) => ({c:c, e:e}))), [])
+      };
+    }
+
+    /* Tareas del cliente en cada etapa del proyecto: por fecha; las terminadas, la última primero. */
+    board(name){
       const TaskModel = Workhub.models.TaskModel;
-      return this.tasks.items.filter((t) => t.cliente === name && !TaskModel.isDone(t))
-        .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || TaskModel.byOrder(a, b));
+      const mine = this.tasks.items.filter((t) => t.cliente === name);
+      const byDue = (a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || TaskModel.byOrder(a, b);
+      const byRecent = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
+      return TaskModel.STATUS.map((stage) => ({
+        stage: stage,
+        tasks: mine.filter((t) => TaskModel.stageKey(t) === stage.key).sort(stage.done ? byRecent : byDue)
+      }));
     }
 
     /* Reuniones del cliente: las de hoy en adelante (la más próxima primero) y las ocho últimas
@@ -125,44 +130,41 @@
 
     render(){
       const q = this.view.query();
-      const all = this.entries('');
+      const all = this.entries();
       /* Un cliente recién creado se abre en cuanto aparece en la lista (el aviso de que se ha
          guardado puede llegar antes que el propio cliente). */
       if(this.pendingOpen && all.some((e) => e.id === this.pendingOpen)){
         this.openId = this.pendingOpen;
-        this.tab = 'overview';
         this.pendingOpen = null;
       }
-      /* El perfil abierto no depende de la búsqueda: solo se cierra si el cliente ya no existe. */
+      /* La ficha abierta no depende de la búsqueda: solo se cierra si el cliente ya no existe. */
       const open = this.openId ? (all.find((e) => e.id === this.openId) || null) : null;
       if(this.openId && !open) this.openId = null;
-      this.view.render(q ? this.entries(q) : all, {
+      const found = q ? this.find(all, q) : null;
+      this.view.render(found ? found.clients : all, {
         query: q,
-        filter: this.filter,
+        people: found ? found.people : [],
+        total: {clients:this.clients.items.length, contacts:this.contacts.items.length},
         open: open,
-        tab: this.tab,
+        board: open ? this.board(open.nombre) : [],
         hasAny: this.clients.items.length > 0 || this.contacts.items.length > 0
       });
     }
 
-    /* Abre el perfil de un cliente (también desde la paleta de comandos). */
+    /* Abre un cliente (también desde la paleta de comandos) o, con null, vuelve al mosaico. */
     select(id){
-      if(id !== this.openId){
-        this.openId = id;
-        this.tab = 'overview';
-      }
+      this.openId = id;
       this.render();
     }
 
-    /* Abre el perfil del cliente de ese contacto, en su pestaña de contactos, y su ficha
+    /* Abre un contacto sobre la ficha de su cliente o, si ya no tiene, sobre el mosaico
        (desde la paleta de comandos o los vínculos de una tarea). */
     showContact(contactId){
       const c = this.contacts.find(contactId);
       this.app.navigate('clients');
       if(!c) return;
       const client = this.clients.items.find((x) => x.nombre === c.cliente);
-      this.openId = client ? client.id : ORPHANS_ID;
-      this.tab = 'contacts';
+      this.openId = client ? client.id : null;
       this.render();
       this.app.controllers.contacts.openDetail(contactId);
     }
@@ -177,31 +179,43 @@
 
     /* ---------- Diálogo de cliente ---------- */
 
-    openNew(){
+    openNew(name){
       this.editingId = null;
-      this.view.openDialog({mode:'new', name:'', hue:null, colors:Workhub.models.ClientModel.COLORS});
+      this.view.openDialog({mode:'new', name:name || '', hue:null, colors:Workhub.models.ClientModel.COLORS});
     }
 
-    openEdit(){
-      const client = this.clients.find(this.openId);
+    openEdit(id){
+      const client = this.clients.find(id || this.openId);
       if(!client) return;
       this.editingId = client.id;
       this.view.openDialog({
         mode: 'edit',
         name: client.nombre,
+        contact: Workhub.models.ClientModel.contactOf(client),
         hue: Workhub.models.ProjectTemplates.cleanColor(client.color),
         colors: Workhub.models.ClientModel.COLORS,
         tasks: this.tasks.statsByClient(client.nombre).total
       });
     }
 
-    saveDialog(name, hue){
+    saveDialog(name, hue, contact){
       if(this.busy || !this.clients.isReady()) return;
-      if(this.editingId) this.saveEdit(name, hue);
-      else this.create(name, hue);
+      if(this.editingId) this.saveEdit(name, hue, contact);
+      else this.create(name, hue, contact);
     }
 
-    create(name, hue){
+    /* Web, correo y teléfono, si han cambiado. Van en su propia escritura: si las reglas publicadas
+       aún no los admiten, el nombre y el color se guardan igual y se avisa. Cumple con false si falló. */
+    saveContact(id, before, contact){
+      const ClientModel = Workhub.models.ClientModel;
+      if(!contact || JSON.stringify(ClientModel.contactOf(before)) === JSON.stringify(ClientModel.contactOf(contact))) return Promise.resolve(true);
+      return this.clients.setContact(id, contact).then(() => true, () => {
+        toast.error('No se pudieron guardar la web, el correo y el teléfono del cliente. Inténtalo de nuevo más tarde.');
+        return false;
+      });
+    }
+
+    create(name, hue, contact){
       if(this.clients.items.some((c) => c.nombre === name)){
         toast.error('Ya hay un cliente llamado «' + name + '»');
         return;
@@ -212,7 +226,7 @@
       p.then((ref) => {
         const id = ref && ref.id;
         const colored = id && hue !== null ? this.clients.setColor(id, hue).catch(() => {}) : Promise.resolve();
-        return colored.then(() => {
+        return colored.then(() => (id ? this.saveContact(id, {}, contact) : null)).then(() => {
           toast.success('Cliente «' + name + '» añadido');
           this.view.closeDialog();
           if(id){ this.pendingOpen = id; this.render(); }
@@ -224,7 +238,7 @@
 
     /* Guarda el color y, si ha cambiado, el nombre (que hay que cambiar también en sus tareas,
        reuniones, contactos y contraseñas). */
-    saveEdit(newName, hue){
+    saveEdit(newName, hue, contact){
       const client = this.clients.find(this.editingId);
       if(!client) return;
       if(newName !== client.nombre && this.clients.items.some((c) => c.id !== client.id && c.nombre === newName)){
@@ -232,12 +246,15 @@
         return;
       }
       const current = Workhub.models.ProjectTemplates.cleanColor(client.color);
-      const colored = hue !== current ? this.clients.setColor(client.id, hue).catch(() => {}) : Promise.resolve();
-      if(newName === client.nombre){
-        colored.then(() => this.view.closeDialog());
+      const same = newName === client.nombre;
+      this.setBusy('Guardando…');
+      const colored = (hue !== current ? this.clients.setColor(client.id, hue).catch(() => {}) : Promise.resolve())
+        .then(() => this.saveContact(client.id, client, contact));
+      if(same){
+        /* Si esos datos no se guardaron, el diálogo sigue abierto para no perder lo escrito. */
+        colored.then((ok) => { this.setBusy(''); if(ok) this.view.closeDialog(); });
         return;
       }
-      this.setBusy('Guardando…');
       const progress = this.progress('Renombrando… {n} de {total}');
       colored.then(() => this.clients.rename(client.id, newName, [this.tasks, this.meetings, this.contacts, this.vault], progress)).then(() => {
         toast.success('Cliente renombrado');
@@ -279,7 +296,7 @@
       const clientSnap = this.clients.snapshot(client.id);
       this.clients.removeWithTasks(client.id, this.tasks, this.progress('Eliminando… {n} de {total}')).then(() => {
         toast.undoable('Cliente «' + name + '» eliminado', () => this.clients.restore(clientSnap).then(() => this.tasks.restore(taskSnap)), 'Cliente «' + name + '» restaurado');
-        /* Vuelve a la portada: ese perfil ya no existe. */
+        /* Vuelve a la portada: esa ficha ya no existe. */
         this.openId = null;
       }).catch((err) => {
         if(this.isPartial(err)){

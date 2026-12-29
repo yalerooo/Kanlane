@@ -17,7 +17,7 @@ const localStorage = {
   removeItem: (k) => { delete store[k]; }
 };
 const Workhub = {services:{}, models:{}, utils:{}, t:(s) => s};
-['src/core/emitter.js', 'src/utils/pool.js', 'src/models/collection-model.js', 'src/models/project-model.js',
+['src/core/emitter.js', 'src/utils/pool.js', 'src/models/collection-model.js', 'src/models/client-model.js', 'src/models/project-model.js',
   'src/models/guest-migration.js'
 ].forEach((rel) => new Function('Workhub', 'localStorage', read(rel))(Workhub, localStorage));
 const migration = Workhub.models.guestMigration;

@@ -32,7 +32,7 @@
   const TEXT_MAX = {
     tasks: {title: 500, desc: 20000, cliente: 200, dueTime: 5, startDate: 10, repeatAnchor: 13, location: 200, priority: 10},
     notes: {text: 20000, actorName: 200},
-    clients: {nombre: 200},
+    clients: {nombre: 200, web: 300, email: 320, telefono: 60},
     contacts: {nombre: 200, email: 320, notas: 10000},
     meetings: {title: 500, notas: 20000, link: 2048},
     vault: {label: 500}

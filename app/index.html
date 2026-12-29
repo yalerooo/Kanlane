@@ -327,7 +327,6 @@
       <span class="bar-sep" aria-hidden="true"></span>
       <span class="bar-meta" id="clientsMeta"></span>
       <span class="bar-push" aria-hidden="true"></span>
-      <input type="search" id="searchClients" class="bar-search" placeholder="Buscar cliente, persona, email o teléfono…" aria-label="Buscar clientes y contactos">
       <button class="btn btn-ghost" id="btnNewContact" type="button" title="Nuevo contacto"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo contacto</button>
       <button class="btn btn-primary" id="btnNewClient" type="button" title="Nuevo cliente"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo cliente</button>
     </div>
@@ -561,18 +560,19 @@
   </section>
 
   <section id="viewClients" hidden>
-    <div class="subbar" id="crmSubbar" hidden>
-      <div class="quick" id="crmFilters" role="group" aria-label="Qué clientes se ven"></div>
-      <div class="summary" id="crmSummary" aria-live="polite"></div>
-    </div>
     <div class="crm" id="crm">
-      <div class="cl-home" id="clientsHome">
+      <div id="clientsHome">
         <div class="state-msg" id="stateMsgClients">Cargando clientes…</div>
-        <div class="cl-grid" id="clientsList" role="list" aria-label="Clientes" hidden></div>
+        <div id="clientsList" hidden></div>
       </div>
-      <div class="cl-profile" id="clientDetail" hidden></div>
+      <div id="clientDetail" hidden></div>
     </div>
-    <p class="hint crm-hint"><strong>No guardes contraseñas en los contactos.</strong> Usa la sección Contraseñas, donde se cifran.</p>
+    <div class="cl-dock" id="clientsDock" role="search" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="searchClients" placeholder="Cliente, persona, correo o teléfono" aria-label="Buscar clientes y contactos" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="btn btn-ghost" id="clientsClear" hidden>Borrar</button>
+    </div>
+    <div class="sr-only" id="clientsLive" aria-live="polite"></div>
   </section>
 
   <section id="viewPlugins" hidden>
@@ -1760,6 +1760,20 @@
       </div>
     </div>
     <div class="field">
+      <label for="clWeb">Web</label>
+      <input id="clWeb" inputmode="url" maxlength="300" placeholder="empresa.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="cl-dlg-pair">
+      <div class="field">
+        <label for="clEmail">Correo</label>
+        <input id="clEmail" type="email" maxlength="320" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="clTelefono">Teléfono</label>
+        <input id="clTelefono" type="tel" maxlength="60" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
       <label id="clColorsLabel">Color</label>
       <div class="color-picker" id="clColors" role="radiogroup" aria-labelledby="clColorsLabel"></div>
     </div>
@@ -1784,7 +1798,6 @@
   <div class="dlg-inner">
     <div class="cat"><span class="cv-client" id="cvCliente" translate="no"></span></div>
     <div class="cv-head">
-      <span class="avatar" id="cvAvatar" aria-hidden="true"></span>
       <h2 id="cvName" translate="no"></h2>
     </div>
     <div class="cv-actions" id="cvActions">
@@ -1793,12 +1806,10 @@
     </div>
     <div class="cv-data" id="cvData">
       <div class="cv-item" id="cvEmailRow">
-        <span class="cv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
         <div class="cv-item-text"><small>Correo</small><span id="cvEmail" translate="no"></span></div>
         <button type="button" class="btn btn-ghost btn-sm" id="cvCopyEmail">Copiar</button>
       </div>
       <div class="cv-item" id="cvPhoneRow">
-        <span class="cv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
         <div class="cv-item-text"><small>Teléfono</small><span id="cvPhone" translate="no"></span></div>
         <button type="button" class="btn btn-ghost btn-sm" id="cvCopyPhone">Copiar</button>
       </div>
@@ -1849,6 +1860,7 @@
     <div class="field">
       <label for="cNotas">Notas / enlaces útiles</label>
       <textarea id="cNotas" maxlength="800" placeholder="Portales, usuarios, referencias internas, URLs… (nunca contraseñas)"></textarea>
+      <p class="field-hint"><strong>No guardes contraseñas en los contactos.</strong> Usa la sección Contraseñas, donde se cifran.</p>
     </div>
     <div class="dlg-actions">
       <button type="button" class="btn btn-danger" id="btnDeleteContact" hidden>Eliminar</button>

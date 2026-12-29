@@ -111,8 +111,9 @@ service cloud.firestore {
           && listWithin(data, 'labels', 1000)
           && listWithin(data, 'checklist', 200)
           && listWithin(data, 'assignees', 50)))
-        && (col != 'clients' || (data.keys().hasOnly(['nombre', 'color', 'createdAt'])
-          && textWithin(data, 'nombre', 200)))
+        && (col != 'clients' || (data.keys().hasOnly(['nombre', 'color', 'createdAt', 'web', 'email', 'telefono'])
+          && textWithin(data, 'nombre', 200) && textWithin(data, 'web', 300)
+          && textWithin(data, 'email', 320) && textWithin(data, 'telefono', 60)))
         && (col != 'contacts' || (data.keys().hasOnly([
             'cliente', 'nombre', 'email', 'telefono', 'notas', 'createdAt', 'updatedAt'
           ]) && textWithin(data, 'nombre', 200)

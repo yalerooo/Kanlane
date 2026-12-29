@@ -71,7 +71,7 @@
 :root[data-text-size] .tv-desc{font-size:calc(14px * var(--ui-text-scale));}
 :root[data-text-size] .tv-note-text{font-size:calc(13px * var(--ui-text-scale));}
 :root[data-text-size] .tv-checks label{font-size:calc(13.5px * var(--ui-text-scale));}
-:root[data-text-size] .crm-item-name{font-size:calc(13px * var(--ui-text-scale));}
+:root[data-text-size] .cl-tile-info{font-size:calc(13.5px * var(--ui-text-scale));}
 :root[data-text-size] .person-main strong{font-size:calc(13px * var(--ui-text-scale));}
 :root[data-text-size] .agenda-title{font-size:calc(13px * var(--ui-text-scale));}
 :root[data-text-size] .cal-chip{font-size:calc(11.5px * var(--ui-text-scale));}

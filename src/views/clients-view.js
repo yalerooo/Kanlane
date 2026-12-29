@@ -1,66 +1,54 @@
 /* Clientes y contactos.
-   - Portada: una rejilla de tarjetas, una por cliente, con lo que hay que saber de un vistazo
-     (tareas abiertas y vencidas, avance, próxima reunión y sus personas).
-   - Perfil: al abrir un cliente ocupa toda la página, con «‹ Clientes» para volver. Cabecera
-     con sus acciones y cuatro pestañas: Resumen, Tareas, Contactos y Reuniones.
-   - Diálogo de cliente: crear uno nuevo o editar su nombre y su color (y eliminarlo).
+   - Portada: un mosaico con una ficha por cliente, en su color, con su web, su correo, su teléfono y
+     sus personas. El buscador flota abajo; al escribir, el mosaico se queda con los clientes y los
+     contactos que encajan.
+   - Cliente: su ficha crece hasta ser la cabecera de la página. Debajo, sus tareas por etapa y,
+     si tiene, sus reuniones.
+   - Diálogo de cliente: crear uno nuevo o editar su nombre, sus datos y su color (y eliminarlo).
    Las personas de contacto se ven en su propio diálogo (contacts-view.js). */
 (function(){
-  const {esc, closest, initials, hueFor, hueHex, colorStyle, paintColor, iconSpan} = Workhub.utils.html;
-  const {fmtDate, parseYmd, todayYmd} = Workhub.utils.dates;
+  const {esc, closest, initials, hueFor, hueHex, colorStyle, paintColor} = Workhub.utils.html;
+  const {fmtDate, todayYmd} = Workhub.utils.dates;
   const TaskModel = Workhub.models.TaskModel;
   const clientColors = Workhub.views.clientColors;
   const svg = (w, d) => '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const CHECK_SMALL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const EDIT_ICON = svg(15, '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
   const PLUS_ICON = svg(15, '<path d="M12 5v14M5 12h14"/>');
   const BACK_ICON = svg(16, '<path d="M15 18l-6-6 6-6"/>');
-  const MAIL_ICON = svg(14, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>');
-  const PHONE_ICON = svg(14, '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>');
-  const USER_ICON = svg(15, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-  const CAL_SMALL = svg(13, '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
-  const ARROW_ICON = svg(14, '<path d="M7 17L17 7M8 7h9v9"/>');
-  const CHECK_ICON = svg(15, '<path d="M20 6L9 17l-5-5"/>');
-  const CAL_ICON = svg(15, '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
+  /* Tareas de cada etapa que se ven antes de pedir el resto, y personas en cada ficha del mosaico. */
+  const MAX_TASKS = 8;
+  const MAX_DONE = 4;
+  const MAX_PEOPLE = 4;
+  /* Con más etapas que estas, en el cliente solo salen las que tienen alguna tarea suya. */
+  const MAX_STAGES = 5;
+  const ClientModel = Workhub.models.ClientModel;
   const $ = (id) => document.getElementById(id);
   const t = (text, params) => Workhub.t(text, params);
 
-  /* Texto escapado con las coincidencias de la búsqueda resaltadas. */
+  /* Texto escapado con lo buscado resaltado, sin distinguir tildes ni mayúsculas. */
   function highlight(text, q){
     const s = String(text || '');
-    if(!q) return esc(s);
-    const lower = s.toLowerCase();
-    let out = '';
-    let i = 0;
-    for(;;){
-      const at = lower.indexOf(q, i);
-      if(at === -1) break;
-      out += esc(s.slice(i, at)) + '<mark>' + esc(s.slice(at, at + q.length)) + '</mark>';
-      i = at + q.length;
+    if(!q || !ClientModel.matches(s, q)) return esc(s);
+    /* Posición en el original de cada carácter del texto sin tildes. */
+    let plain = '';
+    const from = [];
+    for(let i = 0; i < s.length; i++){
+      const c = ClientModel.fold(s[i]);
+      for(let k = 0; k < c.length; k++) from.push(i);
+      plain += c;
     }
-    return out + esc(s.slice(i));
+    const at = plain.indexOf(q);
+    /* Un teléfono escrito con otros espacios: se marca entero. */
+    if(at === -1) return '<mark>' + esc(s) + '</mark>';
+    const start = from[at], end = from[at + q.length - 1] + 1;
+    return esc(s.slice(0, start)) + '<mark>' + esc(s.slice(start, end)) + '</mark>' + esc(s.slice(end));
   }
 
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-  const isLate = (task) => TaskModel.dueState(task) === 'overdue';
-  const lateCount = (e) => (e.openTasks || []).filter(isLate).length;
-
-  /* Filtros de la portada: qué clientes se enseñan. */
-  const FILTERS = [
-    {id:'all', label:'Todos', test:() => true},
-    {id:'open', label:'Con tareas abiertas', test:(e) => !!e.client && e.stats.open > 0},
-    {id:'late', label:'Con tareas vencidas', test:(e) => lateCount(e) > 0}
-  ];
-  const TABS = [
-    {id:'overview', label:'Resumen'},
-    {id:'tasks', label:'Tareas'},
-    {id:'contacts', label:'Contactos'},
-    {id:'meetings', label:'Reuniones'}
-  ];
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduced';
 
   class ClientsView {
     constructor(){
-      this.root = $('crm');
       this.home = $('clientsHome');
       this.list = $('clientsList');
       this.detail = $('clientDetail');
@@ -68,14 +56,17 @@
       this.search = $('searchClients');
       this.btnNewContact = $('btnNewContact');
       this.btnNewClient = $('btnNewClient');
-      this.filters = $('crmFilters');
-      this.summary = $('crmSummary');
+      this.section = $('viewClients');
+      this.dock = $('clientsDock');
+      this.btnClear = $('clientsClear');
+      this.live = $('clientsLive');
       this.meta = $('clientsMeta');
       /* Diálogo de cliente (nuevo o editar). */
       this.dlg = $('dlgClient');
       this.form = $('formClient');
       this.dlgTitle = $('dlgClientTitle');
       this.fName = $('clName');
+      this.fContact = {web:$('clWeb'), email:$('clEmail'), telefono:$('clTelefono')};
       this.fColors = $('clColors');
       this.fPreview = $('clPreview');
       this.btnSave = $('btnSaveClient');
@@ -84,8 +75,10 @@
       this.confirmText = $('clConfirmText');
       this.dlgMode = 'new';
       this.dlgHue = null;
-      /* Qué se pintó la última vez: al cambiar de cliente o de pestaña, entra con suavidad. */
+      /* La ficha que se está viendo ('' en la portada) y lo que se ha desplegado en ella. */
       this.shown = '';
+      this.more = {};
+      this.lastQuery = '';
 
       $('btnCancelClient').addEventListener('click', () => this.closeDialog());
       this.fName.addEventListener('input', () => this._paintPreview());
@@ -108,6 +101,47 @@
 
     bindSearch(handler){
       this.search.addEventListener('input', () => handler(this.query()));
+      this.btnClear.addEventListener('click', () => this.clearSearch());
+      this.section.addEventListener('keydown', (ev) => this._onKey(ev));
+    }
+
+    clearSearch(){
+      this.search.value = '';
+      this.search.dispatchEvent(new Event('input', {bubbles:true}));
+      this.search.focus();
+    }
+
+    /* Flechas: del buscador al mosaico y de una ficha a otra en las cuatro direcciones. Intro en el
+       buscador abre lo primero que ha encontrado y Esc borra la búsqueda. */
+    _onKey(ev){
+      if(this.home.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const inSearch = ev.target === this.search;
+      if(ev.key === 'Escape' && this.search.value){ ev.preventDefault(); this.clearSearch(); return; }
+      const names = Array.from(this.list.querySelectorAll('.cl-tile-name'));
+      if(inSearch && ev.key === 'Enter' && this.query()){
+        ev.preventDefault();
+        if(names[0]) names[0].click();
+        return;
+      }
+      if(!/^Arrow/.test(ev.key)) return;
+      const vertical = ev.key === 'ArrowDown' || ev.key === 'ArrowUp';
+      if(inSearch){
+        if(vertical && names[0]){ ev.preventDefault(); names[0].focus(); }
+        return;
+      }
+      const i = names.indexOf(document.activeElement);
+      if(i === -1) return;
+      ev.preventDefault();
+      if(!vertical){
+        const side = names[i + (ev.key === 'ArrowRight' ? 1 : -1)];
+        if(side) side.focus();
+        return;
+      }
+      const box = (el) => closest(el, '.cl-tile').getBoundingClientRect();
+      const here = box(names[i]), dir = ev.key === 'ArrowDown' ? 1 : -1;
+      const near = names.map((el) => ({el:el, b:box(el)})).filter((x) => (x.b.top - here.top) * dir > 8)
+        .sort((a, b) => Math.abs(a.b.top - here.top) - Math.abs(b.b.top - here.top) || Math.abs(a.b.left - here.left) - Math.abs(b.b.left - here.left))[0];
+      (near ? near.el : this.search).focus();
     }
 
     bindNewContact(handler){
@@ -118,38 +152,55 @@
       this.btnNewClient.addEventListener('click', () => handler());
     }
 
-    /* handler('all' | 'open' | 'late') */
-    bindFilter(handler){
-      this.filters.addEventListener('click', (ev) => {
-        const btn = closest(ev.target, '[data-filter]');
-        if(btn) handler(btn.getAttribute('data-filter'));
-      });
-    }
-
-    /* Abrir un cliente desde su tarjeta, o «Nuevo cliente» desde la tarjeta de añadir. */
-    bindOpen(handler, onNew){
+    /* handlers: {open(cliente), contact(id), create(nombre), edit(cliente)} */
+    bindHome(handlers){
       this.home.addEventListener('click', (ev) => {
-        if(closest(ev.target, '[data-action="new-client"]')){ onNew(); return; }
-        const card = closest(ev.target, '[data-client]');
-        if(card) handler(card.getAttribute('data-client'));
+        if(closest(ev.target, 'a[href]')) return;
+        const el = closest(ev.target, '[data-action="new-client"],[data-edit],[data-client],[data-contact]');
+        if(!el) return;
+        if(el.hasAttribute('data-action')) handlers.create(el.getAttribute('data-name') || '');
+        else if(el.hasAttribute('data-edit')) handlers.edit(el.getAttribute('data-edit'));
+        else if(el.hasAttribute('data-client')) handlers.open(el.getAttribute('data-client'));
+        else handlers.contact(el.getAttribute('data-contact'));
       });
     }
 
-    /* Diálogo de cliente. handlers: {save(nombre, hue|null), remove()} */
+    /* De la ficha del mosaico a la cabecera del cliente y al revés: la misma pieza cambia de sitio
+       y de tamaño. change() vuelve a pintar; sin esa función del navegador, cambia sin más. */
+    morph(id, change){
+      const piece = () => (this.home.hidden ? this.detail.querySelector('.cl-hero') : this.list.querySelector('[data-key="c-' + CSS.escape(id) + '"]'));
+      const before = piece();
+      if(!document.startViewTransition || !before || calm()){ change(); return; }
+      before.style.viewTransitionName = 'cl-hero';
+      let after = null;
+      const vt = document.startViewTransition(() => {
+        before.style.viewTransitionName = '';
+        change();
+        after = piece();
+        if(after) after.style.viewTransitionName = 'cl-hero';
+      });
+      const end = () => { if(after) after.style.viewTransitionName = ''; };
+      vt.ready.catch(() => {});
+      vt.finished.then(end, end);
+    }
+
+    /* Diálogo de cliente. handlers: {save(nombre, hue|null, {web, email, telefono}), remove()} */
     bindDialog(handlers){
       this.form.addEventListener('submit', (ev) => {
         ev.preventDefault();
         const name = this.fName.value.trim();
         if(!name){ this.fName.focus(); return; }
-        handlers.save(name, this.dlgHue);
+        const contact = {};
+        Object.keys(this.fContact).forEach((k) => { contact[k] = this.fContact[k].value; });
+        handlers.save(name, this.dlgHue, contact);
       });
       this.btnDelete.addEventListener('click', () => { this.confirmBox.hidden = false; this.btnDelete.hidden = true; $('btnConfirmDeleteClient').focus(); });
       $('btnKeepClient').addEventListener('click', () => { this.confirmBox.hidden = true; this.btnDelete.hidden = false; });
       $('btnConfirmDeleteClient').addEventListener('click', () => handlers.remove());
     }
 
-    /* handlers: {back(), tab(id), edit(), addContact(), openContact(id), viewTasks(), viewVault(),
-       newTask(), newMeeting(), openTask(id), openMeeting(id)} */
+    /* handlers: {back(), edit(), addContact(), openContact(id), viewTasks(), viewVault(),
+       newTask(), newMeeting(), openTask(id), openMeeting(id), repaint()} */
     bindActions(handlers){
       this.detail.addEventListener('click', (ev) => {
         if(closest(ev.target, 'a[href]')) return;
@@ -157,7 +208,8 @@
         if(!btn) return;
         switch(btn.getAttribute('data-action')){
           case 'back': handlers.back(); break;
-          case 'tab': handlers.tab(btn.getAttribute('data-tab')); break;
+          case 'more-tasks': this.more[btn.getAttribute('data-stage')] = true; handlers.repaint(); break;
+          case 'more-past': this.more.past = true; handlers.repaint(); break;
           case 'edit-client': handlers.edit(); break;
           case 'add-contact': handlers.addContact(); break;
           case 'open-contact': handlers.openContact(btn.getAttribute('data-id')); break;
@@ -169,18 +221,10 @@
           case 'open-meeting': handlers.openMeeting(btn.getAttribute('data-id')); break;
         }
       });
-      this.detail.addEventListener('keydown', (ev) => {
-        /* Filas y tarjetas que se abren con Enter o espacio: contacto, tarea y reunión. */
-        const row = closest(ev.target, '[role="button"][data-action]');
-        if(row && ev.target === row && (ev.key === 'Enter' || ev.key === ' ')){
-          ev.preventDefault();
-          row.click();
-        }
-      });
     }
 
     query(){
-      return this.search.value.trim().toLowerCase();
+      return ClientModel.fold(this.search.value.trim());
     }
 
     showError(msg){
@@ -189,13 +233,15 @@
 
     /* ---------- Diálogo de cliente ---------- */
 
-    /* o: {mode:'new'|'edit', name, hue (color elegido o null si es el automático), colors, tasks} */
+    /* o: {mode:'new'|'edit', name, contact:{web, email, telefono}, hue (color elegido o null si es el
+       automático), colors, tasks} */
     openDialog(o){
       this.dlgMode = o.mode;
       this.dlgColors = o.colors || [];
       this.dlgHue = o.hue;
       this.dlgTitle.textContent = t(o.mode === 'edit' ? 'Editar cliente' : 'Nuevo cliente');
       this.fName.value = o.name || '';
+      Object.keys(this.fContact).forEach((k) => { this.fContact[k].value = (o.contact && o.contact[k]) || ''; });
       this.btnSave.textContent = t(o.mode === 'edit' ? 'Guardar' : 'Crear cliente');
       this.btnDelete.hidden = o.mode !== 'edit';
       this.confirmBox.hidden = true;
@@ -218,7 +264,7 @@
     setDialogBusy(text){
       const busy = !!text;
       this.dlg.classList.toggle('is-busy', busy);
-      [this.btnSave, this.btnDelete, $('btnCancelClient'), $('btnKeepClient'), $('btnConfirmDeleteClient'), this.fName].forEach((el) => { el.disabled = busy; });
+      [this.btnSave, this.btnDelete, $('btnCancelClient'), $('btnKeepClient'), $('btnConfirmDeleteClient'), this.fName].concat(Object.values(this.fContact)).forEach((el) => { el.disabled = busy; });
       if(busy){
         const target = this.confirmBox.hidden ? this.btnSave : $('btnConfirmDeleteClient');
         target.textContent = text;
@@ -249,229 +295,209 @@
 
     /* ---------- Pintado ---------- */
 
-    /* Los clientes que pasan el filtro elegido. */
-    visible(all, filter){
-      const active = FILTERS.find((f) => f.id === filter) || FILTERS[0];
-      return all.filter(active.test);
-    }
-
-    /* all: los clientes que encajan con la búsqueda. Cada uno: {id, nombre, client|null,
-       contacts[], matches, nameMatch, stats:{total, open}, vaultCount, openTasks[], meetings[], past[]}.
-       state: {query, filter, hasAny, open: el cliente abierto (o null), tab} */
+    /* all: los clientes que se enseñan, cada uno {id, nombre, client|null, contacts[], meetings[], past[],
+       vaultCount}. client es null en la entrada que reúne los contactos cuyo cliente ya no existe.
+       Con búsqueda, people son los contactos que encajan: [{c, e}].
+       state: {query, people, total:{clients, contacts}, hasAny, open: el cliente abierto (o null), board} */
     render(all, state){
-      const q = state.query;
-      if(this.meta){
-        const nc = all.filter((e) => e.client).length;
-        const np = all.reduce((n, e) => n + e.contacts.length, 0);
-        /* Cada cifra en su propio nodo, para que se traduzca por separado. */
-        this.meta.innerHTML = state.hasAny ? '<span>' + plural(nc, 'cliente', 'clientes') + '</span> · <span>' + plural(np, 'contacto', 'contactos') + '</span>' : '';
-      }
       const open = state.open;
-      this.root.classList.toggle('is-profile', !!open);
+      if(open && !this.shown) this.homeScroll = window.scrollY;
       this.home.hidden = !!open;
       this.detail.hidden = !open;
-      this.filters.parentNode.hidden = !!open || !state.hasAny;
+      this.dock.hidden = !!open || !state.hasAny;
+      /* En la ficha, la acción principal es la suya. */
+      this.btnNewClient.hidden = this.btnNewContact.hidden = !!open;
+      this.meta.textContent = !state.hasAny ? '' :
+        t(plural(state.total.clients, 'cliente', 'clientes')) + ', ' + t(plural(state.total.contacts, 'contacto', 'contactos'));
 
       if(open){
-        this.detail.innerHTML = this._profileHtml(open, state);
-        Workhub.views.extensions.fillSlots(this.detail);
-        const key = open.id + '/' + state.tab;
-        if(this.shown !== key){
-          const first = this.shown.split('/')[0] !== open.id;
-          this.detail.classList.remove('is-in', 'is-tab');
-          void this.detail.offsetWidth;
-          this.detail.classList.add(first ? 'is-in' : 'is-tab');
-          if(first) window.scrollTo(0, 0);
+        const first = this.shown !== open.id;
+        if(first) this.more = {};
+        keepFocus(this.detail, () => {
+          this.detail.innerHTML = this._profileHtml(open, state.board);
+          Workhub.views.extensions.fillSlots(this.detail);
+        });
+        this.shown = open.id;
+        if(first){
+          window.scrollTo(0, 0);
+          this.detail.querySelector('h2').focus({preventScroll:true});
         }
-        this.shown = key;
         return;
       }
+      const back = this.shown;
       this.shown = '';
-
-      const active = FILTERS.find((f) => f.id === state.filter) || FILTERS[0];
-      const entries = all.filter(active.test);
-      this.filters.innerHTML = FILTERS.map((f) => {
-        const n = all.filter(f.test).length;
-        return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' + (f.id === active.id) + '"' + (n || f.id === active.id ? '' : ' disabled') + '>' +
-          esc(t(f.label)) + '<em>' + n + '</em></button>';
-      }).join('');
-      /* A la derecha, lo que pide atención: tareas abiertas y vencidas de todos los clientes. */
-      const openTasks = all.reduce((n, e) => n + (e.client ? e.stats.open : 0), 0);
-      const late = all.reduce((n, e) => n + lateCount(e), 0);
-      this.summary.innerHTML = '<span class="stat"><b>' + openTasks + '</b> ' + esc(t(openTasks === 1 ? 'abierta' : 'abiertas')) + '</span>' +
-        (late ? '<span class="stat is-danger"><b>' + late + '</b> ' + esc(t(late === 1 ? 'vencida' : 'vencidas')) + '</span>' : '');
-
-      if(!state.hasAny){
-        this.stateMsg.hidden = true;
-        this.list.hidden = false;
-        this.list.innerHTML = emptyHtml();
-        return;
+      const moved = this.lastQuery !== state.query;
+      this.lastQuery = state.query;
+      const before = moved && !back && !calm() ? this._boxes() : null;
+      keepFocus(this.home, () => this._paintHome(all, state));
+      if(moved && !back) window.scrollTo(0, 0);
+      if(before) this._slide(before);
+      if(back){
+        window.scrollTo(0, state.query ? 0 : this.homeScroll || 0);
+        const name = this.list.querySelector('[data-client="' + CSS.escape(back) + '"]');
+        if(name && document.activeElement !== this.search) name.focus({preventScroll:true});
       }
-      if(!entries.length){
-        this.list.hidden = true;
-        this.stateMsg.hidden = false;
-        this.stateMsg.textContent = all.length
-          ? t(active.id === 'late' ? 'Ningún cliente con tareas vencidas.' : 'Ningún cliente con tareas abiertas.')
-          : 'Ningún cliente ni contacto coincide con «' + this.search.value.trim() + '».';
-        return;
-      }
-      this.stateMsg.hidden = true;
-      this.list.hidden = false;
-      this.list.innerHTML = entries.map((e) => cardHtml(e, q)).join('') +
-        (q || active.id !== 'all' ? '' : '<button type="button" class="cl-card is-add" data-action="new-client">' + PLUS_ICON + '<span>' + esc(t('Nuevo cliente')) + '</span></button>');
     }
 
-    _profileHtml(e, state){
-      const q = state.query;
-      const orphan = !e.client;
-      const hue = orphan ? 0 : clientColors.hueOf(e.nombre);
-      const tab = orphan ? 'contacts' : (TABS.some((x) => x.id === state.tab) ? state.tab : 'overview');
+    /* Al buscar, cada ficha se desliza de donde estaba a su sitio nuevo. */
+    _boxes(){
+      const out = {};
+      this.list.querySelectorAll('.cl-tile').forEach((el) => { out[el.getAttribute('data-key')] = el.getBoundingClientRect(); });
+      return out;
+    }
 
-      /* Las tareas, por urgencia: vencidas, de hoy, con fecha (la más cercana primero) y sin fecha. */
-      const rank = (task) => { const s = TaskModel.dueState(task); return s === 'overdue' ? 0 : (s === 'today' ? 1 : (task.dueDate ? 2 : 3)); };
-      const open = orphan ? [] : (e.openTasks || []).slice().sort((a, b) => rank(a) - rank(b) || String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
-      const overdue = open.filter(isLate).length;
-      const total = e.stats.total || 0, done = Math.max(0, total - (e.stats.open || 0));
-      const meetings = orphan ? [] : (e.meetings || []);
-      const past = orphan ? [] : (e.past || []);
+    _slide(before){
+      this.list.querySelectorAll('.cl-tile').forEach((el) => {
+        const a = before[el.getAttribute('data-key')], b = el.getBoundingClientRect();
+        if(b.top > window.innerHeight && (!a || a.top > window.innerHeight)) return;
+        el.animate(a
+          ? [{transform:'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)'}, {transform:'none'}]
+          : [{opacity:0, transform:'scale(.96)'}, {opacity:1, transform:'none'}],
+        {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
+      });
+    }
 
-      const counts = {tasks:open.length, contacts:e.contacts.length, meetings:meetings.length};
-      const tabs = orphan ? '' :
-        '<nav class="cl-tabs" role="tablist" aria-label="' + esc(t('Secciones del cliente')) + '">' +
-        TABS.map((x) => '<button type="button" role="tab" class="cl-tab" data-action="tab" data-tab="' + x.id + '" aria-selected="' + (x.id === tab) + '">' +
-          esc(t(x.label)) + (counts[x.id] ? '<em>' + counts[x.id] + '</em>' : '') + '</button>').join('') +
-        '</nav>';
-
-      const meta = orphan
-        ? '<p class="cl-hero-note">' + esc(t('Contactos cuyo cliente ya no existe. Edítalos para asignarles uno.')) + '</p>'
-        : '<p class="cl-hero-meta">' + [sinceText(e.client), e.stats.total ? t(plural(e.stats.total, 'tarea', 'tareas')) + ' ' + t('en total') : t('Sin tareas todavía')].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join(' · ') + '</p>';
-
-      const hero =
-        '<div class="cl-top"><button type="button" class="cl-back" data-action="back">' + BACK_ICON + '<span>' + esc(t('Clientes')) + '</span></button></div>' +
-        '<header class="cl-hero' + (orphan ? ' is-orphan' : '') + '"' + (orphan ? '' : ' style="' + colorStyle(hue) + '"') + '>' +
-          '<div class="cl-hero-main">' +
-            '<span class="avatar is-square' + (orphan ? ' is-lock' : '') + '" aria-hidden="true">' + (orphan ? '?' : esc(initials(e.nombre))) + '</span>' +
-            '<div class="cl-hero-text"><h2 translate="no">' + esc(e.nombre) + '</h2>' + meta + '</div>' +
-            (orphan ? '' :
-              '<div class="cl-hero-actions">' +
-                '<button type="button" class="btn btn-primary" data-action="new-task">' + PLUS_ICON + esc(t('Nueva tarea')) + '</button>' +
-                '<button type="button" class="btn btn-ghost" data-action="new-meeting">' + CAL_ICON + esc(t('Reunión')) + '</button>' +
-                '<button type="button" class="btn btn-ghost" data-action="add-contact">' + USER_ICON + esc(t('Contacto')) + '</button>' +
-                '<button type="button" class="btn btn-ghost cl-edit" data-action="edit-client" aria-label="' + esc(t('Editar cliente')) + '" title="' + esc(t('Editar cliente')) + '">' + EDIT_ICON + '<span>' + esc(t('Editar')) + '</span></button>' +
-              '</div>') +
-          '</div>' + tabs +
-        '</header>';
-
-      const sectionHead = (title, count, actions) =>
-        '<div class="cl-section-head"><h3>' + esc(t(title)) + (count ? '<em>' + count + '</em>' : '') + '</h3>' +
-        (actions ? '<div class="cl-section-actions">' + actions + '</div>' : '') + '</div>';
-      const none = (text, action, label) =>
-        '<div class="cl-none"><p>' + esc(t(text)) + '</p>' +
-        (action ? '<button type="button" class="btn btn-ghost btn-sm" data-action="' + action + '">' + PLUS_ICON + esc(t(label)) + '</button>' : '') + '</div>';
-      const link = (action, label, attrs) => '<button type="button" class="cl-link" data-action="' + action + '"' + (attrs || '') + '>' + esc(t(label)) + ARROW_ICON + '</button>';
-      /* text: ya traducido. */
-      const more = (tabId, text) => '<button type="button" class="cl-link" data-action="tab" data-tab="' + tabId + '">' + esc(text) + '</button>';
-
-      let panel;
-      if(tab === 'overview'){
-        /* Cifras: solo las que salen de datos que la app ya tiene. Las que llevan a algún sitio son botones. */
-        const cell = (label, valueHtml, subHtml, attrs) =>
-          '<' + (attrs ? 'button type="button"' + attrs : 'div') + ' class="cl-metric' + (attrs ? ' is-link' : '') + '">' +
-          '<small>' + esc(t(label)) + '</small><b>' + valueHtml + '</b>' + (subHtml || '') +
-          '</' + (attrs ? 'button' : 'div') + '>';
-        const next = meetings[0];
-        const metrics =
-          '<div class="cl-metrics">' +
-          cell('Tareas abiertas', String(e.stats.open || 0), overdue ? '<em class="is-late">' + esc(t(plural(overdue, 'vencida', 'vencidas'))) + '</em>' : '<em>' + esc(t(e.stats.open ? 'Al día' : 'Nada pendiente')) + '</em>', ' data-action="tab" data-tab="tasks"') +
-          cell('Completadas', String(done), '<em>' + esc(total ? t('de {total}', {total:total}) : t('Sin tareas todavía')) + '</em>') +
-          cell('Próxima reunión', esc(meetingText(next)), next ? '<em translate="no">' + esc(next.title || '') + '</em>' : '<em>' + esc(t('Nada en la agenda')) + '</em>', ' data-action="tab" data-tab="meetings"') +
-          cell('Contraseñas', String(e.vaultCount || 0), '<em>' + esc(t(e.vaultCount ? 'Guardadas en el cofre' : 'Ninguna guardada')) + '</em>', ' data-action="view-vault" title="' + esc(t('Ver contraseñas')) + '"') +
-          '</div>' +
-          '<div class="crm-shortcuts"><div class="ext-slot" data-ext-slot="client.actions" data-ext-context="' + esc(JSON.stringify({clientId:e.id, cliente:e.nombre})) + '" hidden></div></div>';
-        const top = open.slice(0, 5);
-        panel = metrics +
-          '<div class="cl-cols">' +
-            '<div class="cl-col">' +
-              '<section class="cl-section">' + sectionHead('Lo más urgente', 0, open.length > top.length ? more('tasks', t('Ver las {n}', {n:open.length})) : '') +
-                (top.length ? '<div class="cl-rows">' + top.map(taskRowHtml).join('') + '</div>' : none('Sin tareas abiertas.', 'new-task', 'Nueva tarea')) +
-              '</section>' +
-              '<section class="cl-section">' + sectionHead('Próximas reuniones', 0, meetings.length > 3 ? more('meetings', t('Ver todas')) : '') +
-                (meetings.length ? '<div class="cl-rows">' + meetings.slice(0, 3).map((m) => meetingRowHtml(m)).join('') + '</div>' : none('Sin reuniones previstas.', 'new-meeting', 'Nueva reunión')) +
-              '</section>' +
-            '</div>' +
-            '<div class="cl-col">' +
-              '<section class="cl-section">' + sectionHead('Personas de contacto', 0, e.contacts.length > 4 ? more('contacts', t('Ver todas')) : '') +
-                (e.contacts.length ? '<div class="cl-rows">' + e.contacts.slice(0, 4).map((c) => personRowHtml(c, q)).join('') + '</div>' : none('Aún no hay personas de contacto.', 'add-contact', 'Añadir contacto')) +
-              '</section>' +
-            '</div>' +
-          '</div>';
-      } else if(tab === 'tasks'){
-        /* Por etapas, en el orden del tablero. */
-        const groups = [];
-        open.forEach((task) => {
-          const st = TaskModel.statusOf(task.status);
-          let g = groups.find((x) => x.id === task.status);
-          if(!g){ g = {id:task.status, st:st, items:[]}; groups.push(g); }
-          g.items.push(task);
-        });
-        const order = (TaskModel.STATUSES || []).map((s) => s.id);
-        groups.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-        panel =
-          '<section class="cl-section">' + sectionHead('Tareas abiertas', open.length, link('view-tasks', 'Ver en el tablero')) +
-          (groups.length
-            ? groups.map((g) =>
-                '<div class="cl-group"><h4><span class="agenda-ring" style="--st:' + g.st.dot + '"></span>' + esc(g.st.label) + '<em>' + g.items.length + '</em></h4>' +
-                '<div class="cl-rows">' + g.items.map(taskRowHtml).join('') + '</div></div>').join('')
-            : none('Sin tareas abiertas.', 'new-task', 'Nueva tarea')) +
-          (done ? '<p class="cl-foot-note">' + CHECK_ICON + '<span>' + esc(t(plural(done, 'tarea completada', 'tareas completadas'))) + '</span>' + link('view-tasks', 'Verlas en el tablero') + '</p>' : '') +
-          '</section>';
-      } else if(tab === 'contacts'){
-        panel =
-          '<section class="cl-section">' + sectionHead('Personas de contacto', e.contacts.length, '') +
-          (e.contacts.length || !orphan
-            ? '<div class="cl-people">' + e.contacts.map((c) => personCardHtml(c, q)).join('') +
-              (orphan ? '' : '<button type="button" class="cl-person is-add" data-action="add-contact">' + PLUS_ICON + '<span>' + esc(t('Añadir contacto')) + '</span></button>') + '</div>'
-            : none('No hay contactos sin cliente.')) +
-          '</section>';
-      } else {
-        panel =
-          '<section class="cl-section">' + sectionHead('Próximas reuniones', meetings.length, '') +
-          (meetings.length ? '<div class="cl-rows">' + meetings.map((m) => meetingRowHtml(m)).join('') + '</div>' : none('Sin reuniones previstas.', 'new-meeting', 'Nueva reunión')) +
-          '</section>' +
-          (past.length
-            ? '<section class="cl-section">' + sectionHead('Anteriores', past.length, '') +
-              '<div class="cl-rows is-past">' + past.map((m) => meetingRowHtml(m, true)).join('') + '</div></section>'
-            : '');
+    _paintHome(all, state){
+      const q = state.query, people = state.people;
+      this.stateMsg.hidden = true;
+      this.list.hidden = false;
+      this.btnClear.hidden = !this.search.value;
+      if(!state.hasAny){ this.list.innerHTML = emptyHtml(); return; }
+      const grid = (tiles) => '<ul class="cl-mosaic">' + tiles.join('') + '</ul>';
+      if(!q){
+        this.live.textContent = '';
+        this.list.innerHTML = grid(all.map((e) => clientTile(e, '')));
+        return;
       }
-      return hero + '<div class="cl-panel" role="tabpanel">' + panel + '</div>';
+      const block = (title, tiles) => (tiles.length ? '<section class="cl-results"><h2>' + esc(t(title)) + '</h2>' + grid(tiles) + '</section>' : '');
+      const A = block('Clientes', all.map((e) => clientTile(e, q)));
+      const B = block('Contactos', people.map((r) => personTile(r, q)));
+      /* Delante, lo que empieza por lo escrito: con «mar», Marta antes que Aceros Omar. */
+      const starts = (name) => ClientModel.fold(name).split(' ').some((w) => w.indexOf(q) === 0);
+      const peopleFirst = people.some((r) => starts(r.c.nombre)) && !all.some((e) => starts(e.nombre));
+      const typed = this.search.value.trim();
+      this.list.innerHTML = (peopleFirst ? B + A : A + B) ||
+        '<div class="cl-nothing"><p>' + esc(t('Ningún cliente ni contacto coincide con «{q}».', {q:typed})) + '</p>' +
+        '<button type="button" class="btn btn-ghost" data-action="new-client" data-name="' + esc(typed) + '">' + PLUS_ICON + esc(t('Crear un cliente con ese nombre')) + '</button></div>';
+      this.live.textContent = t(plural(all.length, 'cliente', 'clientes')) + ', ' + t(plural(people.length, 'contacto', 'contactos'));
+    }
+
+    /* board: [{stage, tasks[]}], las tareas del cliente en cada etapa. */
+    _profileHtml(e, board){
+      const c = e.client;
+      const link = (action, label) => '<button type="button" class="cl-link" data-action="' + action + '">' + esc(t(label)) + '</button>';
+      const own = webLink(c) + mailLink(c) + phoneLink(c);
+      const people = e.contacts.map((p) =>
+        '<div class="cl-person"><button type="button" class="cl-person-name" data-action="open-contact" data-id="' + esc(p.id) + '" translate="no">' + esc(p.nombre || t('Sin nombre')) + '</button>' +
+        (p.notas ? '<p translate="no">' + esc(firstLine(p.notas)) + '</p>' : '') + mailLink(p) + phoneLink(p) + '</div>').join('');
+
+      const shown = board.length > MAX_STAGES ? board.filter((b) => b.tasks.length) : board;
+      const lanes = shown.map((b) => {
+        const list = this.more[b.stage.key] ? b.tasks : b.tasks.slice(0, b.stage.done ? MAX_DONE : MAX_TASKS);
+        return '<section class="cl-lane"><h3><i class="cl-ring" style="--st:' + b.stage.dot + '"></i>' + esc(b.stage.label) + '<em>' + (b.tasks.length || '') + '</em></h3>' +
+          list.map(taskCard).join('') +
+          (list.length < b.tasks.length ? '<button type="button" class="cl-link" data-action="more-tasks" data-stage="' + esc(b.stage.key) + '">' + esc(t('Ver las {n}', {n:b.tasks.length})) + '</button>' : '') +
+          (b.tasks.length ? '' : '<p class="cl-none">' + esc(t('Sin tareas')) + '</p>') + '</section>';
+      }).join('') || '<p class="cl-none">' + esc(t('Sin tareas')) + '</p>';
+
+      const meetings = e.meetings.map((m) => meetingCard(m)).concat(this.more.past ? e.past.map((m) => meetingCard(m, true)) : []).join('');
+
+      return '<button type="button" class="cl-back" data-action="back">' + BACK_ICON + esc(t('Clientes')) + '</button>' +
+        '<header class="cl-hero" style="' + colorStyle(clientColors.hueOf(e.nombre)) + '">' +
+          '<div class="cl-hero-top"><span class="avatar is-square" aria-hidden="true">' + esc(initials(e.nombre)) + '</span>' +
+            '<h2 tabindex="-1" translate="no">' + esc(e.nombre) + '</h2>' +
+            '<div class="cl-hero-actions">' +
+              '<button type="button" class="btn btn-ghost" data-action="edit-client">' + esc(t('Editar')) + '</button>' +
+              '<button type="button" class="btn btn-primary" data-action="new-task">' + PLUS_ICON + esc(t('Nueva tarea')) + '</button>' +
+            '</div></div>' +
+          (own || people ? '<div class="cl-hero-data">' : '<div hidden>') + (own ? '<div class="cl-person">' + own + '</div>' : '') + people +
+            '</div><div class="cl-hero-links">' + link('add-contact', 'Añadir contacto') + link('new-meeting', 'Nueva reunión') +
+              '<button type="button" class="cl-link" data-action="view-vault">' + esc(t('Ver contraseñas')) + (e.vaultCount ? ' (' + e.vaultCount + ')' : '') + '</button>' +
+              link('view-tasks', 'Ver en el tablero') + '</div>' +
+          '<div class="cl-ext"><div class="ext-slot" data-ext-slot="client.actions" data-ext-context="' + esc(JSON.stringify({clientId:e.id, cliente:e.nombre})) + '" hidden></div></div>' +
+        '</header>' +
+        '<div class="cl-lanes" aria-label="' + esc(t('Tareas')) + '" role="group">' + lanes + '</div>' +
+        (e.meetings.length || e.past.length
+          ? '<section class="cl-meetings"><h3>' + esc(t('Reuniones')) + '</h3>' +
+            (meetings ? '<div class="cl-meetings-list">' + meetings + '</div>' : '<p class="cl-none">' + esc(t('Sin reuniones previstas.')) + '</p>') +
+            (e.past.length && !this.more.past ? link('more-past', 'Ver las anteriores') : '') + '</section>'
+          : '');
     }
   }
 
-  /* Tarjeta de un cliente en la portada: quién es, qué tiene pendiente, cuándo es su próxima
-     reunión y sus personas. */
-  function cardHtml(e, q){
-    const orphan = !e.client;
-    const late = orphan ? 0 : lateCount(e);
-    const next = (e.meetings || [])[0];
-    let sub;
-    if(q && e.matches && !e.nameMatch) sub = esc(t(plural(e.matches, 'contacto coincide', 'contactos coinciden')));
-    else sub = esc(t(e.contacts.length ? plural(e.contacts.length, 'contacto', 'contactos') : 'Sin contactos')) +
-      (e.vaultCount ? ' · ' + esc(t(plural(e.vaultCount, 'contraseña', 'contraseñas'))) : '');
-    const work = orphan
-      ? '<span class="cl-card-work is-muted">' + esc(t('Contactos cuyo cliente ya no existe.')) + '</span>'
-      : '<span class="cl-card-work' + (e.stats.open ? '' : ' is-muted') + '">' +
-          '<span>' + esc(e.stats.open ? t(plural(e.stats.open, 'abierta', 'abiertas')) : t(e.stats.total ? 'Todo al día' : 'Sin tareas todavía')) + '</span>' +
-          (late ? '<span class="pill is-late">' + esc(t(plural(late, 'vencida', 'vencidas'))) + '</span>' : '') +
-        '</span>';
-    const stack = e.contacts.slice(0, 3).map((c) => '<span class="avatar" title="' + esc(c.nombre || '') + '">' + esc(initials(c.nombre)) + '</span>').join('') +
-      (e.contacts.length > 3 ? '<span class="avatar">+' + (e.contacts.length - 3) + '</span>' : '');
-    return '<button type="button" class="cl-card' + (orphan ? ' is-orphan' : '') + '" role="listitem" data-client="' + esc(e.id) + '">' +
-      '<span class="cl-card-head"><span class="avatar is-square' + (orphan ? ' is-lock' : '') + '"' + (orphan ? '' : ' style="' + colorStyle(clientColors.hueOf(e.nombre)) + '"') + ' aria-hidden="true">' + (orphan ? '?' : esc(initials(e.nombre))) + '</span>' +
-      '<span class="cl-card-title"><strong translate="no">' + (orphan ? esc(t(e.nombre)) : highlight(e.nombre, q)) + '</strong><small>' + sub + '</small></span></span>' +
-      work +
-      '<span class="cl-card-foot"><span class="cl-card-next' + (next ? '' : ' is-muted') + '">' + CAL_SMALL + '<span>' + esc(orphan ? '—' : meetingText(next)) + '</span></span>' +
-        '<span class="cl-stack" aria-hidden="true">' + stack + '</span></span>' +
-      '</button>';
+  /* Al volver a pintar, el foco sigue en el mismo botón (cuando llega un cambio de otra persona,
+     por ejemplo). */
+  function keepFocus(root, paint){
+    const el = document.activeElement;
+    const key = root.contains(el) && ['data-client', 'data-edit', 'data-contact', 'data-id', 'data-stage', 'data-action'].find((k) => el.hasAttribute(k));
+    const sel = key ? el.tagName + '[' + key + '="' + CSS.escape(el.getAttribute(key)) + '"]' : '';
+    paint();
+    const next = sel && root.querySelector(sel);
+    if(next) next.focus({preventScroll:true});
+  }
+
+  /* ---------- Fichas del mosaico ---------- */
+
+  function clientTile(e, q){
+    const c = e.client;
+    const info = c ? webLink(c, q) + mailLink(c, q) + phoneLink(c, q) : '';
+    /* La ficha de los contactos sin cliente no se abre: los enseña a todos. */
+    const people = c ? e.contacts.slice(0, MAX_PEOPLE) : e.contacts;
+    const rest = e.contacts.length - people.length;
+    return '<li class="cl-tile' + (c ? '' : ' is-orphans') + '" data-key="c-' + esc(e.id) + '"' + (c ? ' style="' + colorStyle(clientColors.hueOf(e.nombre)) + '"' : '') + '>' +
+      (c ? '<button type="button" class="cl-tile-name" data-client="' + esc(e.id) + '" translate="no">' + highlight(e.nombre, q) + '</button>'
+        : '<h3 class="cl-tile-title">' + esc(t('Sin cliente')) + '</h3>') +
+      '<div class="cl-tile-info">' + (info || (c ? '<button type="button" class="cl-link" data-edit="' + esc(e.id) + '" aria-label="' + esc(t('Añadir web, correo o teléfono')) + ': ' + esc(e.nombre) + '">' + esc(t('Añadir web, correo o teléfono')) + '</button>'
+        : '<p>' + esc(t('Contactos cuyo cliente ya no existe.')) + '</p>')) + '</div>' +
+      (people.length ? '<div class="cl-tile-people">' + people.map((p) => '<button type="button" data-contact="' + esc(p.id) + '" translate="no">' + esc(p.nombre || t('Sin nombre')) + '</button>').join('') +
+        (rest ? '<button type="button" data-client="' + esc(e.id) + '" aria-label="' + esc(t('Ver todos los contactos')) + ': ' + esc(e.nombre) + '">+' + rest + '</button>' : '') + '</div>' : '') +
+      '</li>';
+  }
+
+  /* Una persona, al buscar: en el color de su cliente. */
+  function personTile(r, q){
+    const c = r.c;
+    const name = c.nombre || t('Sin nombre');
+    const note = c.notas ? firstLine(c.notas) : '';
+    return '<li class="cl-tile is-person' + (r.e.client ? '' : ' is-orphans') + '" data-key="p-' + esc(c.id) + '"' + (r.e.client ? ' style="' + colorStyle(clientColors.hueOf(r.e.nombre)) + '"' : '') + '>' +
+      '<div class="cl-tile-who"><span class="cl-face" aria-hidden="true">' + esc(initials(name)) + '</span><div>' +
+      '<button type="button" class="cl-tile-name" data-contact="' + esc(c.id) + '" translate="no">' + highlight(name, q) + '</button>' +
+      '<p' + (r.e.client ? ' translate="no"' : '') + '>' + esc(r.e.client ? r.e.nombre : t('Sin cliente')) + '</p></div></div>' +
+      '<div class="cl-tile-info">' + mailLink(c, q) + phoneLink(c, q) + (note ? '<p translate="no">' + highlight(note, q) + '</p>' : '') + '</div></li>';
+  }
+
+  /* ---------- Tareas y reuniones de un cliente ---------- */
+
+  function taskCard(task){
+    const s = TaskModel.dueState(task);
+    const due = task.dueDate ? '<small class="' + (s === 'overdue' ? 'cl-late' : s === 'today' ? 'cl-today' : '') + '">' +
+      esc((s === 'today' ? t('Hoy') : fmtDate(task.dueDate)) + (task.dueTime ? ', ' + task.dueTime : '')) + (s === 'overdue' ? ', ' + esc(t('vencida')) : '') + '</small>' : '';
+    return '<button type="button" class="cl-task" data-action="open-task" data-id="' + esc(task.id) + '"><span translate="no">' + esc(task._undecryptable ? t('No se puede descifrar') : task.title) + '</span>' + due + '</button>';
+  }
+
+  function meetingCard(m, past){
+    const today = !past && m.date === todayYmd();
+    return '<button type="button" class="cl-task' + (past ? ' is-past' : '') + '" data-action="open-meeting" data-id="' + esc(m.id) + '"><span translate="no">' + esc(m.title || '') + '</span>' +
+      '<small class="' + (today ? 'cl-today' : '') + '">' + esc((today ? t('Hoy') : fmtDate(m.date)) + (m.start ? ', ' + m.start : '')) + '</small></button>';
+  }
+
+  const firstLine = (text) => String(text).split('\n')[0];
+
+  /* Web, correo y teléfono, de un cliente o de un contacto. */
+  function webLink(c, q){
+    if(!c.web) return '';
+    const text = c.web.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    /* Solo direcciones web: un texto suelto u otro esquema se enseña sin enlace. */
+    const url = /^https?:\/\//i.test(c.web) ? c.web : /^[^\s:/]+\.[^\s:]+(:\d+)?(\/\S*)?$/.test(c.web) ? 'https://' + c.web : '';
+    return url ? '<a class="cl-contact" translate="no" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + highlight(text, q) + '</a>' : '<span translate="no">' + highlight(text, q) + '</span>';
+  }
+  function mailLink(c, q){
+    return c.email ? '<a class="cl-contact" translate="no" href="mailto:' + esc(encodeURI(c.email)) + '">' + highlight(c.email, q) + '</a>' : '';
+  }
+  function phoneLink(c, q){
+    if(!c.telefono) return '';
+    const num = String(c.telefono).replace(/[^\d+]/g, '');
+    return num ? '<a class="cl-contact" translate="no" href="tel:' + esc(num) + '">' + highlight(c.telefono, q) + '</a>' : '<span translate="no">' + highlight(c.telefono, q) + '</span>';
   }
 
   /* Sin ningún cliente todavía: qué es esta sección y por dónde se empieza. */
@@ -481,75 +507,6 @@
       '<h2>' + esc(t('Aún no hay clientes')) + '</h2>' +
       '<p>' + esc(t('Añade el primero para llevar en un mismo sitio sus tareas, sus personas de contacto, sus reuniones y sus contraseñas.')) + '</p>' +
       '<button type="button" class="btn btn-primary" data-action="new-client">' + PLUS_ICON + esc(t('Nuevo cliente')) + '</button>' +
-      '</div>';
-  }
-
-  /* «Cliente desde marzo de 2025», si se sabe cuándo se creó. */
-  function sinceText(client){
-    const ts = client && client.createdAt;
-    if(!(ts > 100000)) return '';
-    return t('Cliente desde {fecha}', {fecha:new Date(ts).toLocaleDateString(Workhub.i18n.locale, {month:'long', year:'numeric'})});
-  }
-
-  /* «Hoy, 10:00», «6 oct, 16:30» o «Sin reuniones». */
-  function meetingText(m){
-    if(!m) return t('Sin reuniones');
-    const day = m.date === todayYmd() ? t('Hoy') : fmtDate(m.date);
-    return day + (m.start ? ', ' + m.start : '');
-  }
-
-  /* Tarea abierta del cliente: anillo de su etapa, título, etapa y fecha. Abre la ficha. */
-  function taskRowHtml(task){
-    const st = TaskModel.statusOf(task.status);
-    const ds = TaskModel.dueState(task);
-    const due = task.dueDate
-      ? '<span class="due-badge' + (ds === 'overdue' ? ' is-overdue' : ds === 'today' ? ' is-today' : '') + '">' + iconSpan('calendar') + esc(ds === 'today' ? t('Hoy') : fmtDate(task.dueDate)) + (task.dueTime ? '<span class="due-time" translate="no">' + esc(task.dueTime) + '</span>' : '') + '</span>'
-      : '';
-    return '<div class="cl-row" data-action="open-task" data-id="' + esc(task.id) + '" role="button" tabindex="0">' +
-      '<span class="agenda-ring" style="--st:' + st.dot + '" title="' + esc(st.label) + '"></span>' +
-      '<span class="cl-row-title" translate="no">' + esc(task._undecryptable ? t('No se puede descifrar') : task.title) + '</span>' +
-      '<span class="cl-row-note">' + esc(st.label) + '</span>' + due + '</div>';
-  }
-
-  /* Reunión: el día en un bloque, el título y la hora. Abre la reunión. */
-  function meetingRowHtml(m, isPast){
-    const d = parseYmd(m.date);
-    const today = m.date === todayYmd();
-    const month = d ? d.toLocaleDateString(Workhub.i18n.locale, {month:'short'}).replace('.', '') : '';
-    const when = m.start ? (m.end ? m.start + '–' + m.end : m.start) : t('Sin hora');
-    return '<div class="cl-row is-meeting" data-action="open-meeting" data-id="' + esc(m.id) + '" role="button" tabindex="0">' +
-      '<span class="cl-day' + (today && !isPast ? ' is-today' : '') + '" aria-hidden="true"><b>' + (d ? d.getDate() : '') + '</b><small>' + esc(month) + '</small></span>' +
-      '<span class="cl-row-title" translate="no">' + esc(m.title || '') + '</span>' +
-      '<span class="cl-row-note">' + esc(today && !isPast ? t('Hoy') : fmtDate(m.date)) + ' · ' + esc(when) + '</span></div>';
-  }
-
-  /* Persona de contacto, en una fila (resumen): quién es y cómo escribirle o llamarle. */
-  function personRowHtml(c, q){
-    const name = c.nombre || t('Sin nombre');
-    const phoneHref = String(c.telefono || '').replace(/[^\d+]/g, '');
-    const role = c.notas ? String(c.notas).split('\n')[0] : (c.email || c.telefono || '');
-    return '<div class="cl-row is-person" data-action="open-contact" data-id="' + esc(c.id) + '" role="button" tabindex="0">' +
-      '<span class="avatar" style="--h:' + hueFor(name) + '" aria-hidden="true">' + esc(initials(c.nombre)) + '</span>' +
-      '<span class="cl-row-two" translate="no"><strong>' + highlight(name, q) + '</strong>' + (role ? '<small>' + highlight(role, q) + '</small>' : '') + '</span>' +
-      (c.email ? '<a class="icon-only cl-quick" href="mailto:' + esc(encodeURI(c.email)) + '" title="' + esc(t('Escribir a {x}', {x:c.email})) + '" aria-label="' + esc(t('Escribir a {x}', {x:c.email})) + '">' + MAIL_ICON + '</a>' : '') +
-      (phoneHref ? '<a class="icon-only cl-quick" href="tel:' + esc(phoneHref) + '" title="' + esc(t('Llamar al {x}', {x:c.telefono})) + '" aria-label="' + esc(t('Llamar al {x}', {x:c.telefono})) + '">' + PHONE_ICON + '</a>' : '') +
-      '</div>';
-  }
-
-  /* Persona de contacto, en tarjeta (pestaña Contactos). */
-  function personCardHtml(c, q){
-    const name = c.nombre || t('Sin nombre');
-    const phoneHref = String(c.telefono || '').replace(/[^\d+]/g, '');
-    const email = c.email ? '<a class="cl-person-line" href="mailto:' + esc(encodeURI(c.email)) + '">' + MAIL_ICON + '<span>' + highlight(c.email, q) + '</span></a>' : '';
-    const tel = c.telefono
-      ? (phoneHref
-        ? '<a class="cl-person-line" href="tel:' + esc(phoneHref) + '">' + PHONE_ICON + '<span>' + highlight(c.telefono, q) + '</span></a>'
-        : '<span class="cl-person-line">' + PHONE_ICON + '<span>' + highlight(c.telefono, q) + '</span></span>') : '';
-    const notas = c.notas ? '<small title="' + esc(c.notas) + '">' + highlight(String(c.notas).split('\n')[0], q) + '</small>' : '';
-    return '<div class="cl-person" data-action="open-contact" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(t('Ver contacto {x}', {x:name})) + '">' +
-      '<span class="avatar" style="--h:' + hueFor(name) + '" aria-hidden="true">' + esc(initials(c.nombre)) + '</span>' +
-      '<div class="cl-person-main" translate="no"><strong>' + highlight(name, q) + '</strong>' + notas + '</div>' +
-      (email || tel ? '<div class="cl-person-lines">' + email + tel + '</div>' : '<div class="cl-person-lines is-empty">' + esc(t('Sin correo ni teléfono')) + '</div>') +
       '</div>';
   }
 

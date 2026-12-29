@@ -133,7 +133,29 @@ async function ready(){
     await vacDot('#0E9AA7');
     await vac.locator('[data-act="pick"]').click();
     if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS + '/smartgp-incidencias.png'});
-    await vac.locator('input[type="color"]').fill('#123456');
+    /* Color personalizado: arrastrar, un código que no vale y uno que sí. */
+    await vac.locator('[data-act="pick-tab"][data-id="fine"]').click();
+    const hex = vac.locator('[data-act="hex"]');
+    assert.equal(await hex.inputValue(), '#0E9AA7', 'empieza en el color que tenía');
+    const sv = await vac.locator('.sg-sv').boundingBox();
+    await page.mouse.move(sv.x + 20, sv.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(sv.x + sv.width + 150, sv.y - 30, {steps:4});
+    await page.mouse.up();
+    assert.match(await hex.inputValue(), /^#00[0-9A-F]{2}FF$/, 'esquina: saturación y brillo al máximo');
+    assert.equal(await panel.locator('.sg-fine').count(), 1, 'soltar fuera no cierra el panel');
+    /* Escape descarta lo ajustado. */
+    await page.keyboard.press('Escape');
+    await vacDot('#0E9AA7');
+    await vac.locator('[data-act="pick"]').click();
+    await hex.fill('#12');
+    await hex.press('Enter');
+    assert.equal(await hex.getAttribute('aria-invalid'), 'true');
+    if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS + '/smartgp-color.png'});
+    await hex.fill('123456');
+    /* Pulsar fuera lo guarda. */
+    await panel.locator('h2').first().click();
+    assert.equal(await panel.locator('.sg-panel').count(), 0);
     await vacDot('#123456');
     /* Al volver a abrir el plugin, sigue. */
     await page.waitForTimeout(500);
@@ -143,16 +165,19 @@ async function ready(){
     await view('absences');
     await vacDot('#123456');
     await vac.locator('[data-act="pick"]').click();
-    await vac.locator('[data-color="#0E9AA7"]').click();
+    /* Un color a medida se abre en su pestaña. */
+    await vac.locator('.sg-fine').waitFor();
+    await vac.locator('[data-act="pick-tab"][data-id="grid"]').click();
+    await vac.locator('.sg-tones [data-color="#0E9AA7"]').click();
     await vacDot('#0E9AA7');
-    assert.equal(await panel.locator('.sg-palette').count(), 0, 'la paleta se cierra al elegir');
+    assert.equal(await panel.locator('.sg-panel').count(), 0, 'la paleta se cierra al elegir');
     /* También con Escape y al pulsar fuera. */
     await vac.locator('[data-act="pick"]').click();
-    await panel.locator('.sg-palette button').first().press('Escape');
-    assert.equal(await panel.locator('.sg-palette').count(), 0);
+    await panel.locator('.sg-panel button').first().press('Escape');
+    assert.equal(await panel.locator('.sg-panel').count(), 0);
     await vac.locator('[data-act="pick"]').click();
     await panel.locator('h2').first().click();
-    assert.equal(await panel.locator('.sg-palette').count(), 0);
+    assert.equal(await panel.locator('.sg-panel').count(), 0);
 
     /* Proyectos: se añade, se cambia el nombre en su fila y se elimina con dos clics. */
     await view('projects');
@@ -160,7 +185,7 @@ async function ready(){
     await panel.locator('#newProject').fill('Interno');
     /* Elegir el color no borra el nombre escrito. */
     await panel.locator('[data-row="new"] [data-act="pick"]').click();
-    await panel.locator('.sg-palette [data-color="#7C5CFF"]').click();
+    await panel.locator('.sg-panel [data-color="#7C5CFF"]').click();
     assert.equal(await panel.locator('#newProject').inputValue(), 'Interno');
     await panel.locator('#newProject').press('Enter');
     const own = panel.locator('.sg-item').filter({hasText:'Interno'});

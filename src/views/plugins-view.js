@@ -43,6 +43,13 @@
       this.home = $('pluginsHome');
       this.installed = $('pluginsInstalled');
       this.official = $('pluginsOfficial');
+      /* «Añadir con un enlace» enseña el campo. */
+      this.byLink = $('btnPluginByLink');
+      this.byLink.addEventListener('click', () => {
+        const on = $('pluginsHome').classList.toggle('with-link');
+        this.byLink.setAttribute('aria-expanded', String(on));
+        if(on) $('pluginUrl').focus();
+      });
       this.installedEmpty = $('pluginsInstalledEmpty');
       this.installedCount = $('pluginsInstalledCount');
       this.form = $('formPluginUrl');
@@ -172,6 +179,7 @@
     render(installed, official, canManage){
       const editable = canManage !== false;
       this.form.hidden = !editable;
+      this.byLink.hidden = !editable;
       this.readonlyNotice.hidden = editable;
       this.installedEmpty.hidden = installed.length > 0;
       this.installed.hidden = !installed.length;
@@ -185,15 +193,17 @@
         actions: this.fileMode ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-plugin-action="open" data-id="' + esc(p.id) + '">Abrir</button>'
       })).join('');
 
-      this.official.innerHTML = official.map((o, i) => this._card(o.manifest, {
+      /* Los oficiales ya instalados salen arriba: aquí, solo los que faltan (con su número de siempre). */
+      document.getElementById('pluginsOfficialHead').hidden = this.official.hidden = official.every((o) => o.installed);
+      this.official.innerHTML = official.map((o, i) => (o.installed ? '' : this._card(o.manifest, {
         official: true,
         url: o.url,
-        cardAction: o.installed ? 'details' : (editable ? 'official-details' : ''),
-        dataAttr: o.installed ? 'data-id="' + esc(o.manifest.id) + '"' : 'data-index="' + i + '"',
-        state: o.installed ? 'Instalado' : '',
-        actions: this.fileMode || !editable || o.installed ? ''
+        cardAction: editable ? 'official-details' : '',
+        dataAttr: 'data-index="' + i + '"',
+        state: '',
+        actions: this.fileMode || !editable ? ''
           : '<button type="button" class="btn btn-primary btn-sm" data-plugin-action="install" data-index="' + i + '">Instalar</button>'
-      })).join('');
+      }))).join('');
     }
 
     /* ---------- Plugin abierto ---------- */

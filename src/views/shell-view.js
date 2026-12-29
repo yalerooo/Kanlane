@@ -142,6 +142,7 @@
         }
       });
       Object.keys(this.sections).forEach((k) => { this.sections[k].hidden = k !== view; });
+      Workhub.views.sideMore.set(['plugins', 'data', 'settings'].indexOf(view) !== -1);
       this.btnNewTask.hidden = view !== 'tasks';
       this.bars.forEach((b) => { b.hidden = b.getAttribute('data-bar') !== view; });
       this.currentView = view;
@@ -258,7 +259,7 @@
         btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
         btn.addEventListener('click', () => dismiss.click());
         /* Al final para que el foco inicial siga yendo al primer campo. */
-        inner.appendChild(btn);
+        (dlg.querySelector('.ft-top') || inner).appendChild(btn);
       });
     }
 

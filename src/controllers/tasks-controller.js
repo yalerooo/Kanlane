@@ -2,6 +2,7 @@
    (notas y vínculos incluidos). Clic en una tarea → ficha; "Editar tarea" →
    formulario, y al guardar o cancelar se vuelve a la ficha. */
 (function(){
+  const sheet = Workhub.views.taskSheet;
   const platform = Workhub.services.platform;
   const toast = Workhub.views.toast;
   /* Limpieza de las columnas de terminadas: cada cuánto se mira y cuánto se espera al abrir un proyecto. */
@@ -128,9 +129,11 @@
       this.dialog.bindRelationPicker((kind, id) => this.relate(kind, id));
 
       this.detail.bindClose(() => this.closeDetail());
-      this.detail.bindEdit((id) => {
-        this.closeDetail();
-        this.openEdit(id, true);
+      this.detail.bindEdit((id, field) => {
+        const go = () => { this.closeDetail(true); this.openEdit(id, true); };
+        const focus = () => this.dialog.focusField(field);
+        /* La ficha se convierte en el formulario sin moverse del sitio. */
+        if(!sheet.morph(this.detail.hero, () => { go(); focus(); }, () => (this.dialog.isOpen() ? this.dialog.hero : null), true)){ go(); focus(); }
       });
       this.detail.bindArchive((id) => this.archiveTasks([id]));
       this.detail.bindDuplicate((id) => this.duplicateTask(id));
@@ -795,7 +798,14 @@
       return {contacts:this.contacts.items, vault:this.vault, tasks:this.tasks, voter:this.voterId(), buttons:autos ? autos.buttons() : []};
     }
 
+    /* La tarjeta (o la fila) crece hasta ser la ficha; si no está a la vista, se abre sin más. */
     openDetail(id){
+      const show = () => this.showDetail(id);
+      const from = this.tasks.find(id) && !document.querySelector('dialog[open]') && sheet.origin(id);
+      if(!sheet.morph(from, show, () => (this.detail.dlg.open ? this.detail.hero : null))) show();
+    }
+
+    showDetail(id){
       const t = this.tasks.find(id);
       if(!t) return;
       if(t._undecryptable){ toast.error('Esta tarea no se puede descifrar con la clave de este proyecto.'); return; }
@@ -836,9 +846,10 @@
       this.detailId = null;
     }
 
-    closeDetail(){
+    /* now: sin animación de salida (se va a abrir otra cosa en su sitio). */
+    closeDetail(now){
       this.releaseDetail();
-      this.detail.close();
+      this.detail.close(now);
     }
 
     onDetailLinkAction(action, id, btn){
@@ -931,10 +942,15 @@
     /* back: volver a la ficha si el formulario se abrió desde ella. */
     closeDialog(back){
       const returnTo = back ? this.backToDetailId : null;
+      const id = this.currentId;
       this.backToDetailId = null;
       this.releaseTask();
-      this.dialog.close();
-      if(returnTo) this.openDetail(returnTo);
+      const leave = () => {
+        this.dialog.close();
+        if(returnTo) this.showDetail(returnTo);
+      };
+      const to = () => (this.detail.dlg.open ? this.detail.hero : id && sheet.origin(id));
+      if(!this.dialog.isOpen() || !sheet.morph(this.dialog.hero, leave, to, !!returnTo)) leave();
     }
 
     save(id, values){

@@ -52,8 +52,8 @@
   ];
   /* Colores de las miniaturas (los mismos que usa la app para cada tema y paleta). */
   var ART_BG = {
-    light: {'default':'#FFFFFF', warm:'#F6F2EC', cool:'#EEF3F8', slate:'#ECEEF2'},
-    dark: {'default':'#0A0A0C', warm:'#0F0C0A', cool:'#080B10', slate:'#0D0E12'}
+    light: {'default':'#EBEBED', warm:'#F6F2EC', cool:'#EEF3F8', slate:'#ECEEF2'},
+    dark: {'default':'#08080A', warm:'#0F0C0A', cool:'#080B10', slate:'#0D0E12'}
   };
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4.5h4.5"/></svg>';

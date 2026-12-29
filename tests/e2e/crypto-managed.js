@@ -8,6 +8,7 @@
    Uso: npx --prefix tests/rules firebase emulators:exec --only auth,firestore --project demo-workhub
         --config firebase.test.json "node tests/e2e/crypto-managed.js" */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -96,7 +97,7 @@ async function signIn(page, email){
   await page.locator('#authEmail').fill(email);
   await page.locator('#authPass').fill(ACCOUNT_PASS);
   await page.locator('#authSubmit').click();
-  await page.locator('#tabData').waitFor({state:'visible', timeout:30000});
+  await page.locator('#tabTasks').waitFor({state:'visible', timeout:30000});
 }
 async function signOut(page){
   await page.evaluate(() => Workhub.app.controllers.auth.signOut());
@@ -245,7 +246,7 @@ const card = (page, text) => page.locator('.card').filter({hasText:text});
       const c = Workhub.app.controllers;
       return {seals:c.backup.sealsCopies(), managed:c.crypto.isManaged()};
     }), {seals:false, managed:true}, 'la copia de un proyecto gestionado se descarga sin cifrar');
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     assert.equal(await page.locator('#btnExportPlain').isVisible(), false, 'sin «Exportar sin cifrar»: solo hay una exportación');
     await page.locator('#tabTasks').click();
 

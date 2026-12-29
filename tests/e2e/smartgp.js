@@ -81,6 +81,7 @@ async function ready(){
     await form.waitFor({state:'hidden'});
 
     /* «Registrar horas» de la ficha: la tarea entera por defecto, y avisa de lo que ya lleva. */
+    await page.locator('#btnTvMore').click();
     await page.locator('#dlgTaskView').getByRole('button', {name:'Registrar horas'}).click();
     await form.waitFor({state:'visible', timeout:15000});
     assert.equal(await page.evaluate(() => document.getElementById('pf_sub').value), '_');
@@ -90,6 +91,7 @@ async function ready(){
 
     /* «Proyecto de horas»: se fija uno nuevo en la tarea y, desde entonces, sus horas lo proponen
        aunque el último usado sea otro («Web»). */
+    await page.locator('#btnTvMore').click();
     await page.locator('#dlgTaskView').getByRole('button', {name:'Proyecto de horas'}).click();
     await form.waitFor({state:'visible', timeout:15000});
     assert.equal(await page.evaluate(() => document.getElementById('pf_project').value), '_', 'sin fijar por defecto');
@@ -99,6 +101,7 @@ async function ready(){
     await form.waitFor({state:'hidden'});
     await page.locator('.toast').filter({hasText:'Proyecto fijado: Portal'}).waitFor();
     const chosen = () => page.evaluate(() => { const s = document.getElementById('pf_project'); return s.options[s.selectedIndex].textContent; });
+    await page.locator('#btnTvMore').click();
     await page.locator('#dlgTaskView').getByRole('button', {name:'Registrar horas'}).click();
     await form.waitFor({state:'visible', timeout:15000});
     assert.equal(await chosen(), 'Portal');
@@ -114,7 +117,10 @@ async function ready(){
     await form.waitFor({state:'hidden'});
     await page.keyboard.press('Escape');
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
-    /* La tarjeta lleva el total de la tarea, con las horas de su subtarea. */
+    /* La tarjeta lleva el total de la tarea, con las horas de su subtarea (con «Tarjetas con todos los datos»). */
+    await page.locator('#btnTasksMore').click();
+    await page.locator('#btnCardsFull').click();
+    await page.keyboard.press('Escape');
     await page.locator('.card').filter({hasText:'Lanzar la web'}).getByText('3,5 h · Portal').waitFor();
 
     /* Panel: el registro lleva el nombre de la subtarea, y la opción apaga la pregunta. */

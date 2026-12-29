@@ -26,10 +26,10 @@
       }).join('');
     },
 
-    /* Los campos con valor de una tarea: [{name, text}] (para la ficha). */
+    /* Los campos con valor de una tarea: [{id, name, text}] (para la ficha). */
     filled(t){
       const custom = (t && t.custom) || {};
-      return current.map((f) => ({name:f.name, type:f.type, text:CF.format(f, custom[f.id])})).filter((x) => x.text);
+      return current.map((f) => ({id:f.id, name:f.name, type:f.type, text:CF.format(f, custom[f.id])})).filter((x) => x.text);
     },
 
     /* Controles del formulario de tarea, con los valores de `custom`. */

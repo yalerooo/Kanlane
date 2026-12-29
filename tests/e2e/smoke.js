@@ -1,5 +1,6 @@
 /* Recorridos de navegador en modo local, con una base IndexedDB nueva por test. */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -59,7 +60,7 @@ async function newProject(page, name){
     await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('card'));
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), await card.getAttribute('data-id'), 'el foco sigue la tarjeta movida');
 
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     await page.locator('#btnSaveBackupVersion').click();
     await page.locator('.backup-version').first().waitFor();
     await page.locator('.backup-version [data-backup-action="restore"]').first().click();
@@ -173,7 +174,7 @@ async function newProject(page, name){
     assert.equal(await page.locator('.card').count(), 0, 'los proyectos separan sus tareas');
     await page.locator('#tabVault').click();
     await page.locator('#masterPass2Wrap').waitFor({state:'visible'});
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     await page.locator('#backupHistory').getByText('Todavía no hay versiones').waitFor();
     await page.evaluate(() => Workhub.app.controllers.backup.autoSave());
     await page.locator('.backup-version').waitFor();
@@ -189,11 +190,16 @@ async function newProject(page, name){
     }, todayKey);
     await page.locator('.card').filter({hasText:'Vence dentro de un mes'}).waitFor();
     assert.equal(await page.locator('.card').count(), 2);
-    await page.locator('#quickFilters [data-quick="week"]').click();
+    /* «Para hoy» de la cabecera: filtra y, con otro clic, se quita. */
+    await page.locator('#taskUrge [data-due="today"]').click();
+    assert.deepEqual(await page.locator('.card h3').allTextContents(), ['Vence hoy'], '«para hoy» deja solo lo de hoy');
+    await page.locator('#taskUrge [data-due="today"]').click();
+    assert.equal(await page.locator('.card').count(), 2);
+    await page.locator('#filterDue').selectOption('calweek', {force:true});
     assert.equal(await page.locator('#quickFilters [data-quick="week"]').getAttribute('aria-pressed'), 'true');
     assert.deepEqual(await page.locator('.card h3').allTextContents(), ['Vence hoy'], '«Vencen esta semana» deja solo lo que vence entre el lunes y el domingo');
     await page.locator('#quickFilters [data-quick="all"]').click();
-    assert.equal(await page.locator('.card').count(), 2, '«Todas» quita el filtro');
+    assert.equal(await page.locator('.card').count(), 2, '«Quitar filtros» quita el filtro');
     /* Ordenar la columna desde su menú: por título, deshacer y por fecha límite (ya lo estaba). */
     const sortBy = async (by) => {
       await page.locator('.col[data-status="todo"] [data-col-menu]').click();
@@ -291,18 +297,20 @@ async function newProject(page, name){
       await page.locator('.card').filter({hasText:title}).click();
       await page.locator('#dlgTaskView').waitFor({state:'visible'});
       assert.match(await page.locator('#tvFacts').textContent(), /Puerta del Sol, Madrid/);
-      await page.locator('#tvFacts [data-action="vote"]').click();
+      /* Sin votos, «Votar» está en el menú «…»; con alguno, en los datos de la ficha. */
+      await page.locator('#btnTvMore').click();
+      await page.locator('#tvMenuFacts [data-action="vote"]').click();
       await page.locator('#tvFacts [data-action="vote"][aria-pressed="true"]').waitFor();
       await page.keyboard.press('Escape');
       await page.locator('#dlgTaskView').waitFor({state:'hidden'});
-      await page.locator('.card').filter({hasText:title}).locator('.votes-badge').waitFor();
+      await page.locator('.card').filter({hasText:title}).locator('.votes-badge').waitFor({state:'attached'});
       assert.equal(await page.locator('.votes-badge').count(), 1, 'la otra tarea sigue sin votos');
       await page.reload();
-      await page.locator('.card').filter({hasText:title}).locator('.votes-badge').waitFor();
+      await page.locator('.card').filter({hasText:title}).locator('.votes-badge').waitFor({state:'attached'});
       assert.deepEqual(await stored(), ['Puerta del Sol, Madrid', 1]);
       await page.locator('.card').filter({hasText:title}).click();
       await page.locator('#tvFacts [data-action="vote"][aria-pressed="true"]').click();
-      await page.locator('#tvFacts [data-action="vote"][aria-pressed="false"]').waitFor();
+      await page.locator('#tvFacts [data-action="vote"]').waitFor({state:'detached'});
       await page.keyboard.press('Escape');
       await page.locator('#dlgTaskView').waitFor({state:'hidden'});
       await openForm();
@@ -331,7 +339,8 @@ async function newProject(page, name){
     await page.locator('.card').filter({hasText:'Vence hoy'}).locator('.card-cover').waitFor();
     assert.deepEqual(await coverOf('Vence hoy'), {color:'blue'});
     await page.locator('.card').filter({hasText:'Vence hoy'}).click();
-    await page.locator('#tvCover').waitFor({state:'visible'});
+    /* El color se queda en la tarjeta; en la ficha manda el tono del cliente (una imagen sí se ve). */
+    await page.locator('#dlgTaskView').waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
     await editTask('Vence hoy');
@@ -341,6 +350,27 @@ async function newProject(page, name){
     await page.locator('#dlg').waitFor({state:'hidden'});
     assert.equal(await coverOf('Vence hoy'), null);
     assert.equal(await page.locator('.card-cover').count(), 0);
+
+    /* Se edita donde se lee: pulsar el título o un dato de la ficha abre el formulario en ese campo, y Escape vuelve a la ficha. */
+    await page.locator('.card').filter({hasText:'Vence hoy'}).click();
+    for(const [at, field] of [['#tvTitle', '#fTitle'], ['#tvFacts [data-field="fFecha"]', '.dp:has(#fFecha)']]){
+      await page.locator(at).click();
+      await page.locator('#dlg').waitFor({state:'visible'});
+      await page.waitForFunction((s) => { const el = document.querySelector(s); return !!el && el.contains(document.activeElement); }, field);
+      await page.keyboard.press('Escape');
+      await page.locator('#dlg').waitFor({state:'hidden'});
+      await page.locator('#dlgTaskView').waitFor({state:'visible'});
+    }
+    /* Un clic fuera de los paneles la cierra. */
+    await page.mouse.click(20, 400);
+    await page.locator('#dlgTaskView').waitFor({state:'hidden'});
+    /* Al crear, los detalles salen con «Más opciones». */
+    await page.locator('#btnNew').click();
+    assert.equal(await page.locator('#fUbicacion').isVisible(), false);
+    await page.locator('#btnTaskMore').click();
+    assert.equal(await page.locator('#fUbicacion').isVisible(), true);
+    await page.locator('#btnCancel').click();
+    await page.locator('#dlg').waitFor({state:'hidden'});
 
     /* ---- Lista, cronograma y campos personalizados: otras vistas de las mismas tareas ---- */
     const taskBy = (title) => page.evaluate((x) => { const t = Workhub.app.models.tasks.items.find((i) => i.title === x); return t ? JSON.parse(JSON.stringify(t)) : null; }, title);
@@ -482,13 +512,15 @@ async function newProject(page, name){
     assert.match(await page.locator('.card').filter({hasText:'Sin fechas'}).locator('.cf-badge').textContent(), /Horas\s*7,5/);
     /* Tras recargar siguen ahí la definición, el valor y las fechas. */
     await page.reload();
-    await page.locator('.card').filter({hasText:'Sin fechas'}).locator('.cf-badge').waitFor();
+    await page.locator('.card').filter({hasText:'Sin fechas'}).locator('.cf-badge').waitFor({state:'attached'});
     assert.equal((await taskBy('Vence hoy')).startDate, todayKey);
     /* El intervalo se ve en la tarjeta y, en el calendario, también el día de inicio; con solo fecha límite, nada cambia. */
     assert.match(await page.locator('.card').filter({hasText:'Vence hoy'}).locator('.due-badge').textContent(), / – /);
     assert.doesNotMatch(await page.locator('.card').filter({hasText:'Vence dentro de un mes'}).locator('.due-badge').textContent(), /–/);
     await page.locator('#tabCalendar').click();
     await page.locator('.cal-cell[data-date="' + todayKey + '"] .cal-chip.is-span').filter({hasText:'Vence hoy'}).waitFor({state:'attached'});
+    /* Las tareas en curso empiezan plegadas en la agenda. */
+    await page.locator('#calDay [data-fold="running"]').click();
     await page.locator('#calDay .agenda-item').filter({hasText:'Vence hoy'}).waitFor();
     assert.equal(await page.locator('.cal-chip.is-span').filter({hasText:'Vence dentro de un mes'}).count(), 0);
     await page.locator('#tabTasks').click();
@@ -643,7 +675,7 @@ async function newProject(page, name){
     assert.ok(themeAfter === 'dark' || themeAfter === 'light');
     assert.notEqual(themeAfter, themeBefore === null ? 'light' : themeBefore);
     /* Ajustes → Apariencia → Navegación: arriba y de vuelta al lateral; se recuerda en el navegador. */
-    await page.locator('#tabSettings').click();
+    await openTab(page, '#tabSettings');
     assert.equal(await page.locator('#accentSwatches [aria-checked="true"]').getAttribute('data-accent'), 'grafito', 'el acento por defecto es Grafito');
     await page.locator('#navSegment [data-nav-choice="top"]').click();
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-nav')), 'top');
@@ -683,7 +715,7 @@ async function newProject(page, name){
     await small.locator('#boardTabs [data-goto]').first().focus();
     await small.locator('#boardTabs [data-goto]').first().press('ArrowRight');
     assert.equal(await small.evaluate(() => document.activeElement?.getAttribute('data-goto')), 'doing');
-    await small.locator('#tabPlugins').click();
+    await openTab(small, '#tabPlugins');
     await small.locator('#pluginsOfficial').waitFor({state:'visible'});
     const overflows = await small.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     assert.equal(overflows, false, 'plugins sin desbordamiento horizontal en móvil');
@@ -702,7 +734,7 @@ async function newProject(page, name){
     await en.locator('#btnSaveProject').click();
     await en.locator('#dlgProject').waitFor({state:'hidden', timeout:10000});
     assert.deepEqual(await en.locator('.col-label').allInnerTexts(), ['Backlog', 'In progress', 'In review', 'Done']);
-    await en.locator('#tabData').click();
+    await openTab(en, '#tabData');
     assert.deepEqual(await en.locator('#viewData .backup-tile h3').allInnerTexts(), ['Export', 'Import']);
     await en.locator('#btnSaveBackupVersion').click();
     await en.locator('.backup-version').first().waitFor();

@@ -6,6 +6,7 @@
    - si un adjunto ya no existe al importar, la nota entra sin él y el aviso lo dice.
    Uso: dentro de «firebase emulators:exec» (ver .github/workflows/checks.yml). */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -104,7 +105,7 @@ async function verify(email){
     assert.ok(made.parts.length >= 1 && made.images.every(Boolean), 'los adjuntos se han subido');
 
     /* ---------- exportar ---------- */
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#btnExportData').click()]);
     const file = path.join(dir, 'copia.json');
     await download.saveAs(file);
@@ -178,7 +179,7 @@ async function verify(email){
     await page.keyboard.press('Escape');
 
     /* ---------- el mismo archivo otra vez: los adjuntos de la original ya no existen ---------- */
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     await page.locator('#importFileInput').setInputFiles(file);
     await page.locator('#dataStatus', {hasText:'No se pudieron copiar 3 archivos adjuntos: ya no están disponibles o no se pudieron subir.'}).waitFor({timeout:60000});
     const third = await page.evaluate(async (a) => {

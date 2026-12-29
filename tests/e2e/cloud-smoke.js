@@ -1,5 +1,6 @@
 /* Alta de cuenta, verificación y cofre con Auth/Firestore emulados. */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -188,7 +189,7 @@ async function slowStart(browser){
     await page.locator('#fTitle').fill('Tarea guardada en la nube');
     await page.locator('#btnSave').click();
     await page.locator('.card').filter({hasText:'Tarea guardada en la nube'}).waitFor();
-    await page.locator('#tabData').click();
+    await openTab(page, '#tabData');
     await page.locator('#cloudBackupHead').waitFor({state:'visible'});
     await page.locator('#btnEnableCloudBackup').click();
     await page.locator('#cloudBackupKeyWrap').waitFor({state:'visible'});
@@ -217,8 +218,8 @@ async function slowStart(browser){
     await second.locator('#authEmail').fill(email);
     await second.locator('#authPass').fill('contraseña-prueba-123');
     await second.locator('#authSubmit').click();
-    await second.locator('#tabData').waitFor({state:'visible', timeout:30000});
-    await second.locator('#tabData').click();
+    await second.locator('#tabTasks').waitFor({state:'visible', timeout:30000});
+    await openTab(second, '#tabData');
     await second.locator('#cloudBackupSetup').waitFor({state:'visible'});
     await second.locator('#cloudBackupImportKey').fill('A'.repeat(43));
     await second.locator('#btnUseCloudBackupKey').click();

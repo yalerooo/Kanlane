@@ -9,6 +9,8 @@
   /* Tablero, lista o cronograma: se recuerda en este navegador. La lista la pinta TaskListView y el
      cronograma, TaskTimelineView (se lo pide el controlador). */
   const MODE_KEY = 'workhub_task_mode';
+  /* '1': las tarjetas enseñan todos sus datos (contacto, etiquetas, campos, votos…), no solo lo esencial. */
+  const FULL_KEY = 'workhub_cards_full';
   const MODES = ['board', 'list', 'timeline'];
   /* Clientes que se ofrecen como filtro rápido (los que más tareas abiertas tienen). */
   const QUICK_CLIENTS = 5;
@@ -39,6 +41,11 @@
       this.stateMsg = document.getElementById('stateMsg');
       this.skeleton = document.getElementById('boardSkeleton');
       this.summary = document.getElementById('summary');
+      this.section = document.getElementById('viewTasks');
+      this.urge = document.getElementById('taskUrge');
+      this.urgeAlert = document.getElementById('tasksAlert');
+      this.fullBtn = document.getElementById('btnCardsFull');
+      this.hiddenBtn = document.getElementById('btnShowHidden');
       this.search = document.getElementById('search');
       this.filterCliente = document.getElementById('filterCliente');
       this.filterAssignee = document.getElementById('filterAssignee');
@@ -58,8 +65,6 @@
       this.filterPanel = document.getElementById('taskFilterPanel');
       this.filterDot = document.getElementById('taskFilterDot');
       this.filterClear = document.getElementById('btnTaskFilterClear');
-      /* Filtro rápido «Vencen esta semana». */
-      this.week = false;
       this.mode = prefs.read(MODE_KEY, 'board');
       /* La antigua vista Tabla se unió a la lista. */
       if(this.mode === 'table') this.mode = 'list';
@@ -67,6 +72,7 @@
       if(MODES.indexOf(this.mode) === -1 || !this.modeSeg || !this.modeSeg.querySelector('[data-task-mode="' + this.mode + '"]')) this.mode = 'board';
       this._applyMode();
       this._bindFilterPanel();
+      this._bindCardsFull();
 
       /* Selección de varias tareas (para eliminarlas de una vez): los ids marcados y si el
          tablero está en «modo selección», en el que pulsar una tarea la marca en vez de abrirla. */
@@ -155,6 +161,14 @@
       this.filterLabel.addEventListener('change', handler);
       this.filterDue.addEventListener('change', handler);
       this.filterDone.addEventListener('change', handler);
+      this.urge.addEventListener('click', (ev) => {
+        const b = closest(ev.target, '[data-due]');
+        if(!b) return;
+        const due = b.getAttribute('data-due');
+        pick(this.filterDue, due);
+        const again = this.urge.querySelector('[data-due="' + due + '"]');
+        if(again) again.focus({preventScroll:true});
+      });
       const pick = (el, value) => {
         el.value = el.value === value ? '' : value;
         el.dispatchEvent(new Event('change', {bubbles:true}));
@@ -165,7 +179,7 @@
         if(!b) return;
         const kind = b.getAttribute('data-quick');
         if(kind === 'all') this.clearFilters();
-        else if(kind === 'week'){ this.week = !this.week; handler(); }
+        else if(kind === 'week'){ pick(this.filterDue, 'calweek'); }
         else if(kind === 'mine') pick(this.filterAssignee, 'me');
         else if(kind === 'unassigned') pick(this.filterAssignee, 'none');
         else if(kind === 'client') pick(this.filterCliente, b.getAttribute('data-client'));
@@ -185,9 +199,8 @@
       this._refilter = handler;
     }
 
-    /* Quita cliente, miembro, etiqueta, fecha, completadas y «esta semana» (la búsqueda escrita se deja). */
+    /* Quita cliente, miembro, etiqueta, fecha y completadas (la búsqueda escrita se deja). */
     clearFilters(){
-      this.week = false;
       let fired = false;
       [this.filterCliente, this.filterAssignee, this.filterLabel, this.filterDue, this.filterDone].forEach((el) => {
         if(!el.value) return;
@@ -200,7 +213,6 @@
 
     /* Al cambiar de proyecto. */
     resetQuick(){
-      this.week = false;
       /* Las etiquetas son de cada proyecto; la fecha se quita con ellas para empezar sin filtros. */
       this.filterLabel.value = '';
       this.filterDue.value = '';
@@ -313,6 +325,37 @@
       allBtn.disabled = !this.visibleIds.length;
     }
 
+    /* «Tarjetas con todos los datos», del menú «…»: se recuerda en este navegador. */
+    _bindCardsFull(){
+      const paint = (on) => {
+        document.documentElement.classList.toggle('cards-full', on);
+        this.fullBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+      };
+      paint(prefs.read(FULL_KEY, '') === '1');
+      this.fullBtn.addEventListener('click', () => {
+        const on = !document.documentElement.classList.contains('cards-full');
+        prefs.write(FULL_KEY, on ? '1' : '');
+        paint(on);
+      });
+    }
+
+    /* Vencidas y para hoy, contadas sobre todas las tareas: cada una filtra y, con otro clic, se quita. */
+    _renderUrge(all){
+      const n = {overdue:0, today:0};
+      all.forEach((t) => { const s = TaskModel.dueState(t); if(s in n) n[s]++; });
+      const due = this.filterDue.value;
+      this.urge.innerHTML = [['overdue', n.overdue === 1 ? 'vencida' : 'vencidas'], ['today', 'para hoy']].map((x) => {
+        const on = due === x[0];
+        return n[x[0]] || on ? '<button type="button" class="is-' + x[0] + '" data-due="' + x[0] + '" aria-pressed="' + on + '" title="' + (on ? 'Volver a ver todas' : 'Ver solo estas') + '"><b>' + n[x[0]] + '</b><span>' + x[1] + '</span></button>' : '';
+      }).join('');
+      this.urge.hidden = !this.urge.innerHTML;
+      this.urgeAlert.hidden = !n.overdue;
+      this.urgeAlert.textContent = n.overdue || '';
+      /* Si es el único filtro puesto, el propio botón lo dice: la fila de filtros no hace falta. */
+      const only = (due === 'overdue' || due === 'today') && !this.week && !this.filterCliente.value && !this.filterAssignee.value && !this.filterLabel.value && !this.filterDone.value;
+      this.section.classList.toggle('only-urge', only);
+    }
+
     _applyMode(){
       const list = this.mode === 'list';
       if(this.wrap){
@@ -353,6 +396,9 @@
       return tasks.filter((t) => t.dueDate && !TaskModel.isDone(t) && t.dueDate >= r[0] && t.dueDate <= r[1]);
     }
 
+    /* «Vencen esta semana» (de lunes a domingo): una opción más de la fecha límite. */
+    get week(){ return this.filterDue.value === 'calweek'; }
+
     renderQuick(all){
       if(!this.quick) return;
       const T = Workhub.views.team;
@@ -360,7 +406,7 @@
       this._syncLabelOptions(all);
       const more = this.filterLabel.value || this.filterDue.value || this.filterDone.value;
       const chip = (kind, label, on, extra) => '<button type="button" class="chip" data-quick="' + kind + '"' + (extra || '') + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
-      let html = chip('all', esc(Workhub.t('Todas')), !cliente && !assignee && !more && !this.week);
+      let html = chip('all', esc(Workhub.t('Quitar filtros')), !cliente && !assignee && !more && !this.week);
       if(T.enabled()) html += chip('mine', esc(Workhub.t('Asignadas a mí')), assignee === 'me') + chip('unassigned', esc(Workhub.t('Sin asignar')), assignee === 'none');
       html += chip('week', esc(Workhub.t('Vencen esta semana')), this.week);
       if(Workhub.clientsEnabled !== false){
@@ -492,11 +538,9 @@
       });
     }
 
-    /* "N columnas ocultas · Mostrar" en el resumen. */
+    /* «Mostrar N columnas ocultas» en el menú «…». */
     bindShowHidden(handler){
-      this.summary.addEventListener('click', (ev) => {
-        if(closest(ev.target, '[data-show-hidden]')) handler();
-      });
+      this.hiddenBtn.addEventListener('click', handler);
     }
 
     setHidden(keys){
@@ -711,16 +755,12 @@
       });
       const stages = TaskModel.STATUS.filter((s) => this.hidden.indexOf(s.key) === -1);
       const hiddenCount = TaskModel.STATUS.length - stages.length;
-      /* Resumen compacto de lo que se está viendo (respeta búsqueda y filtro). */
-      const open = tasks.filter((t) => !TaskModel.isDone(t));
-      const overdue = tasks.filter((t) => TaskModel.dueState(t) === 'overdue').length;
-      const today = tasks.filter((t) => TaskModel.dueState(t) === 'today').length;
-      this.summary.innerHTML =
-        '<span class="stat"><b>' + open.length + '</b>' + (open.length === 1 ? 'abierta' : 'abiertas') + '</span>' +
-        (today ? '<span class="stat is-warn"><b>' + today + '</b>para hoy</span>' : '') +
-        (overdue ? '<span class="stat is-danger"><b>' + overdue + '</b>' + (overdue === 1 ? 'vencida' : 'vencidas') + '</span>' : '') +
-        (tasks.length - open.length ? '<span class="stat"><b>' + (tasks.length - open.length) + '</b>' + (tasks.length - open.length === 1 ? 'completada' : 'completadas') + '</span>' : '') +
-        (hiddenCount ? '<button type="button" class="stat stat-link" data-show-hidden>' + hiddenCount + (hiddenCount === 1 ? ' columna oculta' : ' columnas ocultas') + ' · Mostrar</button>' : '');
+      /* Lo que se está viendo (respeta búsqueda y filtro), solo para quien usa un lector de pantalla. */
+      const open = tasks.filter((t) => !TaskModel.isDone(t)).length;
+      const summary = open + ' ' + Workhub.t(open === 1 ? 'abierta' : 'abiertas') + ', ' + (tasks.length - open) + ' ' + Workhub.t(tasks.length - open === 1 ? 'completada' : 'completadas');
+      if(this.summary.textContent !== summary) this.summary.textContent = summary;
+      this.hiddenBtn.hidden = !hiddenCount;
+      document.getElementById('showHiddenText').textContent = Workhub.t(hiddenCount === 1 ? 'Mostrar 1 columna oculta' : 'Mostrar {n} columnas ocultas', {n:hiddenCount});
 
       /* Conserva el scroll de cada columna al volver a pintar. */
       const scrolls = {};
@@ -729,6 +769,7 @@
       });
 
       this.renderQuick(all);
+      this._renderUrge(all);
       if(this.mode === 'list') this.listView.render(tasks, stages, all);
       const canEdit = Workhub.views.team.canEdit();
       const n = stages.length;
@@ -872,7 +913,8 @@
     ].join('');
     const custom = Workhub.views.fields ? Workhub.views.fields.cardHtml(t) : '';
     const contact = t.contacto ? '<div class="card-contact">' + iconSpan('user') + '<span translate="no">' + esc(t.contacto) + '</span></div>' : '';
-    return '<article class="card' + (t._undecryptable ? ' is-undecryptable' : '') + (TaskModel.isDone(t) ? ' is-done' : '') + '" draggable="' + (T.canEdit() ? 'true' : 'false') + '" tabindex="0" role="button" aria-describedby="boardKeyboardHelp" data-id="' + esc(t.id) + '">' +
+    return '<article class="card' + (t._undecryptable ? ' is-undecryptable' : '') + (TaskModel.isDone(t) ? ' is-done' : '') + '" draggable="' + (T.canEdit() ? 'true' : 'false') + '" tabindex="0" role="button" aria-describedby="boardKeyboardHelp" data-id="' + esc(t.id) + '"' +
+      (t.cliente && Workhub.clientsEnabled !== false ? ' style="' + colorStyle(clientColors.hueOf(t.cliente)) + '" data-tint' : '') + '>' +
       (t._undecryptable ? '' : coverHtml(t)) +
       (top ? '<div class="card-top">' + top + '</div>' : '') +
       '<h3 translate="no">' + esc(t._undecryptable ? Workhub.t('No se puede descifrar') : t.title) + '</h3>' +

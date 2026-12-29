@@ -1,6 +1,7 @@
 /* «Crear cuenta y llevarme mis datos»: un invitado crea una cuenta y sus proyectos pasan a ella,
    con Auth/Firestore emulados (y las reglas de verdad). */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -280,7 +281,7 @@ async function slow(browser){
 
     /* En Ajustes, junto a «Salir del modo invitado». */
     assert.equal(await page.locator('#btnGuestUpgradeSide').isVisible(), true, 'el acceso directo de la barra lateral');
-    await page.locator('#tabSettings').click();
+    await openTab(page, '#tabSettings');
     await page.locator('#settingsNav [data-sec="setAccount"]').click();
     await page.locator('#btnGuestUpgrade').click();
 

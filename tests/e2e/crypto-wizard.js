@@ -5,6 +5,7 @@
    Uso: npx --prefix tests/rules firebase emulators:exec --only auth,firestore --project demo-workhub
         --config firebase.test.json "node tests/e2e/crypto-wizard.js" */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -79,7 +80,7 @@ async function signIn(page, email){
   await page.locator('#authEmail').fill(email);
   await page.locator('#authPass').fill(ACCOUNT_PASS);
   await page.locator('#authSubmit').click();
-  await page.locator('#tabData').waitFor({state:'visible', timeout:30000});
+  await page.locator('#tabTasks').waitFor({state:'visible', timeout:30000});
 }
 async function signOut(page){
   await page.evaluate(() => Workhub.app.controllers.auth.signOut());
@@ -221,7 +222,7 @@ const card = (page, text) => page.locator('.card').filter({hasText:text});
     await page.keyboard.press('Escape');
 
     /* ---------- GitHub: bloqueado en la interfaz y en el motor ---------- */
-    await page.locator('#tabSettings').click();
+    await openTab(page, '#tabSettings');
     await page.locator('#settingsNav [data-sec="setIntegr"]').click();
     await page.locator('#ghEncrypted').waitFor({state:'visible'});
     const gh = await page.evaluate(async () => {
@@ -280,7 +281,7 @@ const card = (page, text) => page.locator('.card').filter({hasText:text});
     const twin = await context.newPage();
     twin.on('pageerror', (error) => errors.push(error.message));
     await twin.goto(url, {waitUntil:'domcontentloaded'});
-    await twin.locator('#tabData').waitFor({state:'visible', timeout:30000});
+    await twin.locator('#tabTasks').waitFor({state:'visible', timeout:30000});
     await openProject(twin, info.id);
     await card(twin, 'Tarea muy reservada').waitFor({timeout:30000});
     await page.evaluate(() => Workhub.app.controllers.crypto.lock());

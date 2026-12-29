@@ -6,6 +6,7 @@
    - en inglés, y sin errores de la página.
    Uso: dentro de «firebase emulators:exec» (ver .github/workflows/checks.yml). */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -96,7 +97,7 @@ async function tool(token, name, args){
 
     /* ---------- Ajustes → Integraciones ---------- */
     const openSettings = async () => {
-      await page.locator('#tabSettings').click();
+      await openTab(page, '#tabSettings');
       await page.locator('#settingsNav [data-sec="setIntegr"]').click();
       await page.locator('#mcpForm').waitFor({state:'visible', timeout:30000});
     };

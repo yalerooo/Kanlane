@@ -9,6 +9,7 @@
    Con un nombre de archivo detrás guarda además la traza completa en JSON; con dos archivos
    JSON y sin emuladores, los compara:  node tests/e2e/firestore-trace.js antes.json despues.json */
 const path = require('node:path');
+const openTab = require('./open-tab');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
 
@@ -231,7 +232,7 @@ const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '
 
     await step('8. pasar por las secciones (calendario, contraseñas, plugins, copia, ajustes) y volver', async () => {
       for(const tab of ['#tabCalendar', '#tabVault', '#tabPlugins', '#tabData', '#tabSettings', '#tabTasks']){
-        await page.locator(tab).click();
+        await openTab(page, tab);
         await quiet(700);
       }
     });

@@ -213,7 +213,7 @@
     /* available: se puede activar aquí (hay cuenta). enabled: este cofre ya la tiene. */
     setTotpState(available, enabled){
       this.btnVaultTotp.hidden = !available && !enabled;
-      this.btnVaultTotp.textContent = enabled ? 'Verificación en dos pasos activada' : 'Activar verificación en dos pasos';
+      this.btnVaultTotp.querySelector('.dd-text').textContent = enabled ? 'Verificación en dos pasos activada' : 'Activar verificación en dos pasos';
     },
 
     /* setup: {secret, uri} para activarla; sin setup, el diálogo es el de desactivarla o pedir

@@ -1,5 +1,5 @@
 /* Menús «…»: el de la barra de Tareas (seleccionar, archivados, campos, automatizaciones y botones de
-   los plugins) y el de la ficha de una tarea (duplicar, archivar…). Cada opción conserva su botón y su
+   los plugins), el de Contraseñas (contraseña maestra y dos pasos) y el de la ficha de una tarea (duplicar, archivar…). Cada opción conserva su botón y su
    id, así que quien la atiende escucha su clic como siempre; aquí solo se abre, se coloca y se cierra.
    Al final, «Más» de la barra lateral. */
 (function(){
@@ -78,6 +78,7 @@
   const $ = (id) => document.getElementById(id);
   menuOf($('btnTasksMore'), $('tasksMenu'));
   menuOf($('btnTvMore'), $('tvMenu'));
+  menuOf($('btnVaultMore'), $('vaultMenu'));
 
   /* «Más» de la barra lateral: plugins, copia de seguridad y ajustes, a un clic. */
   const more = $('tabMore');

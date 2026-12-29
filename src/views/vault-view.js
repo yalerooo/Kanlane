@@ -63,6 +63,7 @@
     constructor(){
       /* Bloqueo */
       this.lockScreen = $('vaultLockScreen');
+      Workhub.views.halftone.attach($('vaultDots'));
       this.lockTitle = $('lockTitle');
       this.lockDesc = $('lockDesc');
       this.lockError = $('lockError');
@@ -147,7 +148,6 @@
       this.hint = $('vaultHint');
       this.live = $('vaultLive');
       this.meta = $('vaultMeta');
-      this.foot = $('vaultFoot');
       this.btnNew = $('btnNewVault');
       this.btnLock = $('btnLock');
       this.grid = $('vaultGrid');
@@ -238,7 +238,7 @@
       });
     }
 
-    /* handlers: {client(nombre|null), create(), open(id), toggle(id), copy(id, button)} */
+    /* handlers: {client(nombre|null), create(tipo), open(id), toggle(id), copy(id, button)} */
     bindGrid(handlers){
       this.grid.addEventListener('click', (ev) => {
         const user = closest(ev.target, 'button[data-user]');
@@ -251,6 +251,7 @@
           switch(btn.getAttribute('data-action')){
             case 'back': handlers.client(null); break;
             case 'new': handlers.create(); break;
+            case 'new-type': handlers.create(btn.getAttribute('data-type')); break;
             case 'toggle': handlers.toggle(id); break;
             case 'copy': handlers.copy(id, btn); break;
             case 'open': if(!consumeDragClick(closest(btn, '.vault-card'))) handlers.open(id); break;
@@ -342,9 +343,8 @@
       this.grid.hidden = false;
       this.dock.hidden = !all.length;
       this.btnClear.hidden = !this.search.value;
-      this.foot.hidden = page || !!query;
-      /* En la página de un cliente, la acción principal es la suya. */
-      this.btnNew.hidden = page;
+      /* En la página de un cliente y sin nada guardado, la acción principal está dentro. */
+      this.btnNew.hidden = page || (!query && !all.length);
       const clients = new Set(all.map((v) => v.cliente).filter(Boolean)).size;
       this.meta.textContent = !all.length ? '' : t(plural(all.length, 'credencial', 'credenciales')) + (titled && clients ? ', ' + t(plural(clients, 'cliente', 'clientes')) : '');
 
@@ -417,12 +417,12 @@
       Object.keys(TYPE_SECTIONS).forEach((k) => { $(TYPE_SECTIONS[k]).hidden = k !== tipo; });
     }
 
-    openNew(clientNames, defaultCliente){
+    openNew(clientNames, defaultCliente, tipo){
       this.form.reset();
       this.f.vId.value = '';
       this.formTitle.textContent = 'Nueva credencial';
       this.formError.hidden = true;
-      this.tipo.value = 'correo';
+      this.tipo.value = tipo || 'correo';
       this._toggleTypeFields();
       this.cliente.reset(clientNames, defaultCliente);
       this.btnDelete.hidden = true;
@@ -557,9 +557,19 @@
       (items.length ? cards(items, {drag:true}) : '<p class="cl-nothing">' + esc(t('Todavía no hay contraseñas de este cliente.')) + '</p>');
   }
 
+  /* Sin nada guardado: un panel que lo explica y otro por cada tipo, que abre el formulario ya en él. */
+  const STARTERS = [
+    ['correo', 'Correo', 'Cuentas y su acceso web'],
+    ['usuario', 'Usuario y web', 'Paneles, tiendas y aplicaciones'],
+    ['servidor', 'Servidor', 'Dirección y usuario'],
+    ['rdp', 'Escritorio remoto', 'Equipos con Windows'],
+    ['vpn', 'VPN', 'Acceso a la red']
+  ];
   function emptyHtml(text){
-    return '<div class="cl-empty">' + Workhub.views.sumi.svg({mood:'dormido', size:84, cls:'is-sleep'}) +
-      '<h2>' + esc(t('Aún no hay contraseñas')) + '</h2><p>' + esc(text) + '</p>' + NEW_BUTTON() + '</div>';
+    return '<div class="vault-start"><div class="cl-empty">' + Workhub.views.sumi.svg({mood:'dormido', size:84, cls:'is-sleep'}) +
+      '<h2>' + esc(t('Aún no hay contraseñas')) + '</h2><p>' + esc(text) + '</p>' + NEW_BUTTON() + '</div>' +
+      STARTERS.map(([tipo, name, hint]) => '<button type="button" class="vault-starter" data-action="new-type" data-type="' + tipo + '">' +
+        '<i aria-hidden="true">' + iconSpan(TYPE_ICON[tipo]) + '</i><b>' + esc(t(name)) + '</b><span>' + esc(t(hint)) + '</span></button>').join('') + '</div>';
   }
 
   /* Una credencial: su tipo (o su cliente, al buscar), su nombre, su usuario y su dirección, que se

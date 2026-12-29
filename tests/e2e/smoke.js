@@ -123,6 +123,7 @@ async function newProject(page, name){
     assert.equal(await page.locator('#vaultWeakNote').isVisible(), false);
 
     /* Cambiar la contraseña maestra: aplica las reglas nuevas y la anterior deja de valer. */
+    await page.locator('#btnVaultMore').click();
     await page.locator('#btnVaultPass').click();
     await page.locator('#dlgVaultPass').waitFor({state:'visible'});
     await page.locator('#vpCurrent').fill('prueba-segura-123');
@@ -361,9 +362,18 @@ async function newProject(page, name){
       await page.locator('#dlg').waitFor({state:'hidden'});
       await page.locator('#dlgTaskView').waitFor({state:'visible'});
     }
-    /* Un clic fuera de los paneles la cierra. */
+    /* Un clic fuera de los paneles la cierra, también con la animación en marcha (taskSheet repite el clic). */
     await page.mouse.click(20, 400);
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
+    /* Un doble clic en la tarjeta abre la ficha, sin pulsar nada de ella. */
+    await page.waitForFunction(() => !document.querySelector('[data-vt]'));
+    await page.locator('.card').filter({hasText:'Vence hoy'}).dblclick();
+    await page.locator('#dlgTaskView').waitFor({state:'visible'});
+    await page.waitForFunction(() => !document.querySelector('[data-vt]'));
+    assert.equal(await page.locator('#dlg').isVisible(), false);
+    await page.keyboard.press('Escape');
+    await page.locator('#dlgTaskView').waitFor({state:'hidden'});
+    await page.waitForFunction(() => !document.querySelector('[data-vt]'));
     /* Al crear, los detalles salen con «Más opciones». */
     await page.locator('#btnNew').click();
     assert.equal(await page.locator('#fUbicacion').isVisible(), false);

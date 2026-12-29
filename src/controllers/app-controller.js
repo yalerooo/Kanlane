@@ -188,6 +188,7 @@
     rememberProject(p){
       const data = {id:p.id, nombre:p.nombre};
       if(M.ProjectTemplates.cleanColor(p.color) !== null) data.color = p.color;
+      if(M.ProjectLogo.clean(p.logo)) data.logo = p.logo;
       /* Tipo y etapas, para pintar bien el tablero antes de que llegue la lista. */
       if(p.tipo) data.tipo = p.tipo;
       if(Array.isArray(p.stages)) data.stages = p.stages;

@@ -90,6 +90,7 @@
     if(Array.isArray(data.stages)) data.stages = data.stages.slice(0, MAX_STAGES);
     if(Array.isArray(data.labels)) data.labels = data.labels.slice(0, MAX_LABELS);
     if(Array.isArray(data.customFields)) data.customFields = data.customFields.slice(0, 50);
+    if(typeof data.logo !== 'string' || data.logo.length > 60000) delete data.logo;
     return data;
   }
 

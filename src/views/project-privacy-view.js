@@ -6,14 +6,20 @@
   const {paintMeter, keyPanel} = Workhub.views.shared.privacy;
   const $ = (id) => document.getElementById(id);
 
-  function card(key, selected, disabled, name, texts, chips){
+  function card(key, selected, disabled, name, text){
     return '<button type="button" class="type-option' + (selected ? ' is-selected' : '') + (disabled ? ' is-disabled' : '') + '" role="radio" aria-checked="' + selected + '"' +
       (disabled ? ' aria-disabled="true"' : '') + ' data-privacy="' + key + '">' +
-      '<span class="type-radio" aria-hidden="true"></span>' +
-      '<span class="type-body"><span class="type-name">' + esc(name) + '</span>' +
-      texts.map((t) => '<span class="type-desc">' + esc(t) + '</span>').join('') +
-      '<span class="type-chips">' + chips.map((c) => '<span class="type-chip is-plain">' + esc(c) + '</span>').join('') + '</span></span></button>';
+      '<span class="type-name">' + esc(name) + '</span><span class="type-desc">' + esc(text) + '</span></button>';
   }
+
+  /* Lo que hay que saber de la opción elegida: se lee una cada vez. */
+  const MORE = {
+    A:['Las credenciales del cofre se cifran con tu contraseña maestra. El resto del proyecto (tareas, notas, clientes, contactos, reuniones e imágenes) se guarda sin cifrado de extremo a extremo: Kanlane podría leerlo. Si olvidas una contraseña, no pierdes el proyecto.'],
+    B:['Todo el contenido del proyecto se cifra en tu navegador con una contraseña que solo tú conoces. Kanlane no la tiene y no puede leer el contenido. Si pierdes la contraseña y la clave de recuperación, el proyecto no se puede recuperar.',
+      'No se cifran el nombre y el logo del proyecto, las columnas, las etiquetas, las fechas ni el estado de las tareas. No se puede sincronizar con GitHub.'],
+    C:['Cifrado sin contraseña extra: Kanlane guarda la clave en su servidor y se la da a tu cuenta al entrar. Es lo más cómodo y protege si alguien copia la base de datos, pero Kanlane podría técnicamente descifrar el proyecto.',
+      'No se cifran el nombre y el logo del proyecto, las columnas, las etiquetas, las fechas ni el estado de las tareas. Por ahora no se puede compartir con un equipo ni sincronizar con GitHub.']
+  };
 
   Object.assign(Workhub.views.ProjectView.prototype, {
     initPrivacy(){
@@ -29,6 +35,7 @@
       this.encPass2 = $('pEncPass2');
       this.encMeter = $('pEncMeter');
       this.encTrusted = $('pEncTrusted');
+      this.privacyMore = $('pPrivacyMore');
       this.privacyInfo = $('pPrivacyInfo');
       this.privacyText = $('pPrivacyText');
       this.privacyActions = $('pPrivacyActions');
@@ -91,6 +98,8 @@
 
     _resetPrivacy(){
       this.step = 1;
+      this.hero.inert = false;
+      this.dlg.classList.remove('is-later');
       this.privacy = 'A';
       this.pending = null;
       this.encPass.value = '';
@@ -145,8 +154,12 @@
     _goStep(n){
       this.step = n;
       this.steps.forEach((el, i) => { el.hidden = i !== n - 1; });
+      /* El nombre y el color se quedan a la vista, pero se cambian en el primer paso. */
+      this.hero.inert = n !== 1;
+      this.dlg.classList.toggle('is-later', n !== 1);
+      this.dlg.querySelector('.ps-scroll').scrollTop = 0;
       this.error.hidden = true;
-      this.lead.hidden = n !== 1;
+      this.lead.hidden = n !== 1 || !this.onboarding;
       if(n !== 1) this.invitesBox.hidden = true;
       if(n === 1) this._renderTypes();
       if(n === 2) this._renderPrivacy();
@@ -186,20 +199,12 @@
       const gh = !!(this.pending && this.pending.github);
       const b = this.privacy === 'B' && !gh;
       const c = this.privacy === 'C' && !gh && this.managedOn;
+      const noGh = 'No disponible con «Desde GitHub»: lo que se sincroniza tiene que llegar a GitHub sin cifrar.';
       this.privacyEl.innerHTML =
-        card('A', !b && !c, false, 'Solo contraseñas',
-          ['Las credenciales del cofre se cifran con tu contraseña maestra. El resto del proyecto (tareas, notas, clientes, contactos, reuniones e imágenes) se guarda sin cifrado de extremo a extremo: Kanlane podría leerlo. Si olvidas una contraseña, no pierdes el proyecto.'],
-          ['Compatible con GitHub', 'Sin contraseña extra']) +
-        card('B', b, gh, 'Cifrado total',
-          gh ? ['No disponible con «Desde GitHub»: lo que se sincroniza tiene que llegar a GitHub sin cifrar.']
-            : ['Todo el contenido del proyecto se cifra en tu navegador con una contraseña que solo tú conoces. Kanlane no la tiene y no puede leer el contenido. Si pierdes la contraseña y la clave de recuperación, el proyecto no se puede recuperar.',
-              'No se cifran el nombre del proyecto, las columnas, las etiquetas, las fechas ni el estado de las tareas.'],
-          ['Contraseña del proyecto', 'Sin GitHub']) +
-        card('C', c, gh || !this.managedOn, 'Gestionado por Kanlane',
-          gh ? ['No disponible con «Desde GitHub»: lo que se sincroniza tiene que llegar a GitHub sin cifrar.']
-            : ['Cifrado sin contraseña extra: Kanlane guarda la clave en su servidor y se la da a tu cuenta al entrar. Es lo más cómodo y protege si alguien copia la base de datos, pero Kanlane podría técnicamente descifrar el proyecto.',
-              'No se cifran el nombre del proyecto, las columnas, las etiquetas, las fechas ni el estado de las tareas. Por ahora no se puede compartir con un equipo.'],
-          this.managedOn ? ['Sin contraseña extra', 'Sin GitHub'] : ['Próximamente']);
+        card('A', !b && !c, false, 'Solo contraseñas', 'Se cifra el cofre. El resto, no.') +
+        card('B', b, gh, 'Cifrado total', gh ? noGh : 'Con una contraseña que solo tú conoces.') +
+        card('C', c, gh || !this.managedOn, 'Gestionado por Kanlane', gh ? noGh : this.managedOn ? 'Cifrado. Sin contraseña extra.' : 'Próximamente');
+      this.privacyMore.innerHTML = MORE[b ? 'B' : c ? 'C' : 'A'].map((x) => '<p>' + esc(x) + '</p>').join('');
     }
   });
 })();

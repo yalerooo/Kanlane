@@ -128,7 +128,7 @@
         if(target === NEW){
           const fields = Object.assign(PT.fieldsFor(PT.CUSTOM_TYPE, stages, false), {github:cfg});
           const nombre = (opts.name || '').trim().slice(0, 60) || String(proj.title).slice(0, 60);
-          return this.app.controllers.projects.createAndOpen(nombre, null, fields).then(() => false);
+          return this.app.controllers.projects.createAndOpen(nombre, opts.color, opts.logo ? Object.assign({logo:opts.logo}, fields) : fields).then(() => false);
         }
         /* Proyecto existente: sus columnas pasan a ser las de GitHub; todo en una sola escritura. */
         const current = this.projects.get(target) || {};

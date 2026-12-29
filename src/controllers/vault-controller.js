@@ -99,7 +99,6 @@
       });
       app.models.clients.on('change', () => {
         const names = app.clientNames();
-        this.view.setClientOptions(names);
         this.view.cliente.populate(names);
         this.render();
       });
@@ -142,25 +141,32 @@
       this.view.bindLock(() => this.lock());
 
       this.view.bindNew(() => this.openNew());
-      this.view.bindFilters(() => this.render());
+      /* Cliente abierto: null en la portada; '' es la ficha de lo que no tiene cliente. */
+      this.selected = null;
+      this.view.bindSearch(() => this.render());
       this.view.bindGrid({
+        client: (name) => this.select(name),
+        create: () => this.openNew(),
         open: (id) => this.openDetail(id),
         toggle: (id) => {
           if(!this.vault.find(id)) return;
           this.vault.toggleVisible(id).then(() => this.render()).catch(() => {
-            this.view.showGridMessage('No se pudo descifrar esta credencial.');
+            toast.error('No se pudo descifrar esta credencial.');
           });
         },
         copy: (id, btn) => this.copyPassword(id, btn)
       });
       this.view.bindReorder((draggedId, targetId) => {
-        this.vault.reorder(this.filtered(), draggedId, targetId);
+        this.vault.reorder(this.vault.filter('', this.grouped() ? this.selected : undefined), draggedId, targetId);
       });
 
       this.view.bindDetail({
         toggle: (id) => {
           if(!this.vault.find(id)) return;
-          this.vault.toggleVisible(id).then(() => this.view.renderDetailSecret(id, this.vault)).catch(() => {});
+          this.vault.toggleVisible(id).then(() => {
+            this.view.renderDetailSecret(id, this.vault);
+            this.render();
+          }).catch(() => {});
         },
         copy: (id, btn) => this.copyPassword(id, btn),
         copyNotes: (id, btn) => this.copyNotes(id, btn),
@@ -201,6 +207,8 @@
       this.awaitingRecoveryConfirm = false;
       this.weak = false;
       this.view.clearRecoveryKey();
+      this.selected = null;
+      this.view.clear();
       this.returnTaskId = null;
       this.view.clearPasswords();
       this.view.showScreen('lock');
@@ -550,25 +558,42 @@
       this.weak = false;
       this.view.clearRecoveryKey();
       this.view.clearPasswords();
+      this.selected = null;
+      this.view.clear();
       this.view.showScreen('lock');
       this.setLockMode(this.vault.metaState);
     }
 
     /* ---------- Credenciales ---------- */
 
-    filtered(){
-      const f = this.view.filters();
-      return this.vault.filter(f.query, f.tipo, f.cliente);
+    /* En un proyecto sin clientes no hay nada que agrupar: el mosaico es de credenciales. */
+    grouped(){ return Workhub.clientsEnabled !== false; }
+
+    /* Abre un cliente ('' son las credenciales sin cliente) o, con null, vuelve a la portada. */
+    select(name){
+      const change = () => {
+        this.selected = name;
+        this.view.clearSearch();
+        this.render();
+      };
+      if(!this.vault.unlocked){ this.selected = name; return; }
+      this.view.morph(name === null ? this.selected : name, change);
     }
 
     render(){
       if(!this.vault.unlocked) return;
-      this.view.render(this.filtered(), this.vault.items.length > 0, this.vault);
+      const open = this.selected;
+      /* El cliente abierto ya no existe (borrado o con otro nombre) y no le queda nada: a la portada. */
+      if(open !== null && (!this.grouped() || (!this.vault.items.some((v) => (v.cliente || '') === open) && (!open || !this.app.clientNames().includes(open))))) this.selected = null;
+      this.view.render(this.vault, this.selected);
     }
 
     copyPassword(id, btn){
-      if(!this.vault.find(id)) return;
-      this.vault.reveal(id).then((data) => this.view.copy(btn, data.password)).catch(() => {});
+      const entry = this.vault.find(id);
+      if(!entry) return;
+      this.vault.reveal(id).then((data) => this.view.copy(btn, data.password, VaultModel.titleFor(entry))).catch(() => {
+        toast.error('No se pudo descifrar esta credencial.');
+      });
     }
 
     /* Las notas van cifradas con la contraseña: se copian con el mismo cuidado. */
@@ -583,7 +608,7 @@
     }
 
     openNew(presetCliente){
-      this.view.openNew(this.app.clientNames(), presetCliente || this.vault.lastClient());
+      this.view.openNew(this.app.clientNames(), presetCliente || this.selected || this.vault.lastClient());
     }
 
     openEdit(id){

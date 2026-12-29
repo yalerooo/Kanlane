@@ -62,7 +62,7 @@ async function ready(){
     const clip = () => page.evaluate(() => navigator.clipboard.readText());
     const minute = () => page.clock.fastForward(61000);
 
-    /* Copiar la contraseña desde la tabla: está en el portapapeles y, al minuto, ya no. */
+    /* Copiar la contraseña desde su ficha del mosaico: está en el portapapeles y, al minuto, ya no. */
     await row.locator('[data-action="copy"]').click();
     await page.waitForFunction(() => navigator.clipboard.readText().then((t) => t === 's3creta-de-prueba'));
     await page.locator('.toast').filter({hasText:'Se borrará del portapapeles en 1 minuto'}).waitFor();
@@ -73,7 +73,7 @@ async function ready(){
     await page.locator('.toast').filter({hasText:'Contraseña borrada del portapapeles'}).waitFor();
 
     /* Ficha: cada dato tiene su botón de copiar, y esos no se borran. */
-    await row.locator('.v-name').click();
+    await row.locator('.cl-tile-name').click();
     const view = page.locator('#dlgVaultView');
     await view.waitFor({state:'visible'});
     assert.deepEqual(await view.locator('#vvFields .view-copy').evaluateAll((list) => list.map((b) => b.getAttribute('aria-label'))), ['Copiar usuario', 'Copiar web']);

@@ -55,15 +55,15 @@
 
   /* Copia una contraseña (o las notas cifradas de una): como copyWithFeedback, y pasado un minuto
      se borra del portapapeles. Copiar otra cosa desde Kanlane, o copiar o cortar texto de la
-     página, cancela el borrado: lo que hay ya no es la contraseña. */
-  function copySecret(btn, text){
+     página, cancela el borrado: lo que hay ya no es la contraseña. notice: otro texto para el aviso. */
+  function copySecret(btn, text, notice){
     if(!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve();
     forgetSecret();
     return navigator.clipboard.writeText(text || '').then(() => {
       flashLabel(btn, 'Copiado');
       if(!text) return;
       secret = {text:text, onFocus:null, timer:setTimeout(wipeSecret, SECRET_MS)};
-      if(Workhub.views.toast) Workhub.views.toast.success('Copiada. Se borrará del portapapeles en 1 minuto.', {important:true});
+      if(Workhub.views.toast) Workhub.views.toast.success(notice || 'Copiada. Se borrará del portapapeles en 1 minuto.', {important:true});
     }).catch(() => {});
   }
   document.addEventListener('copy', forgetSecret);

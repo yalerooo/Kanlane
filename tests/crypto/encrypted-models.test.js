@@ -22,7 +22,7 @@ const Workhub = {
 };
 ['src/core/emitter.js', 'src/utils/pool.js', 'src/services/crypto.js', 'src/services/project-crypto.js',
   'src/models/enc-schema.js', 'src/models/project-cipher.js', 'src/models/collection-model.js',
-  'src/models/project-templates.js', 'src/models/vault-model.js', 'src/models/project-model.js', 'src/models/plugin-model.js'
+  'src/models/project-templates.js', 'src/models/client-model.js', 'src/models/vault-model.js', 'src/models/project-model.js', 'src/models/plugin-model.js'
 ].forEach((rel) => new Function('Workhub', 'window', 'crypto', read(rel))(Workhub, {crypto:globalThis.crypto}, globalThis.crypto));
 
 const PC = Workhub.services.projectCrypto;
@@ -168,12 +168,12 @@ function accountDb(uid){
     await vault.saveEntry(null, {tipo:'vpn', cliente:'UNIA', label:'VPN', usuario:'ana'}, {password:'p', notas:''});
     await settle(vault);
     const e1 = db.raw('vault', id).e;
-    const list = vault.filter('', '', '');
+    const list = vault.filter('');
     vault.reorder(list, list[1].id, list[0].id);
     await settle(vault);
     assert.equal(db.raw('vault', id).e, e1, 'reordenar no reescribe el blob');
-    assert.equal(vault.filter('', '', '')[0].id, list[1].id);
-    assert.equal(vault.filter('vpn', '', '').length, 1, 'la búsqueda usa el contenido descifrado');
+    assert.equal(vault.filter('')[0].id, list[1].id);
+    assert.equal(vault.filter('vpn').length, 1, 'la búsqueda usa el contenido descifrado');
     await assert.rejects(vault.unlockLegacy('x'), /legacy-in-encrypted/);
     vault.disconnect();
     ok('cofre: editar, reordenar y buscar en un proyecto cifrado; sin migración de cofres antiguos');

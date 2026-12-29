@@ -59,9 +59,9 @@
         return;
       }
       if(mod || ev.altKey || isTyping(ev.target) || document.querySelector('dialog[open]')) return;
-      /* En el mosaico de clientes basta con escribir: la tecla ya va al buscador. */
-      if(this.currentView() === 'clients' && ev.key.length === 1 && /[\p{L}\p{N}+]/u.test(ev.key)){
-        const box = document.getElementById(SEARCH_INPUTS.clients);
+      /* En los mosaicos (clientes y contraseñas) basta con escribir: la tecla ya va al buscador. */
+      if((this.currentView() === 'clients' || this.currentView() === 'vault') && ev.key.length === 1 && /[\p{L}\p{N}+]/u.test(ev.key)){
+        const box = document.getElementById(SEARCH_INPUTS[this.currentView()]);
         if(box.offsetParent){ box.focus({preventScroll:true}); return; }
       }
       if(ev.key === 'n' || ev.key === 'N'){

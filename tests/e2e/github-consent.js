@@ -9,9 +9,9 @@ const {spawn} = require('node:child_process');
 const {chromium} = require('playwright');
 
 const root = path.resolve(__dirname, '../..');
-const port = 58641;
+const port = 28641;
 const url = 'http://localhost:' + port + '/app/';
-const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:'ignore'});
+const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:['ignore', 'ignore', 'inherit']});
 const chrome = process.env.CHROME_PATH || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'

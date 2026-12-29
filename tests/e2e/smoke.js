@@ -7,9 +7,9 @@ const {spawn} = require('node:child_process');
 const {chromium} = require('playwright');
 
 const root = path.resolve(__dirname, '../..');
-const port = 58637;
+const port = 28637;
 const url = 'http://localhost:' + port + '/app/';
-const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:'ignore'});
+const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:['ignore', 'ignore', 'inherit']});
 const chrome = process.env.CHROME_PATH || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
@@ -52,6 +52,9 @@ async function newProject(page, name){
     await page.locator('#fTitle').fill('Primera tarea');
     await page.locator('#btnSave').click();
     await page.locator('.card').filter({hasText:'Primera tarea'}).waitFor();
+    /* La tarjeta ya está, pero el formulario tarda un instante en irse y se quedaría con la tecla. */
+    await page.locator('#dlg').waitFor({state:'hidden'});
+    await page.waitForFunction(() => !document.querySelector('[data-vt]'));
     const card = page.locator('.card').filter({hasText:'Primera tarea'});
     await card.focus();
     await card.press('Alt+ArrowRight');

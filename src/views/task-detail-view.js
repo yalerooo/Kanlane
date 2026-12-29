@@ -97,7 +97,8 @@
         this.btnClose.click();
       });
       /* Cerrada por otra vía (cambio de proyecto): no dejar la salida a medias. */
-      this.dlg.addEventListener('close', () => this._endClosing());
+      /* Este aviso llega con retraso: si la ficha ya se ha vuelto a abrir, no debe deshacer su salida. */
+      this.dlg.addEventListener('close', () => { if(!this.dlg.open) this._endClosing(); });
       sheet.closeOutside(this.dlg, () => this.btnClose.click());
     }
     bindComment(handler){

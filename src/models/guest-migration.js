@@ -172,7 +172,13 @@
     };
 
     const copyCollection = (src, dst, name) => src.collection(name).get().then((snap) =>
-      pool.run(snap.docs, LIMIT, (d) => put(dst.collection(name).doc(d.id), d.data() || {})));
+      pool.run(snap.docs, LIMIT, (d) => {
+        const ref = dst.collection(name).doc(d.id);
+        const data = d.data() || {};
+        if(name !== 'clients') return put(ref, data);
+        /* Un cliente llega aunque las reglas publicadas aún no admitan su web, correo y teléfono. */
+        return put({set:(x) => Workhub.models.ClientModel.writeTolerant(x, (y) => ref.set(y))}, data);
+      }));
 
     const copyTask = (src, dst, d) => {
       const target = dst.collection('tasks').doc(d.id);

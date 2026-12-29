@@ -440,6 +440,14 @@ async function t(name, fn){
     await assertFails(pa.collection('meetings').doc('r3').set(m('10')));
     await assertFails(pa.collection('meetings').doc('r4').set(m(Array(21).fill(10))));
   });
+  await t('web, correo y teléfono de un cliente, con su tamaño', async () => {
+    const c = (extra) => Object.assign({nombre: 'Acme', color: 3, createdAt: 1}, extra);
+    await assertSucceeds(pa.collection('clients').doc('w1').set(c({web: 'acme.es', email: 'hola@acme.es', telefono: '944 120 000'})));
+    await assertSucceeds(pa.collection('clients').doc('w1').update({web: '', email: '', telefono: ''}));
+    await assertFails(pa.collection('clients').doc('w2').set(c({web: 'x'.repeat(301)})));
+    await assertFails(pa.collection('clients').doc('w2').set(c({telefono: 944})));
+    await assertFails(pa.collection('clients').doc('w2').set(c({direccion: 'Calle Mayor'})));
+  });
   await t('cliente en claro en un proyecto cifrado se rechaza', () => assertFails(pb.collection('clients').doc('k2').set({nombre: 'Acme'})));
   await t('contacto en claro en un proyecto cifrado se rechaza', () => assertFails(pb.collection('contacts').doc('k2').set({nombre: 'Ana', email: 'a@x.com'})));
   await t('credencial sellada con la contraseña en cipherV2', () => assertSucceeds(pb.collection('vault').doc('v1').set(sealed({order: 1, ivV2: 'iv', cipherV2: 'cipher'}))));

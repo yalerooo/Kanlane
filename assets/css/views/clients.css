@@ -1,277 +1,140 @@
 /* ---------- Clientes y contactos ----------
-   Portada: una rejilla de tarjetas, una por cliente, como las del tablero, con lo que tiene
-   pendiente, su próxima reunión y sus personas.
-   Perfil: al abrir un cliente ocupa toda la página: quién es, sus acciones y las pestañas;
-   debajo, cada bloque en su recuadro. El color del cliente solo va en su cuadrado de iniciales.
-   Diálogos: el de cliente (nuevo o editar) y el de ver un contacto. */
+   Portada: mosaico de fichas planas (sin sombra), cada una con un velo del color de su cliente, y el
+   buscador flotando abajo. Cliente: su ficha pasa a ser la cabecera de la página y debajo van sus
+   tareas por etapa. Diálogos: el de cliente (nuevo o editar) y el de ver un contacto.
+   --cl es el color del cliente; --k, el fondo de su ficha. */
+.cl-tile,.cl-hero{--cl:var(--cc, hsl(var(--h) 62% var(--chip-dot-l)));--k:color-mix(in srgb, var(--cl) 13%, var(--bg));--pill:color-mix(in srgb, var(--surface-solid) 74%, transparent);color:color-mix(in srgb, var(--ink) 80%, var(--k));background:var(--k);border:1px solid color-mix(in srgb, var(--cl) 20%, transparent);border-radius:26px;}
+:root[data-theme="dark"] :is(.cl-tile,.cl-hero){--pill:rgba(255,255,255,.11);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.cl-tile,.cl-hero){--pill:rgba(255,255,255,.11);}}
+.crm{container-type:inline-size;}
+.crm mark{padding:0 1px;border-radius:3px;color:inherit;background:color-mix(in srgb, #F5B301 38%, transparent);}
+.cl-late{color:var(--late);}
+.cl-today{color:var(--today);}
+/* La sección llena el alto de la ventana: así el buscador queda abajo aunque haya pocas fichas. */
+#viewClients:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 84px);}
 
-/* Filtros (los mismos chips que el tablero), con su cifra. */
-#crmSubbar[hidden]{display:none;}
-#crmFilters .chip em{margin-left:6px;font-style:normal;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.6;}
-#crmFilters .chip:disabled{opacity:.45;cursor:default;}
-#crmFilters .chip:disabled:hover{background:transparent;color:inherit;}
-.crm mark{background:var(--surface-3);color:inherit;border-radius:3px;padding:0 1px;}
-.crm-hint{margin-top:16px;}
+/* ---------- Mosaico ---------- */
+.cl-mosaic{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 258px), 1fr));gap:14px;margin:0;padding:6px 0 0;list-style:none;}
+.cl-results + .cl-results{margin-top:26px;}
+.cl-results h2{margin:4px 0 6px 4px;font-size:14px;font-weight:600;color:var(--ink);}
+.cl-tile{position:relative;display:flex;flex-direction:column;min-height:226px;padding:20px;font-size:13.5px;line-height:1.5;transition:background .15s ease;}
+.cl-tile.is-orphans{--cl:var(--ink-faint);--k:color-mix(in srgb, var(--ink) 4%, var(--bg));border-color:var(--line-strong);}
+.cl-tile:not(.is-orphans):hover,.cl-tile:not(.is-orphans):focus-within{--k:color-mix(in srgb, var(--cl) 19%, var(--bg));}
+.cl-tile-name,.cl-tile-title{margin:0;padding:0;font:inherit;font-size:21.5px;font-weight:620;line-height:1.15;letter-spacing:-0.038em;text-align:left;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);background:none;border:0;}
+.cl-tile-name{cursor:pointer;}
+/* Toda la ficha se puede pulsar; lo que lleva dentro queda por encima. */
+.cl-tile-name::after{content:"";position:absolute;inset:0;border-radius:inherit;}
+.cl-tile:has(.cl-tile-name:focus-visible){outline:2.5px solid var(--accent-solid);outline-offset:2px;}
+.cl-tile-name:focus-visible{outline:none;}
+.cl-tile-info{display:grid;justify-items:start;margin-top:10px;}
+.cl-tile-info > *{position:relative;z-index:1;max-width:100%;margin:0;padding:2px 0;overflow-wrap:anywhere;}
+.cl-tile-info > p{z-index:auto;}
+.cl-contact{color:inherit;text-decoration:none;}
+.cl-contact:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.cl-tile-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:16px;pointer-events:none;}
+.cl-tile-people button{position:relative;z-index:1;pointer-events:auto;max-width:100%;min-height:32px;padding:4px 12px;font:inherit;font-size:13px;text-align:left;overflow-wrap:anywhere;color:var(--ink);background:var(--pill);border:0;border-radius:16px;cursor:pointer;}
+.cl-tile-people button:hover{background:var(--surface-solid);}
+.cl-tile.is-person{min-height:0;}
+.cl-tile-who{display:flex;align-items:center;gap:13px;min-width:0;}
+.cl-tile-who > div{min-width:0;}
+.cl-tile-who p{margin:0;overflow-wrap:anywhere;}
+.is-person .cl-tile-name{font-size:18.5px;}
+.cl-face{display:grid;place-items:center;flex:none;width:48px;height:48px;font-size:15px;font-weight:650;color:var(--ink);background:var(--pill);border-radius:50%;}
+.cl-nothing{padding:64px 16px;text-align:center;font-size:15px;color:var(--ink-soft);}
+.cl-nothing p{margin:0 0 16px;overflow-wrap:anywhere;}
+.crm :is(.cl-tile-people button,.cl-link,.cl-contact,.cl-back,.cl-person-name,.cl-task):focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
+.cl-contact:focus-visible,.cl-person-name:focus-visible{border-radius:3px;}
 
-/* ---------- Portada: las tarjetas ---------- */
-.cl-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));gap:12px;}
-.cl-grid[hidden]{display:none;}
-.cl-card{
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-  min-height:148px;
-  padding:0;
-  font-family:inherit;
-  font-size:13px;
-  text-align:left;
-  color:var(--ink);
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  overflow:hidden;
-  cursor:pointer;
-}
-.cl-card:hover{border-color:var(--line-strong);background:var(--hover);}
-.cl-card:focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
-.cl-card-head{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 14px 0;}
-.cl-card .avatar.is-square{width:36px;height:36px;font-size:12.5px;}
-.cl-card .avatar.is-lock{background:var(--surface-2);}
-.cl-card-title{display:flex;flex-direction:column;min-width:0;line-height:1.35;}
-.cl-card-title strong{font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-card-title small{font-size:12.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-card-work{display:flex;align-items:center;gap:10px;flex:1;min-height:24px;padding:10px 14px;font-variant-numeric:tabular-nums;}
-.cl-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:7px 14px;border-top:1px solid var(--line);}
-.cl-card-next{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;color:var(--ink-soft);}
-.cl-card-next span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-card-next svg{flex:none;color:var(--ink-faint);}
-.cl-card .is-muted{color:var(--ink-faint);}
-/* Sus personas, apiladas y en gris: el color es del cliente. */
-.cl-stack{display:flex;flex:none;padding-left:6px;}
-.cl-stack .avatar{width:26px;height:26px;margin-left:-6px;font-size:10px;color:var(--ink-soft);background:color-mix(in srgb, var(--ink) 9%, var(--surface-solid));box-shadow:0 0 0 2px var(--surface-solid);}
-/* «Nuevo cliente»: la última tarjeta. */
-.cl-card.is-add{flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink-soft);background:transparent;border:1px dashed var(--line-strong);}
-.cl-card.is-add:hover{color:var(--ink);background:var(--hover);}
+/* ---------- Buscador flotante ---------- */
+.cl-dock{position:sticky;bottom:20px;z-index:20;display:flex;align-items:center;gap:13px;width:min(600px, 100%);height:60px;margin:auto auto 8px;padding:0 10px 0 20px;color:var(--ink-soft);background:color-mix(in srgb, var(--bg) 76%, transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid color-mix(in srgb, var(--ink) 48%, var(--bg));border-radius:22px;box-shadow:var(--shadow-pop);}
+.crm + .cl-dock{margin-top:auto;}
+#crm{padding-bottom:28px;}
+.cl-dock[hidden]{display:none;}
+.cl-dock svg{flex:none;}
+#clientsDock input,#clientsDock input:focus{flex:1;min-width:0;width:auto;height:100%;padding:0;font-size:16.5px;letter-spacing:-0.01em;color:var(--ink);background:none;border:0;outline:none;box-shadow:none;}
+#clientsDock input::placeholder{color:var(--ink-soft);opacity:1;}
+.cl-dock input::-webkit-search-cancel-button{display:none;}
+.cl-dock:focus-within{outline:2px solid var(--accent-solid);outline-offset:1px;}
+.cl-dock:has(.btn:focus-visible){outline:none;}
+/* Lo que se enfoca con el teclado no queda debajo del buscador ni de la barra de arriba. */
+html:has(#viewClients:not([hidden])){scroll-padding:84px 0 104px;}
+@media (prefers-reduced-transparency:reduce){.cl-dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;}}
 
-/* Sin ningún cliente todavía. */
-.cl-empty{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:72px 24px 56px;text-align:center;}
-/* Sin clientes: Sumi dormido, en la tinta del texto. */
+/* Sin ningún cliente todavía: Sumi dormido, en la tinta del texto. */
+.cl-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:72px 24px 56px;text-align:center;}
 .cl-empty .sumi{margin-bottom:6px;color:var(--ink);}
 .cl-empty h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.02em;}
 .cl-empty p{margin:0 0 12px;max-width:420px;font-size:13.5px;line-height:1.55;color:var(--ink-soft);}
 
-/* ---------- Perfil de un cliente ---------- */
-.cl-profile.is-in > *{animation:cl-in .32s cubic-bezier(.2,.7,.2,1) both;}
-.cl-profile.is-in > .cl-panel{animation-delay:.06s;}
-.cl-profile.is-tab > .cl-panel{animation:cl-in .22s cubic-bezier(.2,.7,.2,1) both;}
-@keyframes cl-in{from{opacity:0;transform:translateY(8px);}}
-@media (prefers-reduced-motion: reduce){.cl-profile.is-in > *,.cl-profile.is-tab > .cl-panel{animation:none;}}
-:root[data-motion="reduced"] .cl-profile.is-in > *,:root[data-motion="reduced"] .cl-profile.is-tab > .cl-panel{animation:none;}
-
-.cl-top{margin:0 0 10px;}
-.cl-back,.cl-link{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  height:30px;
-  padding:0 10px 0 6px;
-  font-family:inherit;
-  font-size:13px;
-  font-weight:500;
-  color:var(--ink-soft);
-  background:none;
-  border:none;
-  border-radius:9px;
-  cursor:pointer;
-}
-.cl-link{padding:0 8px;font-size:12.5px;}
-.cl-link svg{color:var(--ink-faint);}
-.cl-back:hover,.cl-link:hover{color:var(--ink);background:var(--hover);}
-.cl-back:focus-visible,.cl-link:focus-visible{outline:2px solid var(--accent-solid);outline-offset:1px;}
-
-/* Cabecera: el cliente, con su color, sus acciones y las pestañas. */
-.cl-hero{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--r-xl);
-  overflow:hidden;
-}
-.cl-hero-main{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  min-width:0;
-  padding:20px;
-}
-.cl-hero .avatar.is-square{width:44px;height:44px;border-radius:var(--r-lg);font-size:15px;}
-.cl-hero .avatar.is-lock{background:var(--surface-2);}
-.cl-hero-text{flex:1;min-width:0;}
-.cl-hero-text h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-0.022em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-hero-meta{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--ink-soft);}
-.cl-hero-note{margin:6px 0 0;font-size:13px;color:var(--ink-soft);}
-.cl-hero-actions{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
-.cl-hero-actions .btn-ghost{background:var(--surface-solid);}
-.cl-hero-actions .btn-ghost svg{color:var(--ink-faint);}
-
-/* Pestañas: la elegida, con su nombre en firme y una línea debajo. */
-.cl-tabs{display:flex;gap:4px;padding:0 18px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none;}
-.cl-tabs::-webkit-scrollbar{display:none;}
-.cl-tab{
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  flex:none;
-  height:46px;
-  padding:0 10px;
-  font-family:inherit;
-  font-size:13.5px;
-  font-weight:500;
-  color:var(--ink-soft);
-  background:none;
-  border:none;
-  cursor:pointer;
-  transition:color .12s ease;
-}
-.cl-tab:hover{color:var(--ink);}
-.cl-tab[aria-selected="true"]{color:var(--ink);font-weight:600;}
-.cl-tab[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent-solid);}
-.cl-tab:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-3px;border-radius:9px;}
-.cl-tab em,.cl-section-head h3 em,.cl-group h4 em{
-  display:grid;
-  place-items:center;
-  min-width:20px;
-  height:19px;
-  padding:0 6px;
-  border-radius:999px;
-  font-style:normal;
-  font-size:11.5px;
-  font-weight:550;
-  font-variant-numeric:tabular-nums;
-  color:var(--ink-soft);
-  background:var(--surface-2);
-}
-
-.cl-panel{margin-top:14px;}
-
-/* Los datos del cliente, en una línea: cada uno con su nombre encima. */
-.cl-metrics{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface);overflow:hidden;}
-.cl-metric{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  min-width:0;
-  margin:0;
-  padding:12px 18px 13px;
-  font-family:inherit;
-  font-size:13px;
-  line-height:1.4;
-  text-align:left;
-  color:var(--ink);
-  background:none;
-  border:0;
-  border-left:1px solid var(--line);
-}
-.cl-metric:first-child{border-left:0;}
-.cl-metric > *{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cl-metric small{font-size:12px;color:var(--ink-faint);}
-.cl-metric b{margin-top:2px;font-size:15px;font-weight:600;letter-spacing:-0.012em;font-variant-numeric:tabular-nums;}
-.cl-metric em{font-style:normal;font-size:12px;color:var(--ink-soft);}
-.cl-metric em.is-late{font-weight:500;color:var(--late);}
-.cl-metric.is-link{cursor:pointer;}
-.cl-metric.is-link:hover{background:var(--hover);}
-.cl-metric.is-link:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
-
+/* ---------- Un cliente ---------- */
+.cl-back,.cl-link{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0;font:inherit;font-size:13px;text-align:left;color:var(--ink-soft);background:none;border:0;border-radius:4px;cursor:pointer;}
+.cl-back{min-height:34px;margin:0 0 4px -4px;}
+.cl-back:hover,.cl-link:hover{color:var(--ink);}
+.cl-tile .cl-link,.cl-hero .cl-link{color:inherit;}
+.cl-tile .cl-link:hover,.cl-hero .cl-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.cl-hero{padding:24px;font-size:13.5px;}
+.cl-hero-top{display:flex;align-items:center;flex-wrap:wrap;gap:16px;}
+.cl-hero .avatar.is-square{width:60px;height:60px;font-size:19px;border-radius:19px;color:color-mix(in srgb, var(--cl) 38%, var(--ink));background:var(--pill);}
+.cl-hero h2{flex:1 1 220px;min-width:0;margin:0;font-size:38px;font-weight:640;line-height:1.08;letter-spacing:-0.05em;overflow-wrap:anywhere;color:var(--ink);}
+.cl-hero h2:focus{outline:none;}
+.cl-hero-actions{display:flex;flex:none;gap:8px;}
+.cl-hero-actions .btn-ghost{background:var(--pill);border-color:transparent;}
+.cl-hero-data{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 210px), 1fr));gap:20px 26px;margin-top:20px;padding-top:20px;border-top:1px solid color-mix(in srgb, var(--cl) 28%, transparent);}
+.cl-person{display:grid;justify-items:start;align-content:start;min-width:0;}
+.cl-person > *{max-width:100%;padding:2px 0;overflow-wrap:anywhere;}
+.cl-person p{margin:0;}
+.cl-hero-links{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:16px;}
+.cl-hero .cl-contact{color:var(--ink);}
+.cl-person-name{font:inherit;font-size:14.5px;font-weight:600;text-align:left;color:var(--ink);background:none;border:0;cursor:pointer;}
+.cl-person-name:hover{text-decoration:underline;text-underline-offset:3px;}
 /* Botones que añaden los plugins (solo se ve el bloque si hay alguno). */
-.crm-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
-.crm-shortcuts:not(:has(.ext-slot:not([hidden]))){display:none;}
+.cl-ext{margin-top:18px;}
+.cl-ext:not(:has(.ext-slot:not([hidden]))){display:none;}
 
-/* Bloques del perfil: cada uno en su tarjeta. */
-.cl-cols{display:grid;grid-template-columns:minmax(0, 1.55fr) minmax(0, 1fr);gap:14px;align-items:start;margin-top:14px;}
-.cl-col{display:flex;flex-direction:column;gap:14px;min-width:0;}
-.cl-section{
-  min-width:0;
-  padding:16px 18px 14px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--r-xl);
+.cl-lanes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px, 1fr);gap:14px;margin-top:14px;overflow-x:auto;}
+.cl-lane,.cl-meetings{min-width:0;padding:14px 12px;background:var(--lane);border:1px solid var(--line);border-radius:22px;}
+.cl-lane{min-height:190px;}
+.cl-meetings{margin-top:14px;}
+.cl-lane h3,.cl-meetings h3{display:flex;align-items:center;gap:8px;margin:2px 6px 11px;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+.cl-lane h3 em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums;color:var(--ink-faint);}
+.cl-ring{flex:none;width:10px;height:10px;border:2px solid var(--st);border-radius:50%;}
+.cl-task{display:block;width:100%;margin-bottom:7px;padding:11px 13px;font:inherit;font-size:13.5px;line-height:1.4;text-align:left;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-solid);border:1px solid var(--line);border-radius:14px;cursor:pointer;}
+.cl-task:hover{border-color:var(--line-strong);}
+.cl-task small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-soft);}
+.cl-task small.cl-late{color:var(--late);}
+.cl-task small.cl-today{color:var(--today);}
+.cl-task.is-past span{color:var(--ink-soft);}
+.cl-lane .cl-link,.cl-meetings .cl-link{margin:2px 6px;}
+.cl-none{margin:0 6px;font-size:13px;color:var(--ink-faint);}
+.cl-meetings-list{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 230px), 1fr));gap:0 7px;}
+
+/* La ficha del mosaico crece hasta ser la cabecera, y al volver encoge (ClientsView.morph). */
+::view-transition-group(cl-hero){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.85,.2,1);}
+::view-transition-old(cl-hero),::view-transition-new(cl-hero){height:100%;object-fit:cover;object-position:left top;overflow:clip;border-radius:26px;}
+
+/* Los avisos, por encima del buscador. */
+body:has(#viewClients:not([hidden]) > .cl-dock:not([hidden])) .toasts{bottom:92px;}
+
+@container (max-width:620px){
+  .cl-mosaic{gap:10px;}
+  .cl-tile{min-height:0;padding:18px;}
+  .cl-tile-info > a{padding:5px 0;}
+  .cl-tile-people button{min-height:36px;border-radius:18px;}
+  .cl-hero{padding:18px;}
+  .cl-hero h2{flex-basis:calc(100% - 80px);font-size:27px;}
+  .cl-hero .avatar.is-square{width:50px;height:50px;font-size:16px;border-radius:16px;}
+  .cl-hero-actions{flex-basis:100%;}
+  .cl-hero-actions .btn{flex:1;}
+  .cl-person > a,.cl-hero-links .cl-link{padding:5px 0;}
+  .cl-lanes{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0, 1fr);}
+  .cl-lane{min-height:0;}
 }
-.cl-panel > .cl-section + .cl-section{margin-top:14px;}
-.cl-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;margin-bottom:6px;}
-.cl-section-head h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);}
-.cl-section-actions{display:flex;align-items:center;gap:6px;margin-right:-6px;}
-.cl-group{margin-top:14px;}
-.cl-group:first-of-type{margin-top:6px;}
-.cl-group h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--ink-soft);}
-.cl-group h4 .agenda-ring{margin:0;flex:none;}
-
-/* Filas: tareas, reuniones y personas. */
-.cl-rows{display:flex;flex-direction:column;gap:1px;margin:0 -8px;}
-.cl-row{display:flex;align-items:center;gap:11px;min-height:42px;padding:5px 8px 5px 10px;border-radius:10px;font-size:13.5px;cursor:pointer;transition:background .1s ease;}
-.cl-row:hover{background:var(--hover);}
-.cl-row:focus-visible{outline:2px solid var(--accent-solid);outline-offset:-2px;}
-.cl-row .agenda-ring{margin:0;flex:none;}
-.cl-row-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-row-note{flex:none;font-size:12px;color:var(--ink-faint);white-space:nowrap;}
-.cl-row.is-meeting{min-height:50px;padding-left:8px;}
-.cl-rows.is-past .cl-row{color:var(--ink-soft);}
-/* El día de la reunión, en un bloque: número y mes. */
-.cl-day{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:40px;border-radius:10px;line-height:1;color:var(--ink);background:var(--surface-2);}
-.cl-day b{font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;}
-.cl-day small{margin-top:3px;font-size:9.5px;font-weight:550;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);}
-.cl-day.is-today{color:var(--today);background:var(--today-bg);}
-.cl-day.is-today small{color:inherit;}
-.cl-row.is-person{min-height:52px;padding-left:8px;}
-.cl-row.is-person .avatar{width:36px;height:36px;}
-.cl-row-two{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35;}
-.cl-row-two strong{font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-row-two small{font-size:12px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-/* Escribir o llamar sin abrir la ficha. */
-.cl-quick{width:30px;height:30px;border-radius:9px;color:var(--ink-faint);text-decoration:none;}
-.cl-quick:hover{color:var(--ink);background:var(--surface-3);}
-
-/* Bloque vacío: qué falta y el botón para añadirlo. */
-.cl-none{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:42px;font-size:13px;color:var(--ink-faint);}
-.cl-none p{margin:0;}
-.cl-foot-note{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-soft);}
-.cl-foot-note > svg{flex:none;color:var(--st-done);}
-.cl-foot-note .cl-link{margin-left:auto;margin-right:-6px;}
-
-/* Pestaña «Contactos»: una tarjeta por persona. */
-.cl-people{display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:12px;margin-top:6px;}
-.cl-person{
-  display:grid;
-  grid-template-columns:42px minmax(0, 1fr);
-  align-items:center;
-  column-gap:12px;
-  row-gap:12px;
-  align-content:start;
-  min-height:124px;
-  padding:14px;
-  font-family:inherit;
-  text-align:left;
-  color:var(--ink);
-  background:var(--surface-solid);
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  cursor:pointer;
+@media (max-width:900px){
+  #viewClients:not([hidden]){min-height:calc(100dvh - var(--nav-h, 58px) - 150px);}
+  .cl-dock{bottom:calc(var(--nav-h, 58px) + 10px);height:54px;margin-bottom:0;padding-left:16px;}
+  body:has(#viewClients:not([hidden]) > .cl-dock:not([hidden])) .toasts{bottom:calc(var(--nav-h, 58px) + 74px) !important;}
+  body:has(#viewClients:not([hidden])) header.page-head{margin-bottom:0;}
 }
-.cl-person .avatar{width:42px;height:42px;font-size:14px;}
-/* Las personas, en gris: el color es del cliente. */
-.cl-profile .avatar:not(.is-square),#dlgContactView .cv-head .avatar{color:var(--ink-soft);background:var(--surface-3);}
-.cl-person:hover{border-color:var(--line-strong);background:var(--hover);}
-.cl-person:focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
-.cl-person-main{min-width:0;display:flex;flex-direction:column;line-height:1.35;}
-.cl-person-main strong{font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-person-main small{font-size:12.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-person-lines{grid-column:1 / -1;display:flex;flex-direction:column;gap:1px;padding-top:10px;border-top:1px solid var(--line);}
-.cl-person-lines.is-empty{font-size:12.5px;color:var(--ink-faint);}
-.cl-person-line{display:flex;align-items:center;gap:9px;min-width:0;min-height:26px;font-size:12.5px;color:var(--ink-soft);text-decoration:none;}
-.cl-person-line span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-person-line svg{flex:none;color:var(--ink-faint);}
-a.cl-person-line:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
-.cl-person.is-add{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink-soft);background:transparent;border-style:dashed;border-color:var(--line-strong);}
-.cl-person.is-add:hover{color:var(--ink);}
 
 /* ---------- Diálogo de cliente (nuevo o editar) ---------- */
 /* El nombre, junto a cómo se verá: sus iniciales sobre su color. */
@@ -279,6 +142,7 @@ a.cl-person-line:hover{color:var(--ink);text-decoration:underline;text-decoratio
 .cl-dlg-name .field{flex:1;min-width:0;}
 .cl-dlg-name .avatar{width:44px;height:44px;margin-bottom:14px;border-radius:var(--r-lg);font-size:14.5px;transition:background .15s ease, color .15s ease;}
 #dlgClient .color-picker{margin-top:2px;}
+.cl-dlg-pair{display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:0 12px;}
 .cl-dlg-confirm{margin:4px 0 14px;padding:12px 14px;border-radius:var(--r-lg);border:1px solid color-mix(in srgb, var(--danger) 30%, var(--line));background:color-mix(in srgb, var(--danger) 6%, transparent);font-size:13px;line-height:1.5;color:var(--ink-soft);}
 .cl-dlg-confirm[hidden]{display:none;}
 .cl-dlg-confirm p{margin:0 0 10px;}
@@ -288,68 +152,25 @@ a.cl-person-line:hover{color:var(--ink);text-decoration:underline;text-decoratio
 /* ---------- Ver un contacto ---------- */
 /* Su cliente, arriba, con su color. */
 .cv-client{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);}
-.cv-client::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--cc, hsl(var(--h, 220) 62% var(--chip-dot-l)));}
+.cv-client::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--cc, hsl(var(--h, 220) 62% var(--chip-dot-l)));}
 .cv-client.is-none::before{background:var(--line-strong);}
-.cv-head{display:flex;align-items:center;gap:14px;margin:4px 0 18px;}
-.cv-head .avatar{width:52px;height:52px;font-size:17px;}
+.cv-head{margin:4px 0 18px;}
 #dlgContactView .cv-head h2{margin:0;min-width:0;overflow-wrap:anywhere;}
 .cv-actions{display:flex;gap:8px;margin-bottom:16px;}
 .cv-actions[hidden],.cv-data[hidden]{display:none;}
 .cv-actions .btn{flex:1 1 0;min-width:0;height:36px;text-decoration:none;}
 .cv-actions .btn[hidden]{display:none;}
-.cv-data{margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;}
-.cv-item{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-top:1px solid var(--line);}
+.cv-data{margin-bottom:16px;border-bottom:1px solid var(--line);}
+.cv-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);}
 .cv-item[hidden]{display:none;}
-.cv-item:first-child,.cv-item[hidden] + .cv-item{border-top:none;}
-.cv-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--ink-soft);background:var(--surface-2);}
-.cv-item-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35;}
+.cv-item-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4;}
 .cv-item-text small{font-size:12px;color:var(--ink-faint);}
 .cv-item-text span{font-size:13.5px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;}
 .cv-none{margin:0 0 16px;font-size:13px;color:var(--ink-faint);}
 
-/* ---------- Menos ancho ---------- */
-@media (max-width:1180px){
-  .cl-hero-main{flex-wrap:wrap;}
-  .cl-hero-text{flex:1 1 220px;}
-  .cl-hero-actions{flex-basis:100%;justify-content:flex-start;}
-}
-@media (max-width:980px){
-  .cl-cols{grid-template-columns:minmax(0, 1fr);}
-}
 @media (max-width:760px){
-  .cl-grid{grid-template-columns:minmax(0, 1fr);gap:10px;}
-  .cl-card{min-height:0;}
-  .cl-card.is-add{min-height:56px;}
-  .cl-empty{padding:44px 16px 28px;}
-  .cl-back{height:36px;font-size:13.5px;}
-  .cl-hero-main{padding:16px;gap:12px;row-gap:14px;}
-  .cl-hero-text h2{white-space:normal;overflow-wrap:anywhere;}
-  /* Acciones: en una fila que se desliza; la principal, primero. */
-  .cl-hero-actions{flex-wrap:nowrap;gap:6px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
-  .cl-hero-actions::-webkit-scrollbar{display:none;}
-  .cl-hero-actions .btn{flex:none;height:38px;}
-  .cl-tabs{padding:0 8px;}
-  .cl-tab{height:44px;}
-  .cl-panel{margin-top:10px;}
-  .cl-metrics{grid-template-columns:repeat(2, minmax(0, 1fr));}
-  .cl-metric:nth-child(3){border-left:0;}
-  .cl-metric:nth-child(n + 3){border-top:1px solid var(--line);}
-  .cl-cols{gap:10px;margin-top:10px;}
-  .cl-col{gap:10px;}
-  .cl-panel > .cl-section + .cl-section{margin-top:10px;}
-  .cl-section{padding:14px 14px 12px;}
-  .cl-row{min-height:46px;}
-  .cl-row-note{display:none;}
-  .cl-row.is-meeting .cl-row-note{display:block;}
-  .cl-quick{width:38px;height:38px;}
-  .cl-people{grid-template-columns:minmax(0, 1fr);}
-  .cl-person{min-height:0;}
-  .cl-person.is-add{min-height:56px;}
-  .cl-person-line{min-height:36px;font-size:13.5px;}
   .cv-actions .btn{height:40px;}
 }
 
-/* En la pestaña «Tareas» van agrupadas por etapa: repetirla en cada fila sobra. */
-.cl-group .cl-row-note{display:none;}
-/* Rol de lector en un equipo: sin crear tareas desde aquí (como en el tablero). */
-body.is-readonly .cl-profile [data-action="new-task"]{display:none !important;}
+/* Rol de lector en un equipo: sin crear ni editar desde aquí (como en el tablero). */
+body.is-readonly :is(.cl-hero [data-action="new-task"],.cl-tile [data-edit]){display:none !important;}

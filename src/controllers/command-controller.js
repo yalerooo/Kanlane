@@ -59,6 +59,11 @@
         return;
       }
       if(mod || ev.altKey || isTyping(ev.target) || document.querySelector('dialog[open]')) return;
+      /* En el mosaico de clientes basta con escribir: la tecla ya va al buscador. */
+      if(this.currentView() === 'clients' && ev.key.length === 1 && /[\p{L}\p{N}+]/u.test(ev.key)){
+        const box = document.getElementById(SEARCH_INPUTS.clients);
+        if(box.offsetParent){ box.focus({preventScroll:true}); return; }
+      }
       if(ev.key === 'n' || ev.key === 'N'){
         ev.preventDefault();
         this.newTask();
@@ -100,7 +105,7 @@
         {title:t('Nueva reunión'), icon:ICONS.plus, run:() => { app.navigate('calendar'); c.calendar.openNewMeeting(); }},
         {title:t('Nuevo contacto'), icon:ICONS.plus, run:() => { app.navigate('clients'); c.contacts.openNew(c.clients.selectedClientName()); }},
         {title:t('Nueva credencial'), icon:ICONS.plus, run:() => { app.navigate('vault'); if(app.models.vault.unlocked) c.vault.openNew(); }},
-        {title:t('Nuevo cliente'), icon:ICONS.plus, run:() => { app.navigate('clients'); const el = document.getElementById('newClientName'); if(el) el.focus(); }}
+        {title:t('Nuevo cliente'), icon:ICONS.plus, run:() => { app.navigate('clients'); c.clients.openNew(); }}
       ];
       /* Acciones que añaden los plugins a la paleta. */
       Workhub.views.extensions.buttonsAt('command').forEach((b) => {
@@ -286,7 +291,7 @@
           title: cl.nombre,
           meta: Workhub.t('Ver ficha y contactos'),
           icon: clientIcon(clientColors.hueOf(cl.nombre)),
-          run: () => { this.app.navigate('clients'); this.app.controllers.clients.select(cl.id, true); }
+          run: () => { this.app.navigate('clients'); this.app.controllers.clients.select(cl.id); }
         }));
 
       /* Contraseñas: solo por título, usuario y cliente (nunca el secreto) y con el baúl abierto. */

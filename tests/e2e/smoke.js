@@ -123,6 +123,7 @@ async function newProject(page, name){
     assert.equal(await page.locator('#vaultWeakNote').isVisible(), false);
 
     /* Cambiar la contraseña maestra: aplica las reglas nuevas y la anterior deja de valer. */
+    await page.locator('#btnVaultMore').click();
     await page.locator('#btnVaultPass').click();
     await page.locator('#dlgVaultPass').waitFor({state:'visible'});
     await page.locator('#vpCurrent').fill('prueba-segura-123');

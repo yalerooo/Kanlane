@@ -87,9 +87,6 @@ body.is-grabbing .card:not(.drag-ghost):hover{border-color:transparent;}
 .cl-lanes,.cl-meetings{margin-top:var(--gap);}
 .cl-task{background:var(--inset);border-color:transparent;}
 .cl-dock{background:color-mix(in srgb, var(--surface-solid) 82%, transparent);}
-.lock-tiles{gap:var(--gap);}
-.lock-tiles i{background:color-mix(in srgb, var(--cl) 10%, var(--surface-solid));border-color:transparent;border-radius:var(--r-panel);}
-#viewVault > .lock-screen > .lock-card{background:color-mix(in srgb, var(--surface-solid) 84%, transparent);border-color:transparent;}
 #viewVault .lock-card .field input{border-color:var(--line-strong);}
 
 /* ---------- Ajustes ---------- cada opción, su ficha */

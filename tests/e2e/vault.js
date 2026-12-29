@@ -32,11 +32,11 @@ const port = 58719, url = 'http://localhost:' + port + '/app/';
     await page.locator('#dlgProject').waitFor({state:'hidden'});
     await page.evaluate(() => { const c = document.querySelector('.consent [data-act="reject"]'); if(c) c.click(); Workhub.app.navigate('vault'); });
 
-    /* Cofre nuevo: el mosaico de detrás no lleva ningún dato y desaparece al abrir. */
-    const grid = page.locator('#vaultGrid'), dock = page.locator('#vaultDock'), search = page.locator('#searchVault'), tiles = page.locator('.lock-tiles');
+    /* Cofre nuevo: la trama de detrás no lleva ningún dato y desaparece al abrir. */
+    const grid = page.locator('#vaultGrid'), dock = page.locator('#vaultDock'), search = page.locator('#searchVault'), dots = page.locator('.lock-dots');
     await page.locator('#masterPass2Wrap').waitFor();
-    assert.equal(await tiles.isVisible(), true);
-    assert.equal(await tiles.textContent(), '');
+    assert.equal(await dots.isVisible(), true);
+    assert.equal(await dots.textContent(), '');
     await page.locator('#masterPass').fill('prueba-segura-123');
     await page.locator('#masterPass2').fill('prueba-segura-123');
     await page.locator('#btnUnlock').click();
@@ -44,16 +44,21 @@ const port = 58719, url = 'http://localhost:' + port + '/app/';
     await page.locator('#recoveryCheck').fill((await page.locator('#recoveryKeyBox').textContent()).trim().split('-')[+(await page.locator('#recoveryCheckN').textContent()) - 1]);
     await page.locator('#btnRecoveryContinue').click();
     await grid.locator('.cl-empty').waitFor();
-    assert.equal(await tiles.isVisible(), false);
+    assert.equal(await dots.isVisible(), false);
     assert.equal(await dock.isVisible(), false, 'sin nada que buscar');
     await grid.locator('[data-action="new"]').click();
     await page.locator('#dlgVault').waitFor();
+    await page.locator('#btnCancelVault').click();
+    /* Cada tipo abre el formulario ya en él. */
+    await grid.locator('[data-type="vpn"]').click();
+    assert.equal(await page.locator('#vTipo').inputValue(), 'vpn');
     await page.locator('#btnCancelVault').click();
 
     await page.evaluate(async () => {
       for(const n of ['Zeta', 'Óptica Central', 'Vacío']) await Workhub.app.createClient(n);
       const v = Workhub.app.models.vault;
-      const add = (cliente, tipo, label, extra, password, notas) => v.saveEntry('', Object.assign({tipo, cliente, label, correo:'', web:'', ip:'', usuario:'', puerto:'', dominio:''}, extra), {password, notas:notas || ''});
+      /* Dos en el mismo milisegundo empatarían en el orden. */
+      const add = (cliente, tipo, label, extra, password, notas) => new Promise((r) => setTimeout(r, 3)).then(() => v.saveEntry('', Object.assign({tipo, cliente, label, correo:'', web:'', ip:'', usuario:'', puerto:'', dominio:''}, extra), {password, notas:notas || ''}));
       await add('Zeta', 'servidor', 'Archivos', {ip:'10.0.0.4', usuario:'admin'}, 'clave-archivos', 'Solo por la VPN');
       await add('Zeta', 'vpn', 'Oficina', {usuario:'zeta-vpn'}, 'clave-vpn');
       for(let i = 1; i < 6; i++) await add('Zeta', 'usuario', 'Web ' + i, {usuario:'u' + i, web:'https://www.zeta.es/' + i}, 'clave-' + i);
@@ -72,7 +77,9 @@ const port = 58719, url = 'http://localhost:' + port + '/app/';
     assert.match(await grid.locator('.cl-tile').last().innerText(), /<b>suelto<\/b>@x\.es/);
     assert.equal(await zeta.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
     assert.equal(await page.locator('#vaultMeta').innerText(), '9 credenciales, 2 clientes');
+    await page.locator('#btnVaultMore').click();
     assert.equal(await page.locator('#btnVaultPass').isVisible(), true);
+    await page.keyboard.press('Escape');
 
     /* Un cliente: con el teclado, el foco va a su nombre y vuelve a su ficha. */
     await page.evaluate(() => document.activeElement.blur());

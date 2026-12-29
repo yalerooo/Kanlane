@@ -1,55 +1,71 @@
 /* ---------- Esqueletos de carga ----------
-   Los estados de carga se pintan con bloques grises que brillan (.sk), con la forma
-   de lo que va a aparecer, y no con «Cargando…» y un círculo.
+   Los estados de carga se pintan con la forma de lo que va a aparecer, y no con «Cargando…» y
+   un círculo: los mismos paneles sobre gris (panels.css) y, dentro, bloques (.sk) que respiran
+   de izquierda a derecha.
    - .app-skel: esqueleto de toda la página (barra lateral + tablero). Aparece desde el
      primer fotograma si ya se había entrado antes en este navegador (html.boot-session,
      lo pone boot.js) o mientras se cargan los datos tras iniciar sesión (html.skel-on).
      Se quita con window.__hideBootSkeleton() cuando llegan las tareas.
-   - .bsk: esqueleto de las columnas del tablero (también dentro de la página). */
+   - .bsk: esqueleto de las columnas del tablero (también dentro de la página).
+   Las medidas son las de la aplicación (layout.css, responsive.css y panels.css): si cambian
+   allí, hay que cambiarlas aquí para que nada salte al cargar. */
 
 .sk{
   display:block;
-  border-radius:var(--r-md);
-  background:linear-gradient(90deg, var(--surface-2) 0%, var(--hover) 50%, var(--surface-2) 100%);
-  background-size:220% 100%;
-  animation:sk-shimmer 1.5s ease-in-out infinite;
+  flex:none;
+  height:10px;
+  max-width:100%;
+  border-radius:99px;
+  background:color-mix(in srgb, var(--ink) 11%, transparent);
+  animation:sk-breathe 1.8s ease-in-out infinite;
+  animation-delay:var(--sk-d, 0s);
 }
-@keyframes sk-shimmer{from{background-position:120% 0;}to{background-position:-120% 0;}}
+@keyframes sk-breathe{50%{opacity:.4;}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none;}}
+:root[data-motion="reduced"] .sk{animation:none;}
 
 /* Columnas del tablero */
 .bsk{
   display:grid;
   grid-template-columns:repeat(4, minmax(0, 1fr));
-  gap:10px;
-  height:calc(100dvh - 240px);
+  gap:var(--gap);
+  height:calc(100dvh - 60px - var(--gap));
   min-height:420px;
   overflow:hidden;
 }
 .bsk[hidden]{display:none;}
+/* Los filtros aún no han llegado y su fila vacía bajaría las columnas. */
+#viewTasks:has(#boardSkeleton:not([hidden])) .subbar{display:none;}
 .bsk-col{
   display:flex;
   flex-direction:column;
-  gap:8px;
-  padding:8px;
+  gap:9px;
+  min-width:0;
+  padding:14px 12px 12px;
+  overflow:hidden;
   background:var(--lane);
-  border-radius:var(--r-xl);
+  border-radius:var(--r-panel);
 }
-.bsk-head{display:flex;align-items:center;gap:8px;height:28px;padding:0 2px;}
-.bsk-head .dot{width:8px;height:8px;border-radius:50%;}
-.bsk-head .lbl{height:11px;}
+.bsk-col:nth-child(1){--sk-d:.15s;}
+.bsk-col:nth-child(2){--sk-d:.3s;}
+.bsk-col:nth-child(3){--sk-d:.45s;}
+.bsk-col:nth-child(4){--sk-d:.6s;}
+.bsk-head{display:flex;flex:none;align-items:center;gap:9px;height:28px;margin-bottom:3px;padding:0 8px;}
+.bsk-head .dot{width:9px;height:9px;}
 .bsk-card{
   display:flex;
+  flex:none;
   flex-direction:column;
   gap:9px;
-  padding:13px 12px 14px;
-  background:var(--surface);
-  border:1px solid var(--line);
+  padding:18px 16px 15px;
+  background:var(--inset);
   border-radius:var(--r-lg);
 }
-.bsk-card .chip{width:92px;height:17px;border-radius:5px;}
-.bsk-card .l1{height:13px;}
-.bsk-card .l2{height:10px;}
+.bsk-card .who{height:8px;}
+.bsk-card .l1{height:13px;margin-bottom:3px;}
+.bsk-card .l2{height:9px;}
+.bsk-foot{display:flex;justify-content:space-between;margin-top:9px;}
+.bsk-foot .sk{height:9px;}
 
 /* Página entera */
 .app-skel{
@@ -58,6 +74,8 @@
   inset:0;
   z-index:49;
   grid-template-columns:236px minmax(0, 1fr);
+  gap:var(--gap);
+  padding:0 var(--gap);
   background:var(--bg);
   overflow:hidden;
 }
@@ -66,61 +84,89 @@ html.boot-session .app-skel,html.skel-on .app-skel{display:grid;}
 .app-skel-side{
   display:flex;
   flex-direction:column;
-  gap:10px;
+  margin:var(--gap) 0;
   padding:14px 10px 10px;
   background:var(--sidebar);
-  border-right:1px solid var(--line);
+  border-radius:var(--r-panel);
 }
-.ask-project,.ask-topbar{display:flex;align-items:center;gap:10px;}
-.ask-project{padding:2px 8px 10px;}
-.ask-mark{width:34px;height:34px;border-radius:9px;flex:none;}
-.ask-lines{display:grid;gap:7px;flex:1;min-width:0;}
-.ask-lines .sk:first-child{height:11px;width:68%;}
-.ask-lines .sk:last-child{height:9px;width:38%;}
-.ask-search{height:32px;}
-.ask-nav{display:grid;gap:4px;margin-top:4px;}
-.ask-item{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;}
-.ask-item .ic{width:16px;height:16px;border-radius:5px;flex:none;}
-.ask-item .tx{height:11px;}
-.ask-label{width:30%;height:9px;margin:14px 8px 4px;}
-.ask-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding:8px;}
-.ask-avatar{width:28px;height:28px;border-radius:50%;flex:none;}
+.ask-row,.ask-item{display:flex;align-items:center;gap:10px;padding:0 9px;}
+.ask-row .ic,.ask-item .ic{width:16px;height:16px;border-radius:5px;}
+.ask-brand{height:42px;padding-bottom:10px;}
+.ask-brand .ic{width:28px;height:28px;border-radius:8px;}
+.ask-brand .tx{height:12px;}
+.ask-project{height:38px;}
+.ask-project .ic{width:24px;height:24px;border-radius:7px;}
+.ask-search{height:32px;margin:14px 0 10px;}
+.ask-nav{display:flex;flex:1;flex-direction:column;gap:3px;}
+.ask-item{height:38px;border-radius:var(--r-md);}
+.ask-item.is-on{background:var(--surface-2);}
+.ask-item.is-last{margin-top:auto;}
+.ask-account{height:44px;}
+.ask-account .ic{width:26px;height:26px;border-radius:50%;}
 
-.app-skel-main{min-width:0;padding:0 14px;overflow:hidden;}
-.ask-topbar,.ask-round,.ask-tabbar{display:none;}
-.ask-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  height:60px;
-  padding:0 6px;
-  margin-bottom:8px;
+.app-skel-main{min-width:0;overflow:hidden;}
+.ask-head{display:flex;align-items:center;gap:10px;height:60px;padding:0 6px;}
+.ask-title{width:72px;height:16px;}
+/* Los controles de la cabecera son paneles pequeños, sin nada dentro. */
+.ask-ctl{flex:none;width:32px;height:32px;background:var(--surface);border-radius:var(--r-md);}
+.ask-ctl.is-mode{width:190px;}
+.ask-ctl.is-first{margin-left:auto;}
+.ask-ctl.is-cta{width:120px;background:color-mix(in srgb, var(--accent-solid) 22%, var(--surface-solid));}
+.ask-chips,.ask-tabbar{display:none;}
+
+@media (min-width:901px) and (max-width:1279px){
+  /* Barra lateral de iconos. */
+  :root:not([data-nav="top"]) .app-skel{grid-template-columns:60px minmax(0, 1fr);}
+  :root:not([data-nav="top"]) .app-skel-side{padding:10px;}
+  :root:not([data-nav="top"]) .app-skel-side .tx{display:none;}
+  :root:not([data-nav="top"]) .app-skel-side :is(.ask-row,.ask-item){justify-content:center;padding-inline:0;}
 }
-.ask-title{width:84px;height:14px;}
-.ask-sub{display:none;}
-.ask-cta{width:118px;height:32px;flex:none;}
-.ask-toolbar{display:flex;gap:8px;margin:0 6px 12px;}
-.ask-tsearch{flex:0 0 74px;height:26px;border-radius:99px;}
-.ask-tselect{width:150px;height:26px;border-radius:99px;}
-.app-skel-main .bsk{margin:0 6px;}
-
+@media (min-width:901px){
+  /* Navegación arriba (Ajustes → Apariencia). */
+  :root[data-nav="top"] .app-skel{grid-template-columns:minmax(0, 1fr);grid-template-rows:auto minmax(0, 1fr);gap:0;}
+  :root[data-nav="top"] .app-skel-side{flex-direction:row;align-items:center;height:50px;margin-bottom:0;padding:0 12px;}
+  :root[data-nav="top"] .app-skel-side .ask-row{height:auto;margin:0;padding-block:0;}
+  :root[data-nav="top"] .app-skel-side .tx{width:62px !important;}
+  :root[data-nav="top"] :is(.ask-search,.ask-account) .tx{display:none;}
+  :root[data-nav="top"] .ask-nav{flex-direction:row;}
+  :root[data-nav="top"] .ask-item.is-last{margin-top:0;}
+}
 @media (max-width:900px){
-  .app-skel{grid-template-columns:minmax(0, 1fr);grid-template-rows:minmax(0, 1fr) auto;}
+  .app-skel{grid-template-columns:minmax(0, 1fr);grid-template-rows:auto minmax(0, 1fr) auto;gap:0;padding:0;}
+  /* Barra superior: marca, proyecto y buscar. */
+  .app-skel-side{flex-direction:row;align-items:center;gap:8px;height:calc(52px + env(safe-area-inset-top, 0px));margin:0;padding:env(safe-area-inset-top, 0px) 12px 0;background:none;border-radius:0;}
+  .app-skel-side .ask-row{height:auto;margin:0;padding:0;}
+  .ask-brand .tx,.ask-search .tx,.ask-nav,.ask-account{display:none;}
+  .ask-project{flex:1;}
+  .ask-project .tx{width:110px !important;}
+  .ask-search .ic{width:36px;height:36px;border-radius:var(--r-md);}
+  .app-skel-main{padding:12px 10px 0;}
+  .ask-head{flex-wrap:wrap;align-content:flex-start;gap:14px 8px;height:102px;padding:3px 0 0 2px;}
+  /* El buscador, en su propia fila. */
+  .ask-head::after{content:"";order:3;flex:0 0 100%;height:32px;background:var(--surface);border-radius:var(--r-md);}
+  .ask-ctl.is-mode{order:1;width:77px;}
+  .ask-ctl.is-first{margin-left:auto;}
+  .ask-ctl.is-first + .ask-ctl{display:none;}
+  .ask-ctl.is-first + .ask-ctl + .ask-ctl{display:none;}
+  .ask-ctl.is-cta{order:2;width:38px;height:36px;}
+  .ask-chips{display:flex;gap:6px;margin:12px 0 10px;overflow:hidden;}
+  .ask-chips .ask-ctl{width:112px;height:30px;border-radius:99px;}
   /* Como la navegación inferior real. */
-  .ask-tabbar{display:flex;justify-content:space-around;align-items:center;height:calc(58px + env(safe-area-inset-bottom, 0px));padding:0 8px env(safe-area-inset-bottom, 0px);background:var(--bg);border-top:1px solid var(--line-strong);}
+  .ask-tabbar{display:flex;justify-content:space-around;align-items:center;height:calc(58px + env(safe-area-inset-bottom, 0px));padding:0 8px env(safe-area-inset-bottom, 0px);background:var(--surface-solid);border-radius:var(--r-panel) var(--r-panel) 0 0;}
   .ask-tab{display:grid;justify-items:center;gap:6px;}
   .ask-tab .ic{width:20px;height:20px;border-radius:6px;}
-  .ask-tab .tx{width:34px;height:8px;}
-  .app-skel-side{display:none;}
-  .app-skel-main{padding:0 12px 16px;}
-  .ask-topbar{display:flex;height:56px;margin:0 -12px 12px;padding:0 12px;border-bottom:1px solid var(--line);}
-  .ask-round{display:block;width:34px;height:34px;border-radius:9px;flex:none;}
-  .ask-head{margin-bottom:12px;}
-  .ask-cta{width:44px;height:32px;}
-  .app-skel-main .bsk,.ask-toolbar{margin-left:0;margin-right:0;}
-  .ask-tselect{display:none;}
-  .ask-tsearch{max-width:none;}
-  .bsk{grid-template-columns:minmax(0, 1fr);height:auto;min-height:0;}
+  .ask-tab .tx{width:34px;height:7px;}
+  .bsk{grid-template-columns:repeat(2, minmax(0, 1fr));height:calc(100dvh - 294px);min-height:300px;}
+  .bsk-col:nth-child(n+3){display:none;}
+}
+@media (min-width:601px) and (max-width:900px){
+  /* Tableta: la cabecera cabe en una fila. */
+  .app-skel-main{padding-inline:14px;}
+  .ask-head{height:50px;}
+  .ask-head::after{display:none;}
+  .bsk{height:calc(100dvh - 240px);}
+}
+@media (max-width:640px){
+  .bsk{grid-template-columns:minmax(0, 1fr);}
   .bsk-col:nth-child(n+2){display:none;}
 }

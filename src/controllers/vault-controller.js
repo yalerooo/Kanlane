@@ -146,7 +146,7 @@
       this.view.bindSearch(() => this.render());
       this.view.bindGrid({
         client: (name) => this.select(name),
-        create: () => this.openNew(),
+        create: (tipo) => this.openNew('', tipo),
         open: (id) => this.openDetail(id),
         toggle: (id) => {
           if(!this.vault.find(id)) return;
@@ -607,8 +607,8 @@
       if(entry) this.view.openDetail(entry, this.vault);
     }
 
-    openNew(presetCliente){
-      this.view.openNew(this.app.clientNames(), presetCliente || this.selected || this.vault.lastClient());
+    openNew(presetCliente, tipo){
+      this.view.openNew(this.app.clientNames(), presetCliente || this.selected || this.vault.lastClient(), tipo);
     }
 
     openEdit(id){

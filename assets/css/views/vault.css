@@ -10,7 +10,7 @@
   flex-wrap:nowrap;
   align-items:center;
   justify-content:flex-start;
-  min-height:calc(100dvh - 108px);
+  min-height:calc(100dvh - 60px - var(--gap, 12px));
   padding:24px 16px;
 }
 #viewVault > .lock-screen > .lock-card{
@@ -19,11 +19,12 @@
   margin-bottom:auto;
   padding:34px;
   text-align:center;
-  background:color-mix(in srgb, var(--bg) 72%, transparent);
-  border-color:var(--line-strong);
+  /* Opaca: el texto se lee igual pase lo que pase por detrás. */
+  background:var(--surface-solid);
+  border-color:transparent;
   border-radius:32px;
-  -webkit-backdrop-filter:blur(26px) saturate(1.6);
-  backdrop-filter:blur(26px) saturate(1.6);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
   box-shadow:none;
 }
 #viewVault .lock-card::before{content:none;}
@@ -33,28 +34,15 @@
 #viewVault .lock-card .field > label{font-size:13.5px;font-weight:550;color:var(--ink);}
 #viewVault .lock-card .field input{height:50px;padding-left:16px;font-size:16px;background:var(--surface-solid);border-color:color-mix(in srgb, var(--ink) 48%, var(--bg));border-radius:16px;}
 #viewVault .lock-card .btn-primary{height:50px;font-size:15px;border-radius:16px;}
-/* El mosaico vacío de detrás. Los colores son siempre los mismos: no dicen cuántos clientes hay. */
+/* La trama de puntos de detrás (halftone.js): un panel más, con el acento como tinta. */
 #viewVault{position:relative;}
-.lock-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4, 1fr);grid-auto-rows:1fr;gap:14px;pointer-events:none;}
-#viewVault:has(> #vaultContent:not([hidden])) .lock-tiles{display:none;}
-.lock-tiles i{--h:84;--cl:hsl(var(--h) 62% var(--chip-dot-l));background:color-mix(in srgb, var(--cl) 13%, var(--bg));border:1px solid color-mix(in srgb, var(--cl) 20%, transparent);border-radius:26px;}
-.lock-tiles i:nth-child(2){--h:342;}
-.lock-tiles i:nth-child(3){--h:36;}
-.lock-tiles i:nth-child(4){--h:210;}
-.lock-tiles i:nth-child(5){--h:262;}
-.lock-tiles i:nth-child(6){--h:172;}
-.lock-tiles i:nth-child(7){--h:20;}
-.lock-tiles i:nth-child(8){--h:232;}
-.lock-tiles i:nth-child(9){--h:196;}
-.lock-tiles i:nth-child(10){--h:44;}
-.lock-tiles i:nth-child(11){--h:255;}
-.lock-tiles i:nth-child(12){--h:120;}
-@media (prefers-reduced-transparency:reduce){#viewVault > .lock-screen > .lock-card{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;}}
+.lock-dots{position:absolute;inset:0;overflow:hidden;background:var(--surface-solid);border-radius:var(--r-panel, var(--r-sheet));pointer-events:none;}
+.lock-dots canvas{display:block;width:100%;height:100%;color:color-mix(in srgb, var(--accent-solid) 46%, var(--surface-solid));}
+#viewVault:has(> #vaultContent:not([hidden])) .lock-dots{display:none;}
 @media (max-width: 900px){
   /* En móvil hay barra arriba y navegación abajo. */
   #viewVault > .lock-screen{min-height:calc(100dvh - var(--nav-h, 64px) - 158px);padding:12px;}
   #viewVault > .lock-screen > .lock-card{padding:24px 20px;}
-  .lock-tiles{grid-template-columns:1fr 1fr;gap:10px;}
 }
 .lock-card{
   width:min(400px, 100%);
@@ -132,10 +120,11 @@
    Las fichas, la cabecera del cliente y el buscador son los de Clientes (views/clients.css); aquí,
    solo lo propio de las credenciales. */
 /* Aviso de contraseña maestra débil: bloque plano, sin raya lateral. */
-.vault-note{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:var(--r-lg);border:1px solid var(--line);color:var(--ink-soft);font-size:12.5px;line-height:1.5;}
+.vault-note{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:14px 14px 14px 20px;border-radius:var(--r-panel, var(--r-lg));border:1px solid var(--line);color:var(--ink-soft);font-size:12.5px;line-height:1.5;}
 .vault-note[hidden]{display:none;}
 .vault-note .btn{margin-left:auto;flex:none;}
 #vaultWrap{padding-bottom:28px;}
+#vaultWrap:has(.vault-start){padding-bottom:0;}
 
 /* Portada: qué hay en cada cliente. */
 .vault-client{min-height:186px;}
@@ -143,11 +132,26 @@
 .vault-types{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:16px;}
 .vault-types i{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;font-size:13px;font-style:normal;color:var(--ink);background:var(--pill);border-radius:12px;}
 .vault-types .icon,.vault-type .icon{margin:0;color:inherit;}
-/* Cómo se protege y sus ajustes, al final de la portada. */
-.vault-foot{display:flex;flex-wrap:wrap;gap:4px 20px;margin:24px 4px 0;font-size:13px;line-height:1.55;color:var(--ink-soft);}
-.vault-foot[hidden]{display:none;}
-.vault-foot > span{flex:1 1 100%;}
-.vault-foot .cl-link{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
+/* Cómo se protege, al pie del menú «…» (la contraseña maestra y los dos pasos se cambian ahí). */
+.vault-menu-note{margin:5px 0 0;padding:9px 10px 6px;font-size:12px;line-height:1.5;color:var(--ink-soft);border-top:1px solid var(--line);}
+/* Sin nada guardado: el panel grande a la izquierda y uno por tipo a la derecha, a todo el alto. */
+.vault-start{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(3, minmax(150px, 1fr));gap:var(--gap);min-height:calc(100dvh - 60px - var(--gap));}
+.vault-start .cl-empty{grid-row:1 / -1;justify-content:center;padding:40px 24px;background:var(--surface);border-radius:var(--r-panel);}
+.vault-start .cl-empty h2{font-size:28px;font-weight:640;letter-spacing:-.045em;}
+.vault-start .cl-empty p{font-size:14px;text-wrap:pretty;}
+.vault-starter{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:20px;font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:0;border-radius:var(--r-panel);cursor:pointer;transition:background .15s ease;}
+.vault-starter:first-of-type{grid-column:span 2;}
+.vault-starter:hover{background:var(--inset-2);}
+.vault-starter i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:auto;background:var(--inset-2);border-radius:var(--r-lg);}
+.vault-starter i .icon{margin:0;color:inherit;}
+.vault-starter i svg{width:20px;height:20px;}
+.vault-starter b{margin-top:18px;font-size:16.5px;font-weight:620;letter-spacing:-.025em;}
+.vault-starter span{font-size:13px;color:var(--ink-soft);}
+@media (max-width:900px){
+  .vault-start{grid-template-columns:1fr 1fr;grid-template-rows:none;min-height:0;}
+  .vault-start .cl-empty{grid-row:auto;grid-column:1 / -1;}
+  .vault-starter{min-height:132px;padding:16px;}
+}
 
 /* Una credencial. Se abre desde cualquier punto que no sea un botón; se arrastra para ordenarla. */
 .cl-hero + .cl-mosaic{padding-top:14px;}
@@ -174,13 +178,13 @@
 .vault-hint{flex:none;font-size:13px;white-space:nowrap;}
 .vault-hint[hidden]{display:none;}
 .type-badge{background:var(--surface-2);color:var(--ink-soft);border-radius:var(--r-sm);}
-body.is-readonly #viewVault [data-action="new"]{display:none !important;}
+body.is-readonly #viewVault :is([data-action="new"],[data-action="new-type"]){display:none !important;}
+body.is-readonly .vault-start .cl-empty{grid-column:1 / -1;}
 @media (max-width:620px){
   .vault-client,.vault-card{min-height:0;}
   .vault-actions button{min-height:42px;}
   .vault-eye{width:44px;}
   .vault-hint{display:none;}
-  .vault-foot .cl-link{min-height:36px;}
 }
 @media (max-width:520px){
   .vault-note{flex-wrap:wrap;}

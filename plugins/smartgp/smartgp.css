@@ -1,178 +1,138 @@
-/* Smart GP: calendario de horas por día y proyecto.
-   Mismo lenguaje que Kanlane («cristal limpio»): la página no pinta fondo (se ve el de la
-   app), el contenido va en paneles sólidos con borde fino, lo elegido se marca con fondo
-   suave o borde completo (nunca una raya lateral) y el color de cada proyecto va en un punto
-   cuadrado y en la barra de horas de cada día. Usa las variables de Kanlane. */
-#app{max-width:1040px;margin:0 auto;}
-.sg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
-.sg-head h1{font-size:18px;font-weight:600;letter-spacing:-0.02em;margin:0;}
-.sg-head p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-soft);max-width:62ch;}
-.sg-actions{display:flex;gap:8px;flex-wrap:wrap;}
+/* Smart GP: una hoja de horas. Sin tarjetas, sombras ni adornos: tablas densas separadas por líneas
+   finas, números alineados y una sola tinta. El color solo identifica cada proyecto. Usa las
+   variables de Kanlane (tema, letra y esquinas de los controles). */
+h1,h2,p{margin:0;}
+button,input{font-family:inherit;}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+th{font-weight:500;text-align:left;}
+#app button:focus-visible,.sg-opt input:focus-visible{outline:2px solid var(--accent-solid);outline-offset:1px;}
+.sg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 
-/* Enlaces de acción dentro de las filas: discretos, con fondo al pasar. */
-.sg-link{
-  height:26px;padding:0 8px;margin:0;
-  font:inherit;font-size:12.5px;font-weight:500;color:var(--ink-soft);
-  background:none;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;
+/* ---------- Pestañas ---------- */
+.sg-tabs{display:flex;gap:22px;margin-bottom:20px;border-bottom:1px solid var(--line-strong);overflow-x:auto;scrollbar-width:none;}
+.sg-tabs button{flex:none;height:36px;margin-bottom:0;padding:0;font-size:13px;color:var(--ink-soft);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;}
+.sg-tabs button:hover{color:var(--ink);}
+.sg-tabs button[aria-current]{font-weight:600;color:var(--ink);border-bottom-color:var(--ink);}
+
+/* ---------- Piezas ---------- */
+.sg-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;color:var(--ink-faint);background:none;border:0;border-radius:var(--r-sm);cursor:pointer;}
+.sg-icon:hover,.sg-icon[aria-expanded="true"]{color:var(--ink);background:var(--hover);}
+.sg-icon.is-danger:hover{color:var(--danger);}
+.sg-text{padding:0;font-size:12.5px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;background:none;border:0;cursor:pointer;white-space:nowrap;}
+.sg-text:hover{text-decoration-color:currentColor;}
+.sg-sure{height:26px;padding:0 4px;font-size:12.5px;font-weight:500;color:var(--danger);background:none;border:0;cursor:pointer;white-space:nowrap;}
+.sg-dot{display:inline-block;flex:none;width:8px;height:8px;background:var(--c);}
+.p{display:flex;align-items:center;gap:8px;min-width:0;}
+.sg-open{padding:0;font-size:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;}
+.sg-open:hover{text-decoration:underline;text-underline-offset:3px;}
+.sg-empty{padding:10px 0;color:var(--ink-faint);border-top:1px solid var(--line-strong);}
+.sg-cap,.sg-monthbar h1,.sg-section h2{display:inline-block;}
+.sg-cap::first-letter,.sg-monthbar h1::first-letter,.sg-section h2::first-letter,.sg-table th::first-letter{text-transform:uppercase;}
+#app .wh-btn{height:30px;padding:0 11px;font-size:12.5px;white-space:nowrap;}
+
+/* ---------- Mes ---------- */
+.sg-monthbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px;}
+.sg-monthbar h1{font-size:17px;font-weight:600;letter-spacing:-.015em;}
+.sg-step{display:flex;}
+.sg-monthbar p{margin-left:auto;font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+
+/* Hoja: la primera columna y la del total no se mueven si hay que desplazarla. */
+.sg-sheet{position:relative;overflow-x:auto;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);scrollbar-width:thin;}
+.sg-sheet table{min-width:1010px;table-layout:fixed;font-size:12px;}
+.sg-sheet th,.sg-sheet td{height:32px;padding:0;border-bottom:1px solid var(--line);}
+.sg-sheet tr > th:first-child{width:180px;padding-right:10px;font-size:12.5px;color:var(--ink);}
+.sg-sheet thead tr > th:first-child,.sg-sheet thead .t{vertical-align:bottom;padding-bottom:7px;font-size:12px;color:var(--ink-faint);}
+.sg-sheet .p > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sg-sheet .d{text-align:center;border-left:1px solid var(--line);cursor:pointer;}
+.sg-sheet .t{width:58px;padding-left:6px;text-align:right;font-weight:600;border-left:1px solid var(--line-strong);}
+.sg-sheet thead .t{font-weight:500;}
+.sg-sheet .d.is-off{background:var(--surface-2);}
+.sg-sheet .d.is-selected{background:var(--accent-soft);box-shadow:inset 0 0 0 99px var(--accent-soft);}
+.sg-sheet thead button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:42px;padding:0;color:var(--ink-soft);background:none;border:0;cursor:pointer;}
+.sg-sheet thead span{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;}
+.sg-sheet thead b{min-width:20px;padding:0 2px;font-size:12px;font-weight:500;line-height:18px;}
+.sg-sheet thead .is-selected b{font-weight:700;color:var(--ink);}
+.sg-sheet thead .is-today b{font-weight:600;color:var(--accent-ink);background:var(--accent-solid);border-radius:3px;}
+.sg-sheet .is-first > *{border-top:1px solid var(--line-strong);}
+.sg-sheet tfoot tr:first-child > *{border-top:1px solid var(--line-strong);}
+.sg-sheet .is-total > *{font-weight:600;}
+.sg-sheet .is-over{color:var(--danger);}
+.sg-sheet tfoot tr:last-child > *{border-bottom:0;}
+.sg-sheet .is-limit > *,.sg-sheet .is-limit > th:first-child{font-weight:400;color:var(--ink-faint);}
+/* Día concreto: su jornada, en negrita. */
+.sg-sheet .is-limit b{font-weight:700;color:var(--ink);}
+
+/* ---------- Secciones y tablas ---------- */
+.sg-section{margin-top:30px;}
+.sg-tabs + .sg-section{margin-top:0;}
+/* Lo que se configura: tablas cortas, sin estirarlas a toda la pantalla. */
+.sg-section.is-config{max-width:860px;}
+.sg-section > header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.sg-section > header > div{flex:1;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;min-width:200px;}
+.sg-section h2{font-size:14.5px;font-weight:600;letter-spacing:-.01em;}
+.sg-section header p{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+.sg-table{border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);}
+.sg-table th{height:30px;padding:0 14px 0 0;font-size:12px;color:var(--ink-faint);border-bottom:1px solid var(--line);}
+.sg-table td{height:38px;padding:4px 14px 4px 0;font-size:13px;overflow-wrap:anywhere;}
+.sg-table tbody + tbody tr:first-child td{border-top:1px solid var(--line);}
+.sg-table tbody tr:not(.sg-editor):hover td{background:var(--hover);}
+.sg-table .mid{width:26%;}
+.sg-table td.mid{color:var(--ink-soft);}
+.sg-table .num{width:64px;text-align:right;}
+.sg-table .ops{width:96px;padding-right:0;}
+.sg-table td.ops > div{display:flex;align-items:center;justify-content:flex-end;gap:2px;}
+.sg-table .ops .sg-text{margin-right:4px;}
+.sg-table.is-week .num{width:52px;}
+
+/* Editor de una fila, debajo de ella. */
+.sg-table .sg-editor td{height:auto;padding:6px 0 16px;}
+.sg-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:720px;margin-top:12px;}
+.sg-foot p{flex:1;font-size:12px;color:var(--ink-faint);}
+/* Meses: una tira continua. */
+.sg-months{display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));max-width:720px;border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;}
+.sg-months button{height:30px;padding:0;font-size:12.5px;color:var(--ink-soft);background:none;border:0;border-left:1px solid var(--line);cursor:pointer;}
+.sg-months button:first-child{border-left:0;}
+.sg-months button:hover{background:var(--hover);}
+.sg-months button[aria-pressed="true"]{font-weight:600;color:var(--accent-ink);background:var(--accent-solid);}
+.sg-dayins{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:8px;max-width:720px;margin-top:12px;}
+.sg-dayins label{font-size:12px;color:var(--ink-soft);}
+.sg-dayins span{display:block;margin-bottom:3px;}
+.sg-dayins span::first-letter{text-transform:uppercase;}
+.sg-dayins input{width:100%;min-width:0;padding-right:4px;}
+/* Color: el cuadrado de la fila abre su paleta justo debajo. */
+.sg-pick{position:relative;flex:none;display:block;}
+.sg-swatch{display:block;width:16px;height:16px;padding:0;background:var(--c);border:0;border-radius:3px;cursor:pointer;}
+.sg-swatch:hover,.sg-swatch[aria-expanded="true"]{box-shadow:0 0 0 2px var(--bg), 0 0 0 3px var(--ink-faint);}
+.sg-palette{
+  position:absolute;top:24px;left:0;z-index:5;display:grid;grid-template-columns:repeat(4, 26px);gap:6px;padding:10px;
+  background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r-md);box-shadow:0 8px 24px -8px rgba(0,0,0,.35);
 }
-.sg-link:hover{color:var(--ink);background:var(--hover);}
-.sg-link.is-muted{color:var(--ink-faint);}
-.sg-link.is-muted:hover{color:var(--danger);background:var(--danger-bg);}
-.sg-link:focus-visible,.sg-icon:focus-visible,.sg-chip:focus-visible,.sg-cell:focus-visible,.sg-mchip:focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
+.sg-palette button{display:grid;place-items:center;width:26px;height:26px;padding:0;color:#FFFFFF;background:var(--c);border:0;border-radius:4px;cursor:pointer;}
+.sg-palette label{position:relative;grid-column:1 / -1;margin:4px -10px -10px;padding:8px 10px;font-size:12.5px;color:var(--ink);border-top:1px solid var(--line);cursor:pointer;}
+.sg-palette label:hover{background:var(--hover);}
+.sg-palette label:focus-within{outline:2px solid var(--accent-solid);outline-offset:-2px;}
+.sg-palette input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer;}
+/* Nombre: se escribe en su misma fila, sin que esta cambie de alto. */
+#app .sg-name{flex:1;max-width:420px;height:28px;margin-left:-3px;padding:0 8px;}
+.sg-opt{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--ink-soft);cursor:pointer;}
+.sg-opt input{width:15px;height:15px;margin:0;accent-color:var(--accent-solid);}
 
-/* Tareas terminadas sin horas. */
-.sg-pending{margin:0 0 22px;padding:14px 16px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);}
-.sg-pending h2{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);}
-.sg-pending-row{display:flex;align-items:center;gap:6px;min-height:40px;border-top:1px solid var(--line);}
-.sg-pending-row:first-of-type{border-top:none;}
-.sg-pending-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
-
-/* Mes: flechas, nombre y «Hoy». */
-.sg-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
-.sg-month{display:flex;align-items:center;gap:2px;}
-.sg-month h2{margin:0 8px;min-width:150px;text-align:center;font-size:15px;font-weight:600;letter-spacing:-0.015em;}
-/* Solo la primera letra en mayúscula («septiembre de 2026» → «Septiembre de 2026»). */
-.sg-month h2::first-letter,.sg-day-head h2::first-letter{text-transform:uppercase;}
-.sg-icon{
-  display:grid;place-items:center;width:30px;height:30px;padding:0;
-  color:var(--ink-soft);background:transparent;border:none;border-radius:var(--r-md);cursor:pointer;
+/* ---------- Pantallas estrechas ---------- */
+@media (max-width:1100px){
+  .sg-sheet tr > th:first-child{position:sticky;left:0;z-index:1;width:130px;background:var(--bg);border-right:1px solid var(--line-strong);}
 }
-.sg-icon:hover{background:var(--hover);color:var(--ink);}
-
-/* Jornada del mes, en una línea. */
-.sg-limit{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 14px;font-size:12.5px;color:var(--ink-soft);}
-.sg-limit b{font-weight:550;color:var(--ink);}
-/* Opción al pie del calendario: preguntar las horas al completar una subtarea. */
-.sg-opt{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:12.5px;color:var(--ink-soft);cursor:pointer;}
-.sg-opt input{margin:0;flex:none;}
-
-/* Cifras del mes: etiqueta arriba, número abajo. */
-.sg-stats{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:12px;margin-bottom:14px;}
-.sg-stat{display:flex;flex-direction:column-reverse;gap:4px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);}
-.sg-stat b{display:block;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--ink);}
-.sg-stat span{font-size:12px;color:var(--ink-soft);}
-
-/* Proyectos (filtro): pastilla con el punto del color; apagada, con borde punteado. */
-.sg-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
-.sg-chip{
-  display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 9px;
-  font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);
-  border:1px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer;
-  transition:background .12s ease, border-color .12s ease;
-}
-.sg-chip:hover{background:var(--hover);}
-.sg-chip i{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none;}
-.sg-chip em{font-style:normal;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
-.sg-chip.is-off{color:var(--ink-faint);background:transparent;border-style:dashed;}
-.sg-chip.is-off i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-faint);}
-
-/* Calendario. */
-.sg-cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;}
-.sg-week,.sg-grid{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));}
-.sg-week span{padding:9px 10px;font-size:11.5px;font-weight:550;color:var(--ink-faint);text-transform:capitalize;border-bottom:1px solid var(--line);}
-.sg-cell{
-  position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
-  min-height:94px;padding:8px 9px 10px;text-align:left;font:inherit;color:var(--ink);
-  background:transparent;border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;
-  transition:background .12s ease;
-}
-.sg-cell:nth-child(7n){border-right:none;}
-.sg-cell:nth-last-child(-n+7){border-bottom:none;}
-.sg-cell.is-blank{cursor:default;}
-.sg-cell.is-weekend,.sg-cell.is-off{background:var(--surface-2);}
-.sg-cell:not(.is-blank):hover{background:var(--hover);}
-/* Día elegido: borde completo por dentro, del color de acento. */
-.sg-cell.is-selected{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent-solid);}
-.sg-cell .n{align-self:flex-start;font-size:12.5px;font-weight:500;line-height:22px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-/* Hoy: el número en un círculo del color de acento. */
-.sg-cell.is-today .n{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:-3px;border-radius:11px;font-weight:600;color:var(--accent-ink);background:var(--accent-solid);}
-.sg-cell .h{display:block;min-height:18px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);}
-.sg-cell .h small{font-size:11px;font-weight:400;color:var(--ink-faint);}
-.sg-cell.is-off .h{color:var(--ink-faint);}
-.sg-cell.is-over .h{color:var(--danger);}
-/* Barra de horas del día: la pista es la jornada entera y dentro, un tramo por proyecto. */
-.sg-cell .cap{height:5px;margin-top:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;}
-.sg-cell.is-weekend .cap,.sg-cell.is-off .cap{background:var(--line-strong);}
-.sg-cell .cap.is-empty{background:transparent;}
-.sg-cell .trk{display:flex;gap:2px;height:100%;}
-.sg-cell .trk i{display:block;height:100%;border-radius:3px;background:var(--c);}
-
-/* Detalle del día. */
-.sg-day{margin-top:14px;padding:6px 16px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);}
-.sg-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;}
-.sg-day-head h2{margin:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;}
-.sg-day-head span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);}
-.sg-entry{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);}
-.sg-entry .dot{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none;}
-.sg-entry .who{flex:1;min-width:0;}
-.sg-entry .who b{display:block;font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sg-entry .who span{font-size:12px;color:var(--ink-soft);}
-.sg-entry .hrs{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.sg-entry .ops{display:flex;gap:2px;margin-right:-8px;}
-.sg-empty{margin:0;padding:18px 0;font-size:12.5px;color:var(--ink-faint);border-top:1px solid var(--line);}
-.sg-day-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
-
-/* Proyectos y jornada (ajustes del plugin): un panel con filas. */
-.sg-box{padding:6px 18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);}
-.sg-box h2{margin:0 0 4px;font-size:14px;}
-.sg-box > .sg-empty{border-top:none;}
-.sg-proj-wrap{padding:10px 0;border-top:1px solid var(--line);}
-.sg-proj-wrap:first-child{border-top:none;}
-.sg-proj{display:flex;align-items:center;gap:10px;}
-.sg-proj .wh-input{flex:1;min-width:0;}
-.sg-color-trigger{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-md);background:transparent;cursor:pointer;flex:none;}
-.sg-color-trigger:hover{background:var(--hover);border-color:var(--ink-faint);}
-.sg-color-trigger span{display:block;width:16px;height:16px;border-radius:4px;background:var(--c);}
-.sg-color-options{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:12px 0 4px 42px;}
-.sg-color-choice{width:24px;height:24px;padding:0;border:none;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);cursor:pointer;flex:none;}
-.sg-color-choice.is-selected{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--c);}
-.sg-color-custom{position:relative;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 6px;border:1px solid var(--line-strong);border-radius:var(--r-md);color:var(--ink-soft);font-size:12.5px;cursor:pointer;overflow:hidden;}
-.sg-color-custom:hover{background:var(--hover);color:var(--ink);}
-.sg-color-custom.is-selected{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);font-weight:550;}
-.sg-custom-dot{width:16px;height:16px;border:1.5px dashed var(--ink-faint);border-radius:50%;flex:none;}
-.is-selected > .sg-custom-dot{border:0;background:var(--c);}
-.sg-color-custom input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer;}
-/* Incidencias fijas: solo se cambia su color. */
-.sg-proj.is-fixed{min-height:32px;}
-.sg-proj .nm{flex:1;min-width:0;font-size:13px;}
-.sg-proj .hrs{font-size:12.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.sg-newproj{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:16px;border-top:1px solid var(--line);}
-.sg-newproj .wh-input{flex:1;min-width:0;}
-.sg-new-colors{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
-.sg-color-caption{font-size:12.5px;color:var(--ink-soft);}
-.sg-new-colors .sg-color-options{padding:0;}
-
-/* Jornada: máximo de horas por día, por periodos de meses. */
-.sg-rule{padding:16px 0;border-top:1px solid var(--line);}
-.sg-rule:first-child{border-top:none;}
-.sg-rule-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;}
-.sg-rule-head b{font-weight:600;}
-.sg-months-label{font-weight:400;color:var(--ink-soft);}
-.sg-sub{margin:14px 0 7px;font-size:12px;font-weight:500;color:var(--ink-soft);}
-.sg-months{display:flex;flex-wrap:wrap;gap:6px;}
-.sg-mchip{height:28px;padding:0 11px;font:inherit;font-size:12.5px;color:var(--ink-soft);background:transparent;border:1px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer;transition:background .12s ease, border-color .12s ease;}
-.sg-mchip:hover:not(:disabled){background:var(--hover);color:var(--ink);}
-.sg-mchip.is-on{color:var(--ink);font-weight:550;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
-.sg-mchip:disabled{opacity:.4;cursor:not-allowed;}
-.sg-dayins{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:8px;}
-.sg-dayin{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-soft);text-transform:capitalize;}
-.sg-dayin input{width:100%;min-width:0;padding-left:8px;padding-right:4px;font-variant-numeric:tabular-nums;}
-.sg-hint{margin:14px 0 12px;font-size:12px;color:var(--ink-faint);}
-
 @media (max-width:640px){
-  .sg-color-options{padding-left:0;}
-  .sg-stats{grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px;}
-  .sg-stat{padding:10px 11px;}
-  .sg-stat b{font-size:18px;}
-  .sg-week span{padding:8px 0;text-align:center;font-size:11px;}
-  .sg-cell{min-height:64px;padding:5px 4px 7px;}
-  .sg-cell .h{font-size:12px;}
-  .sg-cell .h small{display:none;}
-  .sg-month h2{min-width:0;font-size:15px;}
-  .sg-entry{flex-wrap:wrap;}
-  .sg-entry .ops{width:100%;margin:0 0 0 12px;}
+  .sg-monthbar p{width:100%;margin:0;}
+  .sg-sheet table{min-width:1180px;}
+  .sg-sheet tr > th:first-child{width:112px;}
+  .sg-section > header > div{flex-basis:100%;}
+  .sg-icon,.sg-sure{min-width:32px;height:32px;}
+  .sg-table th,.sg-table td{padding-right:8px;}
+  .sg-table .num{width:44px;}
+  .sg-table.is-week .num{width:24px;padding-right:4px;}
+  .sg-table .ops{width:74px;}
+  .sg-months{grid-template-columns:repeat(6, minmax(0, 1fr));}
+  .sg-months button:nth-child(7){border-left:0;}
+  .sg-months button:nth-child(n+7){border-top:1px solid var(--line);}
   .sg-dayins{grid-template-columns:repeat(4, minmax(0, 1fr));}
-}
-@media (prefers-reduced-motion:reduce){
-  .sg-chip,.sg-cell,.sg-mchip{transition:none;}
 }

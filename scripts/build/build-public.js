@@ -125,8 +125,11 @@ function headersFile(){
   /* Los paquetes de scripts y estilos llevan el resumen de su contenido en el nombre: uno que
      cambia tiene otro nombre, así que el navegador puede guardarlos sin volver a preguntar. */
   const BUNDLES = {'Cache-Control': 'public, max-age=31536000, immutable'};
+  /* Los plugins corren en un origen opaco (iframe aislado): sin esto el navegador no les deja usar
+     las tipografías. Son archivos públicos (OFL), sin nada privado. */
+  const FONTS = {'Access-Control-Allow-Origin': '*'};
   /* Una entrada por página de captación o idioma, detectadas de las carpetas (PAGES). */
-  return [block('/*', ALL), block('/', PAGE), block('/index.html', PAGE)].concat(PAGES.map((p) => block('/' + p + '/*', PAGE)), [block('/app/*', APP), block('/demo/*', DEMO), block('/legal/*', LEGAL), block('/en/legal/*', LEGAL_EN), block('/sw.js', SW), block('/manifest.webmanifest', SW), block('/' + BUNDLE_DIR + '/*', BUNDLES)]).join('\n');
+  return [block('/*', ALL), block('/', PAGE), block('/index.html', PAGE)].concat(PAGES.map((p) => block('/' + p + '/*', PAGE)), [block('/app/*', APP), block('/demo/*', DEMO), block('/legal/*', LEGAL), block('/en/legal/*', LEGAL_EN), block('/sw.js', SW), block('/manifest.webmanifest', SW), block('/' + BUNDLE_DIR + '/*', BUNDLES), block('/assets/fonts/*', FONTS)]).join('\n');
 }
 
 /* ---------- dist/ ---------- */

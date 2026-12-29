@@ -1,6 +1,9 @@
 /* Estilos base para plugins de Kanlane. Usan las mismas variables que la app
    (el SDK las rellena al conectar), así el plugin sigue el tema claro/oscuro y
    el color de acento del usuario. Los valores de aquí son solo el respaldo. */
+/* Geist, la letra de Kanlane (el servidor la da con CORS abierto: el plugin corre en un origen opaco). */
+@font-face{font-family:'Geist';src:url('../../assets/fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap;}
+@font-face{font-family:'Geist Mono';src:url('../../assets/fonts/GeistMono-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap;}
 :root{
   --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:rgba(23,24,28,.055); --hover:rgba(23,24,28,.045);
   --ink:#17181C; --ink-soft:#5D6068; --ink-faint:#686C76;

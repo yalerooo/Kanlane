@@ -20,6 +20,9 @@
      logged     {idTarea: true}    tareas ya registradas u omitidas (subtareas: «idTarea/idSubtarea»)
      taskhours  {idTarea: horas}   total por tarea (para la etiqueta de la tarjeta)
      taskprojects {idTarea: idProyecto}  proyecto fijado a mano a una tarea: sus horas van siempre ahí
+     schedule   [{id, months, hours}]  jornada por periodos de meses
+     specialdays {fecha: {hours, name}}  días concretos con otra jornada («AAAA-MM-DD», o «MM-DD»
+                 si se repite cada año); mandan sobre el periodo de su mes
      prefs      {project, askSubs} el último proyecto usado (las horas siempre empiezan en 0) y
                                    si se pregunta al completar una subtarea (false = no) */
 (function(){
@@ -28,7 +31,7 @@
   var MANIFEST = {
     id: 'workhub.smartgp',
     name: 'Smart GP',
-    version: '1.5.0',
+    version: '2.0.0',
     description: 'Al terminar una tarea o una subtarea, anota las horas, los días y el proyecto. Después míralo todo en un calendario por día y proyecto.',
     author: 'Kanlane',
     icon: 'clock',
@@ -53,14 +56,12 @@
   ];
 
   var tr = WorkhubPlugin.translations({en:{
-    'Conectando con Kanlane…':'Connecting to Kanlane…',
-    'Tus horas por día y proyecto':'Your hours by day and project',
-    'Registrar horas':'Log hours', 'Proyectos':'Projects', 'Volver':'Back',
-    'Tareas terminadas sin horas':'Finished tasks without hours', 'Registrar':'Log', 'Descartar':'Dismiss',
-    'Horas del mes':'Hours this month', 'Días trabajados':'Days worked', 'Media por día':'Average per day',
+    'Registrar horas':'Log hours', 'Proyectos':'Projects',
+    'Registrar':'Log', 'Descartar':'Dismiss',
+    'Días trabajados':'Days worked',
     'Hoy':'Today', 'Mes anterior':'Previous month', 'Mes siguiente':'Next month',
     'Sin proyecto':'No project', 'Sin registros este día.':'Nothing logged this day.',
-    'Añadir horas este día':'Add hours this day', 'Editar':'Edit', 'Eliminar':'Delete', '¿Seguro?':'Sure?',
+    'Editar':'Edit', 'Eliminar':'Delete', '¿Seguro?':'Sure?',
     'Abrir la tarea':'Open task',
     'Horas dedicadas':'Hours spent', 'Proyecto':'Project', 'Descripción':'Description',
     'Ej.: Reunión con el cliente':'E.g. Client meeting',
@@ -70,7 +71,6 @@
     'Has completado esta subtarea. ¿Cuánto le has dedicado?':'You completed this subtask. How long did you spend on it?',
     'Has terminado esta tarea. Ya lleva {h} h registradas: añade solo las que falten.':'You finished this task. It already has {h} h logged: add only what is missing.',
     'Subtarea':'Subtask', 'La tarea entera':'The whole task',
-    'Preguntar las horas al completar una subtarea':'Ask for hours when a subtask is completed',
     'Añade horas a mano.':'Add hours by hand.', 'Registro manual':'Manual entry', 'Guardar':'Save', 'Omitir':'Skip', 'Pon 0 si ya tienes sus horas registradas.':'Enter 0 if its hours are already logged.', 'Sin horas nuevas para «{t}»':'No new hours for “{t}”', 'Cancelar':'Cancel',
     '{h} h registradas en {p}':'{h} h logged in {p}',
     'Proyecto de horas':'Hours project', 'Elegir a qué proyecto van siempre las horas de esta tarea':'Choose which project this task\'s hours always go to',
@@ -80,50 +80,76 @@
     'Es el proyecto fijado en esta tarea.':'This is the project set for this task.',
     'Es el último que usaste. Para fijar uno, usa «Proyecto de horas» en la ficha de la tarea.':'This is the last one you used. To set one, use “Hours project” in the task.',
     'Editar registro':'Edit entry', 'Registro eliminado':'Entry deleted',
-    'Añade proyectos para agrupar tus horas (clientes, líneas de trabajo…).':'Add projects to group your hours (clients, lines of work…).',
-    'Aún no hay proyectos. Crea el primero abajo.':'No projects yet. Create the first one below.',
-    'Nuevo proyecto':'New project', 'Añadir':'Add', 'Cambiar color':'Change color', 'Cambiar color de {name}':'Change color of {name}',
-    'Color del proyecto':'Project color',
-    'Otro color':'Other color',
+    'Añadir':'Add',
     'Smart GP: registrar horas':'Smart GP: log hours', 'Abrir Smart GP':'Open Smart GP',
     'Apuntar las horas de esta tarea':'Log the hours of this task',
-    'h':'h', 'día':'day', 'días':'days', 'registros':'entries',
+    'h':'h',
     'No se pudo conectar con Kanlane: {error}':'Could not connect to Kanlane: {error}',
     'Este plugin se abre desde Kanlane (sección Plugins).':'This plugin opens from Kanlane (Plugins section).',
     'Jornada':'Schedule',
-    'Máximo de horas por día de la semana, según el mes. Si un día se pasa del máximo, no se podrán añadir más horas.':'Maximum hours per weekday, by month. If a day goes over its maximum, no more hours can be added.',
-    'Periodo':'Period', 'Añadir periodo':'Add period', 'Sin meses':'No months', 'Quitar periodo':'Remove period',
-    'Aún no hay periodos. Sin ellos no hay límite de horas.':'No periods yet. Without them there is no hour limit.',
+    'Añadir periodo':'Add period', 'Sin meses':'No months',
     'Meses':'Months', 'Horas máximas por día':'Maximum hours per day',
     'Vacío = sin límite · 0 = ese día no admite horas':'Empty = no limit · 0 = that day accepts no hours',
-    'sin límite':'no limit', 'Ese mes ya está en otro periodo':'That month is already in another period',
-    'Límite de este mes:':'This month\'s limit:', 'Sin límite este mes.':'No limit this month.', 'Cambiar':'Change',
+    'Días concretos':'Specific days',
+    'Aún no hay días concretos.':'No specific days yet.', 'Añadir días':'Add days',
+    'Añadir días concretos':'Add specific days', 'Editar día concreto':'Edit specific day',
+    'Horas máximas ese día':'Maximum hours that day', '0 = ese día no admite horas.':'0 = that day accepts no hours.',
+    'Se repite':'Repeats', 'Solo esa fecha':'Only that date', 'Cada año':'Every year',
+    'Nombre (opcional)':'Name (optional)', 'Ej.: Nochebuena':'E.g. Christmas Eve',
+    'Jornada guardada':'Schedule saved',
     'El {d} no admite horas (tu jornada lo tiene a 0 h).':'{d} accepts no hours (your schedule has it at 0 h).',
     'El {d} admite como máximo {l} h y ya tiene {u} h: te quedan {f} h.':'{d} allows at most {l} h and already has {u} h: {f} h left.',
     'Ese día: {u} de {l} h (te quedan {f} h).':'That day: {u} of {l} h ({f} h left).',
     'Ese día no admite horas.':'That day accepts no hours.',
-    'máx.':'max.',
-    'Incidencias':'Absences', 'Incidencia':'Absence', 'Añadir incidencia':'Add absence', 'Añadir incidencia este día':'Add absence this day',
+    'Incidencias':'Absences', 'Incidencia':'Absence', 'Añadir incidencia':'Add absence',
     'Editar incidencia':'Edit absence', 'Tipo de incidencia':'Absence type', '+ Otra incidencia…':'+ Another absence…',
     'Ej.: Reconocimiento médico':'E.g. Medical check-up', 'Horas por día':'Hours per day', 'Días':'Days', 'Nota (opcional)':'Note (optional)',
     'Vacaciones, bajas, permisos… o la que tú escribas.':'Holidays, sick leave, paid leave… or one you write yourself.',
     'Vacío = el día completo según tu jornada (8 h de lunes a viernes si no hay límite).':'Empty = the full day per your schedule (8 h Monday to Friday if there is no limit).',
     'Ninguno de esos días admite horas según tu jornada. Escribe las horas por día.':'None of those days accept hours per your schedule. Type the hours per day.',
-    'Las fijas y las que añadas tú (reconocimiento médico, formación…).':'The built-in ones and the ones you add (medical check-up, training…).',
-    'Nueva incidencia':'New absence', 'Nombre de la incidencia':'Absence name', 'Color de la incidencia':'Absence color',
+    'Nombre de la incidencia':'Absence name',
     'Smart GP: añadir incidencia':'Smart GP: add absence',
     'A compensar':'To be made up', 'Baja enfermedad':'Sick leave', 'Baja maternidad':'Maternity leave', 'Compensación':'Compensation',
     'Delegados sindicales':'Union representatives', 'Otros absentismos':'Other absences', 'Permiso retribuido':'Paid leave', 'Vacaciones':'Holidays',
-    'lun':'Mon', 'mar':'Tue', 'mié':'Wed', 'jue':'Thu', 'vie':'Fri', 'sáb':'Sat', 'dom':'Sun'
+    'Terminadas sin horas':'Finished without hours',
+    'Listo':'Done',
+    'Sin periodos no hay límite de horas.':'Without periods there is no hour limit.',
+    'Está en otro periodo: al elegirlo pasa a este':'It is in another period: choosing it moves it here',
+    'Todo el año':'All year',
+    'Añadir proyecto':'Add project',
+    'Aún no hay proyectos.':'No projects yet.',
+    'Añadir tipo':'Add type',
+    'Color':'Color',
+    'Acciones':'Actions',
+    'Total':'Total',
+    'Horas':'Hours',
+    'Tarea':'Task',
+    'Terminada':'Finished',
+    'Cambiar jornada':'Change schedule',
+    '{u} de {l} h':'{u} of {l} h',
+    '{h} h trabajadas':'{h} h worked',
+    '{h} h de incidencias':'{h} h of absences',
+    '{n} día':'{n} day',
+    '{n} días':'{n} days',
+    'Fecha':'Date',
+    'Nombre':'Name',
+    'Tipo':'Type',
+    'Código':'Code',
+    'Tipos de incidencia':'Absence types',
+    'Preguntar las horas al completar una subtarea':'Ask for hours when a subtask is completed',
+    'Cambiar nombre':'Rename',
+    'Color de {name}':'Color of {name}',
+    'Cambiar color':'Change color',
+    'Personalizado…':'Custom…'
   }});
 
   var wh = null;
   var now = new Date();
   var st = {
-    projects: [], absences: [], absenceColors: {}, logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [],
+    projects: [], absences: [], absenceColors: {}, logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [], specialDays: {},
     tasks: [], doneKeys: [],
-    month: {y: now.getFullYear(), m: now.getMonth()}, selected: '', hidden: {},
-    view: 'calendar', entries: [], armed: '', colorPicker: '', newColor: '', newName: ''
+    month: {y: now.getFullYear(), m: now.getMonth()}, selected: '',
+    view: 'month', entries: [], armed: '', editing: '', picker: '', newColor: '', newName: ''
   };
   var queue = Promise.resolve();
 
@@ -188,8 +214,22 @@
     var m = +date.slice(5, 7);
     return st.schedule.filter(function(r){ return r.months.indexOf(m) !== -1; })[0] || null;
   }
+  /* Día concreto con su propia jornada: la clave de esa fecha o, si no, la que se repite cada año. */
+  function specialKey(date){
+    return st.specialDays[date] ? date : st.specialDays[date.slice(5)] ? date.slice(5) : '';
+  }
+  function specialFor(date){ return st.specialDays[specialKey(date)] || null; }
+  /* «jue, 24 dic 2026», o «24 dic» si se repite cada año. */
+  function specialLabel(key){
+    var yearly = key.length === 5;
+    var p = (yearly ? '2024-' + key : key).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(WorkhubPlugin.locale,
+      yearly ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  }
   /* Máximo de horas de ese día (Infinity si no hay límite). */
   function limitFor(date){
+    var special = specialFor(date);
+    if(special) return +special.hours;
     var r = ruleFor(date);
     if(!r) return Infinity;
     var v = r.hours[weekdayIndex(date)];
@@ -240,28 +280,19 @@
     if(limit === 0) return tr('Ese día no admite horas.');
     return tr('Ese día: {u} de {l} h (te quedan {f} h).', {u: fmt(used[date] || 0), l: fmt(limit), f: fmt(Math.max(0, limit - (used[date] || 0)))});
   }
-  /* «lun–jue 8 h · vie 7 h» (los días seguidos con el mismo máximo se agrupan). */
-  function describeRule(r){
-    var names = [];
-    for(var i = 0; i < 7; i++) names.push(tr(new Intl.DateTimeFormat('es-ES', {weekday: 'short'}).format(new Date(2024, 0, 1 + i)).replace('.', '')));
-    var parts = [];
-    var i2 = 0;
-    while(i2 < 7){
-      var v = r.hours[i2];
-      if(v == null || v === ''){ i2++; continue; }
-      var j = i2;
-      while(j + 1 < 7 && r.hours[j + 1] === v) j++;
-      parts.push((j > i2 ? names[i2] + '–' + names[j] : names[i2]) + ' ' + fmt(v) + ' h');
-      i2 = j + 1;
-    }
-    return parts.length ? parts.join(' · ') : tr('sin límite');
-  }
+  /* «Todo el año», «enero – junio, septiembre» (los meses seguidos se agrupan). */
   function monthsLabel(r){
     if(!r.months.length) return tr('Sin meses');
-    var names = r.months.slice().sort(function(a, b){ return a - b; }).map(function(m){
-      return new Intl.DateTimeFormat(WorkhubPlugin.locale, {month: 'long'}).format(new Date(2024, m - 1, 1));
-    });
-    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' ' + (WorkhubPlugin.lang === 'en' ? 'and' : 'y') + ' ' + names[names.length - 1];
+    if(r.months.length === 12) return tr('Todo el año');
+    var name = function(m){ return new Intl.DateTimeFormat(WorkhubPlugin.locale, {month: 'long'}).format(new Date(2024, m - 1, 1)); };
+    var list = r.months.slice().sort(function(a, b){ return a - b; });
+    var parts = [];
+    for(var i = 0; i < list.length; i++){
+      var from = list[i];
+      while(list[i + 1] === list[i] + 1) i++;
+      parts.push(from === list[i] ? name(from) : name(from) + ' – ' + name(list[i]));
+    }
+    return parts.join(', ');
   }
 
   /* ---------- Datos ---------- */
@@ -280,12 +311,14 @@
 
   function loadBase(){
     var rev = prefsRev;
-    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', []), get('taskprojects', {}), get('absencecolors', {})]).then(function(r){
-      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; if(rev === prefsRev) st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5]; st.taskProjects = r[6]; st.absenceColors = r[7];
+    return Promise.all([get('projects', []), get('logged', {}), get('taskhours', {}), get('prefs', {project: ''}), get('schedule', []), get('absences', []), get('taskprojects', {}), get('absencecolors', {}), get('specialdays', {})]).then(function(r){
+      st.projects = r[0]; st.logged = r[1]; st.taskHours = r[2]; if(rev === prefsRev) st.prefs = r[3]; st.schedule = r[4]; st.absences = r[5]; st.taskProjects = r[6]; st.absenceColors = r[7]; st.specialDays = r[8];
     });
   }
   function loadMonth(){
-    return get('log-' + monthKey(st.month.y, st.month.m), []).then(function(a){ st.entries = a; });
+    var key = monthKey(st.month.y, st.month.m);
+    /* Si entre tanto se pasó a otro mes, esta lectura ya no vale. */
+    return get('log-' + key, []).then(function(a){ if(key === monthKey(st.month.y, st.month.m)) st.entries = a; });
   }
   function loadDone(){
     return wh.statuses().then(function(list){
@@ -546,6 +579,44 @@
     });
   }
 
+  /* Días concretos con otra jornada. key: el que se edita (o nada, para añadir); dates: los ya elegidos. */
+  function editSpecial(key, dates){
+    var cur = key ? st.specialDays[key] : null;
+    var days = dates || (!key ? [] : [key.length === 5 ? st.month.y + '-' + key : key]);
+    return wh.ui.form({
+      title: cur ? tr('Editar día concreto') : tr('Añadir días concretos'),
+      submit: tr('Guardar'),
+      cancel: tr('Cancelar'),
+      fields: [
+        {key: 'hours', type: 'number', label: tr('Horas máximas ese día'), unit: 'h', min: 0, max: 24, step: 0.25, value: cur ? cur.hours : null,
+          hint: tr('0 = ese día no admite horas.')},
+        {key: 'days', type: 'dates', label: tr('Días'), value: days},
+        {key: 'repeat', type: 'select', label: tr('Se repite'), value: key && key.length === 5 ? 'year' : 'once',
+          options: [{value: 'once', label: tr('Solo esa fecha')}, {value: 'year', label: tr('Cada año')}]},
+        {key: 'name', type: 'text', label: tr('Nombre (opcional)'), value: cur ? cur.name || '' : '', placeholder: tr('Ej.: Nochebuena'), required: false, maxlength: 60}
+      ]
+    }).then(function(v){
+      if(!v) return;
+      return serial(function(){
+        return get('specialdays', {}).then(function(map){
+          if(key) delete map[key];
+          v.days.forEach(function(d){
+            /* Si pasa a repetirse cada año, la de esa misma fecha sobra (mandaría sobre la nueva). */
+            if(v.repeat === 'year') delete map[d];
+            map[v.repeat === 'year' ? d.slice(5) : d] = {hours: round2(v.hours), name: v.name || ''};
+          });
+          return set('specialdays', map);
+        });
+      }).then(function(){ wh.ui.toast(tr('Jornada guardada')); });
+    });
+  }
+
+  function deleteSpecial(key){
+    return serial(function(){
+      return get('specialdays', {}).then(function(map){ delete map[key]; return set('specialdays', map); });
+    });
+  }
+
   function editEntry(id, state, notice){
     var e = st.entries.filter(function(x){ return x.id === id; })[0];
     if(!e) return Promise.resolve();
@@ -588,79 +659,128 @@
   }
 
   /* ================= PANEL ================= */
+  /* «Horas» es la hoja del mes y el detalle del día; «Jornada», «Proyectos» e «Incidencias», lo que se
+     configura. Todas las listas son la misma tabla (tableHtml) y se editan debajo de su fila. */
 
-  function visible(){ return st.entries.filter(function(e){ return !st.hidden[groupKey(e)]; }); }
+  function icon(path, size){
+    return '<svg viewBox="0 0 24 24" width="' + (size || 15) + '" height="' + (size || 15) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  var ICON = {
+    left: icon('<path d="M15 18l-6-6 6-6"/>', 16),
+    right: icon('<path d="M9 18l6-6-6-6"/>', 16),
+    edit: icon('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    trash: icon('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'),
+    check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 13),
+    close: icon('<path d="M18 6L6 18M6 6l12 12"/>')
+  };
 
-  function calendarHtml(){
-    var y = st.month.y, m = st.month.m;
-    var first = (new Date(y, m, 1).getDay() + 6) % 7;
-    var days = new Date(y, m + 1, 0).getDate();
-    var byDay = {};
-    visible().forEach(function(e){ (byDay[e.date] = byDay[e.date] || []).push(e); });
-    /* Horas de cada día de todos los proyectos e incidencias (aunque haya un filtro): el máximo se comprueba con ellas. */
-    var allByDay = {};
-    st.entries.forEach(function(e){ allByDay[e.date] = (allByDay[e.date] || 0) + e.hours; });
-    var head = '';
-    for(var i = 0; i < 7; i++){
-      head += '<span>' + esc(new Intl.DateTimeFormat(WorkhubPlugin.locale, {weekday: 'short'}).format(new Date(2024, 0, 1 + i))) + '</span>';
-    }
-    var cells = '';
-    var total = Math.ceil((first + days) / 7) * 7;
-    for(var c = 0; c < total; c++){
-      var d = c - first + 1;
-      if(d < 1 || d > days){ cells += '<span class="sg-cell is-blank" aria-hidden="true"></span>'; continue; }
-      var key = y + '-' + pad(m + 1) + '-' + pad(d);
-      var list = byDay[key] || [];
-      var sum = list.reduce(function(n, e){ return n + e.hours; }, 0);
-      var weekend = c % 7 > 4;
-      /* Máximo de la jornada para ese día: la barra se llena al llegar a él. */
+  function button(label, act, cls, attrs){
+    return '<button type="button" class="wh-btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (attrs || '') + '>' + esc(label) + '</button>';
+  }
+  function iconButton(name, label, act, id, attrs){
+    return '<button type="button" class="sg-icon' + (name === 'trash' ? ' is-danger' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (attrs || '') + '>' + ICON[name] + '</button>';
+  }
+  /* Eliminar pide un segundo clic: el icono pasa a «¿Seguro?». */
+  function deleteButton(act, id){
+    return st.armed === id
+      ? '<button type="button" class="sg-sure" data-act="' + act + '" data-id="' + esc(id) + '">' + tr('¿Seguro?') + '</button>'
+      : iconButton('trash', tr('Eliminar'), act, id);
+  }
+  function dateOf(key){ var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  /* Tabla de cualquier lista. cols: [{label, cls}] (la última, sin título, son las acciones).
+     items: [{id, cells: [html], ops, editor}]; el editor se abre en una fila debajo de la suya. */
+  function tableHtml(cols, items, cls){
+    return '<table class="sg-table' + (cls ? ' ' + cls : '') + '"><thead><tr>' + cols.map(function(c){
+      return '<th scope="col"' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + esc(c.label) + '</th>';
+    }).join('') + '<th class="ops"><span class="sg-sr">' + tr('Acciones') + '</span></th></tr></thead>' + items.map(function(o){
+      return '<tbody class="sg-item" data-row="' + esc(o.id) + '">' + (o.cells ? '<tr>' + o.cells.map(function(html, i){
+        return '<td' + (cols[i].cls ? ' class="' + cols[i].cls + '"' : '') + '>' + html + '</td>';
+      }).join('') + '<td class="ops"><div>' + (o.ops || '') + '</div></td></tr>' : '') +
+        (o.editor ? '<tr class="sg-editor"><td colspan="' + (cols.length + 1) + '">' + o.editor + '</td></tr>' : '') + '</tbody>';
+    }).join('') + '</table>';
+  }
+  function dot(color){ return '<i class="sg-dot" style="--c:' + esc(color) + '"></i>'; }
+  function taskTitle(id, title){
+    return id && taskById(id)
+      ? '<button type="button" class="sg-open" data-act="open-task" data-id="' + esc(id) + '" title="' + esc(tr('Abrir la tarea')) + '">' + esc(title) + '</button>'
+      : esc(title);
+  }
+  function sumHours(list){ return list.reduce(function(n, e){ return n + e.hours; }, 0); }
+
+  /* ---------- Hoja de horas ---------- */
+  /* El mes en una tabla: una fila por proyecto (y por incidencia), una columna por día. Debajo, el
+     total de cada día y su jornada. Pulsar una columna elige el día, que se detalla más abajo. */
+
+  function monthDays(){
+    var out = [];
+    var n = new Date(st.month.y, st.month.m + 1, 0).getDate();
+    for(var d = 1; d <= n; d++){
+      var key = monthKey(st.month.y, st.month.m) + '-' + pad(d);
       var limit = limitFor(key);
-      var limited = limit !== Infinity;
-      var over = limited && (allByDay[key] || 0) > limit + 0.001;
-      var scale = limited && limit > 0 ? limit : DAY_HOURS;
-      var perProject = {};
-      list.forEach(function(e){ perProject[groupKey(e)] = (perProject[groupKey(e)] || 0) + e.hours; });
-      var bar = list.length
-        ? '<div class="cap"><div class="trk" style="width:' + Math.min(100, sum / scale * 100) + '%">' + Object.keys(perProject).map(function(k){
-            return '<i style="flex:' + perProject[k] + ';--c:' + esc(groupColor(k)) + '"></i>';
-          }).join('') + '</div></div>'
-        : '<div class="cap is-empty"></div>';
-      cells += '<button type="button" class="sg-cell' + (weekend ? ' is-weekend' : '') + (limit === 0 ? ' is-off' : '') + (over ? ' is-over' : '') + (key === today() ? ' is-today' : '') + (key === st.selected ? ' is-selected' : '') + '" data-act="day" data-date="' + key + '"' +
-        ' aria-label="' + esc(new Date(y, m, d).toLocaleDateString(WorkhubPlugin.locale, {weekday: 'long', day: 'numeric', month: 'long'}) + (sum ? ', ' + fmt(sum) + ' h' : '') + (limited ? ', ' + tr('máx.') + ' ' + fmt(limit) + ' h' : '')) + '">' +
-        '<span class="n">' + d + '</span>' +
-        '<span><span class="h">' + (sum ? fmt(sum) + ' <small>' + (limited && limit > 0 ? '/ ' + fmt(limit) + ' ' : '') + 'h</small>' : '') + '</span>' + bar + '</span></button>';
+      out.push({n: d, key: key, limit: limit, special: specialFor(key),
+        cls: (weekdayIndex(key) > 4 || limit === 0 ? ' is-off' : '') + (key === st.selected ? ' is-selected' : '') + (key === today() ? ' is-today' : '')});
     }
-    return '<div class="sg-cal"><div class="sg-week" aria-hidden="true">' + head + '</div><div class="sg-grid">' + cells + '</div></div>';
+    return out;
   }
 
-  function legendHtml(){
-    var perProject = {};
-    st.entries.forEach(function(e){ perProject[groupKey(e)] = (perProject[groupKey(e)] || 0) + e.hours; });
-    var ids = st.projects.map(function(p){ return p.id; });
-    if(perProject._) ids.push('_');
-    /* Las incidencias, solo las que tienen horas este mes. */
-    Object.keys(perProject).forEach(function(k){ if(k.slice(0, 2) === 'a:') ids.push(k); });
-    if(!ids.length) return '';
-    return '<div class="sg-legend">' + ids.map(function(id){
-      var off = !!st.hidden[id];
-      return '<button type="button" class="sg-chip' + (off ? ' is-off' : '') + '" data-act="filter" data-id="' + esc(id) + '" aria-pressed="' + (!off) + '" style="--c:' + esc(groupColor(id)) + '">' +
-        '<i></i>' + esc(groupName(id)) + (perProject[id] ? ' <em>' + fmt(perProject[id]) + ' h</em>' : '') + '</button>';
-    }).join('') + '</div>';
+  function sheetHtml(){
+    var days = monthDays();
+    var hours = {};     /* grupo → día → horas */
+    var totals = {};
+    st.entries.forEach(function(e){
+      var k = groupKey(e);
+      hours[k] = hours[k] || {};
+      hours[k][e.date] = (hours[k][e.date] || 0) + e.hours;
+      totals[e.date] = (totals[e.date] || 0) + e.hours;
+    });
+    var sum = function(map){ return Object.keys(map).reduce(function(n, k){ return n + map[k]; }, 0); };
+    var isAbsence = function(k){ return k.slice(0, 2) === 'a:'; };
+    /* Primero los proyectos y después las incidencias; en cada grupo, de más a menos horas. */
+    var keys = Object.keys(hours).sort(function(a, b){ return isAbsence(a) - isAbsence(b) || sum(hours[b]) - sum(hours[a]); });
+    var row = function(cls, label, cell, total){
+      return '<tr class="' + cls + '"><th scope="row">' + label + '</th>' + days.map(function(d){
+        return '<td class="d' + d.cls + '" data-act="day" data-date="' + d.key + '">' + cell(d) + '</td>';
+      }).join('') + '<td class="t">' + total + '</td></tr>';
+    };
+    var head = '<tr><th scope="col">' + tr('Proyecto') + '</th>' + days.map(function(d){
+      var date = dateOf(d.key);
+      var full = date.toLocaleDateString(WorkhubPlugin.locale, {weekday: 'long', day: 'numeric', month: 'long'}) + (d.special && d.special.name ? ', ' + d.special.name : '');
+      return '<th scope="col" class="d' + d.cls + '"><button type="button" data-act="day" data-date="' + d.key + '" aria-pressed="' + (d.key === st.selected) + '" aria-label="' + esc(full) + '" title="' + esc(full) + '">' +
+        '<span>' + esc(new Intl.DateTimeFormat(WorkhubPlugin.locale, {weekday: 'narrow'}).format(date)) + '</span><b>' + d.n + '</b></button></th>';
+    }).join('') + '<th scope="col" class="t">' + tr('Total') + '</th></tr>';
+    var body = keys.map(function(k, i){
+      return row(isAbsence(k) && i && !isAbsence(keys[i - 1]) ? 'is-first' : '', '<span class="p">' + dot(groupColor(k)) + '<span title="' + esc(groupName(k)) + '">' + esc(groupName(k)) + '</span></span>',
+        function(d){ return hours[k][d.key] ? fmt(hours[k][d.key]) : ''; }, fmt(sum(hours[k])));
+    }).join('');
+    var limits = days.filter(function(d){ return d.limit !== Infinity; });
+    return '<div class="sg-sheet" tabindex="-1"><table><thead>' + head + '</thead><tbody>' + body + '</tbody><tfoot>' +
+      row('is-total', tr('Total'), function(d){
+        var h = totals[d.key];
+        return h ? '<span' + (h > d.limit + 0.001 ? ' class="is-over"' : '') + '>' + fmt(h) + '</span>' : '';
+      }, fmt(sum(totals))) +
+      (limits.length ? row('is-limit', tr('Jornada'), function(d){
+        return d.limit === Infinity ? '' : d.special ? '<b>' + fmt(d.limit) + '</b>' : fmt(d.limit);
+      }, fmt(limits.reduce(function(n, d){ return n + d.limit; }, 0))) : '') + '</tfoot></table></div>';
   }
 
-  function statsHtml(){
-    /* Las cifras de trabajo no cuentan las incidencias: van aparte. */
-    var list = visible().filter(function(e){ return !e.absence; });
-    var away = visible().reduce(function(n, e){ return n + (e.absence ? e.hours : 0); }, 0);
-    var total = list.reduce(function(n, e){ return n + e.hours; }, 0);
-    var dayset = {};
-    list.forEach(function(e){ dayset[e.date] = true; });
-    var worked = Object.keys(dayset).length;
-    return '<div class="sg-stats">' +
-      '<div class="sg-stat"><b>' + fmt(total) + ' h</b><span>' + tr('Horas del mes') + '</span></div>' +
-      '<div class="sg-stat"><b>' + worked + '</b><span>' + tr('Días trabajados') + '</span></div>' +
-      '<div class="sg-stat"><b>' + (worked ? fmt(total / worked) : '0') + ' h</b><span>' + tr('Media por día') + '</span></div>' +
-      '<div class="sg-stat"><b>' + fmt(away) + ' h</b><span>' + tr('Incidencias') + '</span></div></div>';
+  /* El día elegido, con todo lo apuntado. */
+  function dayHtml(){
+    var key = st.selected;
+    var list = st.entries.filter(function(e){ return e.date === key; });
+    var limit = limitFor(key);
+    var special = specialFor(key);
+    var h = fmt(sumHours(list));
+    return '<section class="sg-section sg-day"><header><div><h2>' + esc(dateOf(key).toLocaleDateString(WorkhubPlugin.locale, {weekday: 'long', day: 'numeric', month: 'long'})) + '</h2><p>' +
+      esc((special && special.name ? special.name + ' · ' : '') + (limit === Infinity ? h + ' h' : tr('{u} de {l} h', {u: h, l: fmt(limit)}))) + '</p></div>' +
+      button(tr('Cambiar jornada'), 'special-day') + button(tr('Añadir incidencia'), 'absence-day') + button(tr('Registrar horas'), 'add', 'is-primary') + '</header>' +
+      (list.length ? tableHtml([{label: tr('Descripción')}, {label: tr('Proyecto'), cls: 'mid'}, {label: tr('Horas'), cls: 'num'}], list.map(function(e){
+        var k = groupKey(e);
+        return {id: e.id, cells: [
+          taskTitle(e.task, e.absence ? (e.title || absenceName(e.absence)) : e.title),
+          '<span class="p">' + dot(groupColor(k)) + esc(groupName(k)) + '</span>',
+          fmt(e.hours)
+        ], ops: iconButton('edit', tr('Editar'), 'edit', e.id) + deleteButton('delete', e.id)};
+      })) : emptyRow(tr('Sin registros este día.'))) + '</section>';
   }
 
   function pendingHtml(){
@@ -668,139 +788,165 @@
     var list = st.tasks.filter(function(t){ return isDone(t) && !st.logged[t.id] && (t.updatedAt || 0) > limit; })
       .sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); }).slice(0, 5);
     if(!list.length) return '';
-    return '<section class="sg-pending"><h2>' + tr('Tareas terminadas sin horas') + '</h2>' + list.map(function(t){
-      return '<div class="sg-pending-row"><span class="t">' + esc(t.title) + '</span>' +
-        '<button type="button" class="sg-link" data-act="pending-log" data-id="' + esc(t.id) + '">' + tr('Registrar') + '</button>' +
-        '<button type="button" class="sg-link is-muted" data-act="pending-skip" data-id="' + esc(t.id) + '">' + tr('Descartar') + '</button></div>';
-    }).join('') + '</section>';
+    return '<section class="sg-section"><header><div><h2>' + tr('Terminadas sin horas') + '</h2></div></header>' +
+      tableHtml([{label: tr('Tarea')}, {label: tr('Terminada'), cls: 'mid'}], list.map(function(t){
+        return {id: t.id, cells: [taskTitle(t.id, t.title), esc(new Date(t.updatedAt).toLocaleDateString(WorkhubPlugin.locale, {day: 'numeric', month: 'short'}))],
+          ops: '<button type="button" class="sg-text" data-act="pending-log" data-id="' + esc(t.id) + '">' + tr('Registrar') + '</button>' + iconButton('close', tr('Descartar'), 'pending-skip', t.id)};
+      })) + '</section>';
   }
 
-  function dayHtml(){
-    if(!st.selected) return '';
-    var parts = st.selected.split('-');
-    var date = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-    var list = visible().filter(function(e){ return e.date === st.selected; });
-    var sum = list.reduce(function(n, e){ return n + e.hours; }, 0);
-    var rows = list.length ? list.map(function(e){
-      var armed = st.armed === e.id;
-      return '<div class="sg-entry"><span class="dot" style="--c:' + esc(groupColor(groupKey(e))) + '"></span>' +
-        '<div class="who"><b>' + esc(e.absence ? absenceName(e.absence) : e.title) + '</b><span>' + esc(e.absence ? (e.title || tr('Incidencia')) : projectName(e.project)) + '</span></div>' +
-        '<span class="hrs">' + fmt(e.hours) + ' h</span><span class="ops">' +
-        (e.task && taskById(e.task) ? '<button type="button" class="sg-link" data-act="open-task" data-id="' + esc(e.task) + '">' + tr('Abrir la tarea') + '</button>' : '') +
-        '<button type="button" class="sg-link" data-act="edit" data-id="' + esc(e.id) + '">' + tr('Editar') + '</button>' +
-        '<button type="button" class="sg-link is-muted" data-act="delete" data-id="' + esc(e.id) + '">' + (armed ? tr('¿Seguro?') : tr('Eliminar')) + '</button></span></div>';
-    }).join('') : '<p class="sg-empty">' + tr('Sin registros este día.') + '</p>';
-    return '<section class="sg-day"><div class="sg-day-head"><h2>' + esc(date.toLocaleDateString(WorkhubPlugin.locale, {weekday: 'long', day: 'numeric', month: 'long'})) + '</h2>' +
-      '<span>' + (sum ? fmt(sum) + ' h' : '') + '</span></div>' + rows +
-      '<div class="sg-day-actions"><button type="button" class="wh-btn" data-act="add-day">' + tr('Añadir horas este día') + '</button>' +
-      '<button type="button" class="wh-btn" data-act="absence-day">' + tr('Añadir incidencia este día') + '</button></div></section>';
+  /* El resumen del mes, en una línea: las incidencias no cuentan como trabajo. */
+  function summaryText(){
+    var work = st.entries.filter(function(e){ return !e.absence; });
+    var away = sumHours(st.entries) - sumHours(work);
+    var dayset = {};
+    work.forEach(function(e){ dayset[e.date] = true; });
+    var n = Object.keys(dayset).length;
+    return tr('{h} h trabajadas', {h: fmt(sumHours(work))}) + ' · ' + tr(n === 1 ? '{n} día' : '{n} días', {n: n}) + (away ? ' · ' + tr('{h} h de incidencias', {h: fmt(away)}) : '');
   }
 
-  function calendarView(){
+  function monthView(){
     var title = new Intl.DateTimeFormat(WorkhubPlugin.locale, {month: 'long', year: 'numeric'}).format(new Date(st.month.y, st.month.m, 1));
-    var L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
-    var R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
-    return '<header class="sg-head"><div><h1>Smart GP</h1><p class="wh-muted">' + tr('Tus horas por día y proyecto') + '</p></div>' +
-      '<div class="sg-actions"><button type="button" class="wh-btn" data-act="schedule">' + tr('Jornada') + '</button>' +
-      '<button type="button" class="wh-btn" data-act="projects">' + tr('Proyectos') + '</button>' +
-      '<button type="button" class="wh-btn" data-act="absences">' + tr('Incidencias') + '</button>' +
-      '<button type="button" class="wh-btn" data-act="absence">' + tr('Añadir incidencia') + '</button>' +
-      '<button type="button" class="wh-btn is-primary" data-act="add">' + tr('Registrar horas') + '</button></div></header>' +
-      pendingHtml() +
-      '<div class="sg-bar"><div class="sg-month"><button type="button" class="sg-icon" data-act="prev" aria-label="' + esc(tr('Mes anterior')) + '">' + L + '</button>' +
-      '<h2>' + esc(title) + '</h2><button type="button" class="sg-icon" data-act="next" aria-label="' + esc(tr('Mes siguiente')) + '">' + R + '</button></div>' +
-      '<button type="button" class="wh-btn" data-act="today">' + tr('Hoy') + '</button></div>' +
-      limitLine() + statsHtml() + legendHtml() + calendarHtml() + dayHtml() +
-      '<label class="sg-opt"><input type="checkbox" data-act="ask-subs"' + (st.prefs.askSubs !== false ? ' checked' : '') + '> ' + tr('Preguntar las horas al completar una subtarea') + '</label>';
+    return '<div class="sg-monthbar"><h1>' + esc(title) + '</h1>' +
+      '<div class="sg-step"><button type="button" class="sg-icon" data-act="prev" aria-label="' + esc(tr('Mes anterior')) + '">' + ICON.left + '</button>' +
+      '<button type="button" class="sg-icon" data-act="next" aria-label="' + esc(tr('Mes siguiente')) + '">' + ICON.right + '</button></div>' +
+      '<button type="button" class="sg-text" data-act="today">' + tr('Hoy') + '</button><p>' + esc(summaryText()) + '</p></div>' +
+      sheetHtml() + dayHtml() + pendingHtml();
   }
 
-  /* El máximo de horas que rige este mes (o que no hay). */
-  function limitLine(){
-    var r = ruleFor(monthKey(st.month.y, st.month.m) + '-01');
-    return '<p class="sg-limit">' + (r ? esc(tr('Límite de este mes:')) + ' <b>' + esc(describeRule(r)) + '</b>' : esc(tr('Sin límite este mes.'))) +
-      ' <button type="button" class="sg-link" data-act="schedule">' + tr('Cambiar') + '</button></p>';
+  /* Pestañas de arriba: el mes y lo que se configura una vez. */
+  function tabsHtml(){
+    return '<nav class="sg-tabs" aria-label="Smart GP">' + [['month', tr('Horas')], ['schedule', tr('Jornada')], ['projects', tr('Proyectos')], ['absences', tr('Incidencias')]].map(function(t){
+      return '<button type="button" data-act="view" data-id="' + t[0] + '"' + (st.view === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>';
+    }).join('') + '</nav>';
   }
+
+  /* ---------- Jornada, proyectos e incidencias ---------- */
+
+  function section(title, action, rows){
+    return '<section class="sg-section is-config"><header><div><h2>' + title + '</h2></div>' + action + '</header>' + rows + '</section>';
+  }
+  function emptyRow(text){ return '<p class="sg-empty">' + text + '</p>'; }
+  /* El lápiz abre y cierra el editor de su fila. */
+  function editToggle(id){ return iconButton('edit', tr('Editar'), 'toggle-edit', id, ' aria-expanded="' + (st.editing === id) + '"'); }
+  function doneButton(){ return button(tr('Listo'), 'close-edit'); }
+  function dayName(d){ return new Intl.DateTimeFormat(WorkhubPlugin.locale, {weekday: 'short'}).format(new Date(2024, 0, 1 + d)).replace('.', ''); }
 
   function scheduleView(){
+    var cols = [{label: tr('Meses')}];
+    for(var d = 0; d < 7; d++) cols.push({label: dayName(d), cls: 'num'});
+    var periods = st.schedule.map(function(r){
+      return {id: r.id, cells: ['<span class="sg-cap">' + esc(monthsLabel(r)) + '</span>'].concat(r.hours.map(function(h){ return h == null ? '–' : fmt(h); })),
+        ops: editToggle(r.id) + deleteButton('rule-del', r.id), editor: st.editing === r.id ? periodEditor(r) : ''};
+    });
+    /* Primero los de cada año («MM-DD») y después las fechas sueltas, por orden. */
+    var days = Object.keys(st.specialDays).sort().map(function(key){
+      var x = st.specialDays[key];
+      return {id: key, cells: ['<span class="sg-cap">' + esc(specialLabel(key)) + '</span>', esc(x.name || ''), key.length === 5 ? tr('Cada año') : tr('Solo esa fecha'), fmt(x.hours)],
+        ops: iconButton('edit', tr('Editar'), 'special-edit', key) + deleteButton('special-del', key)};
+    });
+    return section(tr('Horas máximas por día'), button(tr('Añadir periodo'), 'rule-add'), periods.length ? tableHtml(cols, periods, 'is-week') : emptyRow(tr('Sin periodos no hay límite de horas.'))) +
+      section(tr('Días concretos'), button(tr('Añadir días'), 'special-add'), days.length
+        ? tableHtml([{label: tr('Fecha')}, {label: tr('Nombre')}, {label: tr('Se repite'), cls: 'mid'}, {label: tr('Horas'), cls: 'num'}], days)
+        : emptyRow(tr('Aún no hay días concretos.')));
+  }
+
+  function periodEditor(r){
     var owner = {};
-    st.schedule.forEach(function(r){ r.months.forEach(function(m){ owner[m] = r.id; }); });
-    var days = [];
-    for(var i = 0; i < 7; i++) days.push(new Intl.DateTimeFormat(WorkhubPlugin.locale, {weekday: 'short'}).format(new Date(2024, 0, 1 + i)).replace('.', ''));
-    var rules = st.schedule.length ? st.schedule.map(function(r, idx){
-      var chips = '';
-      for(var m = 1; m <= 12; m++){
-        var on = r.months.indexOf(m) !== -1;
-        var other = owner[m] && owner[m] !== r.id;
-        chips += '<button type="button" class="sg-mchip' + (on ? ' is-on' : '') + '" data-act="month" data-rule="' + esc(r.id) + '" data-m="' + m + '" aria-pressed="' + on + '"' +
-          (other ? ' disabled title="' + esc(tr('Ese mes ya está en otro periodo')) + '"' : '') + '>' +
-          esc(new Intl.DateTimeFormat(WorkhubPlugin.locale, {month: 'short'}).format(new Date(2024, m - 1, 1)).replace('.', '')) + '</button>';
-      }
-      var inputs = days.map(function(name, d){
-        var v = r.hours[d];
-        return '<label class="sg-dayin"><span>' + esc(name) + '</span><input class="wh-input" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="—" ' +
-          'data-act="rule-hours" data-rule="' + esc(r.id) + '" data-d="' + d + '" value="' + (v == null ? '' : esc(v)) + '" aria-label="' + esc(name) + '"></label>';
-      }).join('');
-      return '<div class="sg-rule"><div class="sg-rule-head"><b>' + esc(tr('Periodo')) + ' ' + (idx + 1) + ' · <span class="sg-months-label">' + esc(monthsLabel(r)) + '</span></b>' +
-        '<button type="button" class="sg-link is-muted" data-act="rule-del" data-rule="' + esc(r.id) + '">' + (st.armed === r.id ? tr('¿Seguro?') : tr('Quitar periodo')) + '</button></div>' +
-        '<p class="sg-sub">' + tr('Meses') + '</p><div class="sg-months">' + chips + '</div>' +
-        '<p class="sg-sub">' + tr('Horas máximas por día') + '</p><div class="sg-dayins">' + inputs + '</div></div>';
-    }).join('') : '<p class="sg-empty">' + tr('Aún no hay periodos. Sin ellos no hay límite de horas.') + '</p>';
-    return '<header class="sg-head"><div><h1>' + tr('Jornada') + '</h1><p class="wh-muted">' +
-      tr('Máximo de horas por día de la semana, según el mes. Si un día se pasa del máximo, no se podrán añadir más horas.') + '</p></div>' +
-      '<div class="sg-actions"><button type="button" class="wh-btn" data-act="back">' + tr('Volver') + '</button></div></header>' +
-      '<div class="sg-box">' + rules + '<p class="sg-hint">' + tr('Vacío = sin límite · 0 = ese día no admite horas') + '</p>' +
-      '<button type="button" class="wh-btn is-primary" data-act="rule-add">' + tr('Añadir periodo') + '</button></div>';
+    st.schedule.forEach(function(x){ x.months.forEach(function(m){ owner[m] = x.id; }); });
+    var months = '';
+    for(var m = 1; m <= 12; m++){
+      var on = owner[m] === r.id;
+      months += '<button type="button" data-act="month" data-rule="' + esc(r.id) + '" data-m="' + m + '" aria-pressed="' + on + '"' +
+        (owner[m] && !on ? ' title="' + esc(tr('Está en otro periodo: al elegirlo pasa a este')) + '"' : '') + '>' +
+        esc(new Intl.DateTimeFormat(WorkhubPlugin.locale, {month: 'short'}).format(new Date(2024, m - 1, 1)).replace('.', '')) + '</button>';
+    }
+    var inputs = '';
+    for(var d = 0; d < 7; d++){
+      inputs += '<label><span>' + esc(dayName(d)) + '</span><input class="wh-input" type="number" min="0" max="24" step="0.25" inputmode="decimal" ' +
+        'data-act="rule-hours" data-rule="' + esc(r.id) + '" data-d="' + d + '" value="' + (r.hours[d] == null ? '' : esc(r.hours[d])) + '"></label>';
+    }
+    return '<div class="sg-months" role="group" aria-label="' + esc(tr('Meses')) + '">' + months + '</div><div class="sg-dayins">' + inputs + '</div>' +
+      '<div class="sg-foot"><p>' + tr('Vacío = sin límite · 0 = ese día no admite horas') + '</p>' + doneButton() + '</div>';
+  }
+
+  /* Proyectos o incidencias. El color se cambia en su propio cuadrado (swatch) y el nombre, en su misma
+     fila con el lápiz. De las incidencias fijas solo cambia el color. */
+  function collectionView(){
+    var abs = st.view === 'absences';
+    var label = abs ? tr('Nombre de la incidencia') : tr('Nombre del proyecto');
+    var input = function(attrs){ return '<input type="text" class="wh-input sg-name" ' + attrs + ' maxlength="160" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '">'; };
+    var name = function(p, html, base){ return '<span class="p">' + swatch(p.id, itemColor(p), isFixed(p.id) ? tr(p.name) : p.name, base) + html + '</span>'; };
+    var items = [];
+    if(abs) fixedAbsences().forEach(function(a){ items.push({id: a.id, cells: [name(a, '<span class="nm">' + esc(tr(a.name)) + '</span>', a.base), a.id]}); });
+    coll().list.forEach(function(p){
+      var editing = st.editing === p.id;
+      var cell = name(p, editing ? input('data-act="rename" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '"') : '<span class="nm">' + esc(p.name) + '</span>');
+      items.push({id: p.id, cells: abs ? [cell, ''] : [cell], ops: editing
+        ? '<button type="button" class="sg-text" data-act="close-edit">' + tr('Listo') + '</button>'
+        : iconButton('edit', tr('Cambiar nombre'), 'edit-name', p.id) + deleteButton('proj-del', p.id)});
+    });
+    if(st.editing === 'new'){
+      var fresh = name({id: 'new', name: label, color: newItemColor()}, input('id="newProject" value="' + esc(st.newName) + '"'));
+      items.push({id: 'new', cells: abs ? [fresh, ''] : [fresh], ops:
+        '<button type="button" class="sg-text" data-act="proj-add">' + tr('Añadir') + '</button>' + iconButton('close', tr('Cancelar'), 'close-edit', 'new')});
+    }
+    var cols = abs ? [{label: tr('Tipo')}, {label: tr('Código'), cls: 'mid'}] : [{label: tr('Nombre')}];
+    return section(abs ? tr('Tipos de incidencia') : tr('Proyectos'), button(abs ? tr('Añadir tipo') : tr('Añadir proyecto'), 'new-item'),
+      items.length ? tableHtml(cols, items) : emptyRow(tr('Aún no hay proyectos.'))) + (abs ? '' :
+      '<label class="sg-opt"><input type="checkbox" data-act="ask-subs"' + (st.prefs.askSubs !== false ? ' checked' : '') + '>' + tr('Preguntar las horas al completar una subtarea') + '</label>');
+  }
+
+  function newItemColor(){ return isHex(st.newColor) ? st.newColor : PALETTE[coll().list.length % PALETTE.length]; }
+
+  /* El color de una fila: su cuadrado abre al lado una paleta; al elegir, se guarda y se cierra.
+     id 'new': la fila que se está añadiendo. base: el color de origen de una incidencia fija. */
+  function swatch(id, color, name, base){
+    var open = st.picker === id;
+    var palette = base && PALETTE.indexOf(base) === -1 ? [base].concat(PALETTE) : PALETTE;
+    return '<span class="sg-pick"><button type="button" class="sg-swatch" style="--c:' + esc(color) + '" data-act="pick" data-id="' + esc(id) + '" aria-expanded="' + open + '" aria-label="' + esc(tr('Color de {name}', {name: name})) + '" title="' + esc(tr('Cambiar color')) + '"></button>' +
+      (open ? '<span class="sg-palette" role="group" aria-label="' + esc(tr('Color')) + '">' + palette.map(function(c){
+        var on = c.toLowerCase() === color.toLowerCase();
+        return '<button type="button" style="--c:' + c + '" data-act="choose-color" data-id="' + esc(id) + '" data-color="' + c + '" aria-label="' + c + '" aria-pressed="' + on + '">' + (on ? ICON.check : '') + '</button>';
+      }).join('') + '<label><span>' + tr('Personalizado…') + '</span><input type="color" data-act="custom-color" data-id="' + esc(id) + '" value="' + esc(color) + '"></label></span>' : '') + '</span>';
+  }
+
+  /* ---------- Pintar y eventos ---------- */
+
+  /* Al repintar se conserva el foco (y lo que se estuviera escribiendo). */
+  function focusSelector(el){
+    if(!el || !el.getAttribute) return '';
+    if(el.id && el.id !== 'app') return '#' + el.id;
+    if(!el.getAttribute('data-act')) return '';
+    return ['data-act', 'data-id', 'data-date', 'data-rule', 'data-m', 'data-d', 'data-color'].map(function(a){
+      return el.hasAttribute(a) ? '[' + a + '="' + CSS.escape(el.getAttribute(a)) + '"]' : '';
+    }).join('');
+  }
+  var sheetMonth = '';
+  function render(){
+    var app = document.getElementById('app');
+    if(!app) return;
+    var old = document.activeElement;
+    var sel = app.contains(old) ? focusSelector(old) : '';
+    var typing = sel && old.tagName === 'INPUT' && (old.type === 'text' || old.type === 'number') ? old.value : null;
+    /* La hoja, si se desplaza, sigue donde estaba; al cambiar de mes o entrar, enseña el día elegido. */
+    var sheet = app.querySelector('.sg-sheet');
+    var at = sheet && sheetMonth === monthKey(st.month.y, st.month.m) ? sheet.scrollLeft : null;
+    app.innerHTML = tabsHtml() + (st.view === 'month' ? monthView() : st.view === 'schedule' ? scheduleView() : collectionView());
+    sheet = app.querySelector('.sg-sheet');
+    if(sheet){
+      sheetMonth = monthKey(st.month.y, st.month.m);
+      var day = sheet.querySelector('th.is-selected');
+      sheet.scrollLeft = at != null ? at : day ? day.offsetLeft - sheet.clientWidth / 2 : 0;
+    }
+    var el = sel && app.querySelector(sel);
+    if(!el) return;
+    if(typing != null) el.value = typing;
+    el.focus({preventScroll: true});
   }
 
   function saveSchedule(){
     return serial(function(){ return set('schedule', st.schedule); });
-  }
-
-  /* Proyectos o, con la vista «absences», incidencias: las fijas (solo cambia su color) y las propias. */
-  function projectsView(){
-    var abs = st.view === 'absences';
-    var items = coll().list;
-    var nameLabel = abs ? tr('Nombre de la incidencia') : tr('Nombre del proyecto');
-    var newLabel = abs ? tr('Nueva incidencia') : tr('Nuevo proyecto');
-    var trigger = function(id, color, name){
-      return '<button type="button" class="sg-color-trigger" data-act="show-color" data-id="' + esc(id) + '" style="--c:' + color + '" aria-label="' + esc(tr('Cambiar color de {name}', {name: name})) + '" title="' + esc(tr('Cambiar color')) + '" aria-expanded="' + (st.colorPicker === id) + '"><span></span></button>';
-    };
-    var fixed = abs ? fixedAbsences().map(function(a){
-      return '<div class="sg-proj-wrap"><div class="sg-proj is-fixed">' + trigger(a.id, a.color, tr(a.name)) + '<span class="nm">' + esc(tr(a.name)) + '</span><span class="hrs">' + a.id + '</span></div>' +
-        (st.colorPicker === a.id ? colorChoices(a.id, a.color, a.base) : '') + '</div>';
-    }).join('') : '';
-    var rows = items.length ? items.map(function(p){
-      var color = itemColor(p);
-      return '<div class="sg-proj-wrap"><div class="sg-proj">' + trigger(p.id, color, p.name) +
-        '<input class="wh-input" data-act="rename" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '" maxlength="160" aria-label="' + esc(nameLabel) + '">' +
-        '<button type="button" class="sg-link is-muted" data-act="proj-del" data-id="' + esc(p.id) + '">' + (st.armed === p.id ? tr('¿Seguro?') : tr('Eliminar')) + '</button></div>' +
-        (st.colorPicker === p.id ? colorChoices(p.id, color) : '') + '</div>';
-    }).join('') : abs ? '' : '<p class="sg-empty">' + tr('Aún no hay proyectos. Crea el primero abajo.') + '</p>';
-    var newColor = /^#[0-9a-fA-F]{6}$/.test(st.newColor) ? st.newColor : PALETTE[items.length % PALETTE.length];
-    return '<header class="sg-head"><div><h1>' + (abs ? tr('Incidencias') : tr('Proyectos')) + '</h1><p class="wh-muted">' + (abs ? tr('Las fijas y las que añadas tú (reconocimiento médico, formación…).') : tr('Añade proyectos para agrupar tus horas (clientes, líneas de trabajo…).')) + '</p></div>' +
-      '<div class="sg-actions"><button type="button" class="wh-btn" data-act="back">' + tr('Volver') + '</button></div></header>' +
-      '<div class="sg-box">' + fixed + rows + '<div class="sg-newproj"><input class="wh-input" id="newProject" maxlength="160" value="' + esc(st.newName) + '" placeholder="' + esc(newLabel) + '" aria-label="' + esc(newLabel) + '">' +
-      '<button type="button" class="wh-btn is-primary" data-act="proj-add">' + tr('Añadir') + '</button></div>' +
-      '<div class="sg-new-colors"><span class="sg-color-caption">' + colorLabel() + '</span>' + colorChoices('', newColor) + '</div></div>';
-  }
-
-  function colorLabel(){ return st.view === 'absences' ? tr('Color de la incidencia') : tr('Color del proyecto'); }
-
-  /* base: el color propio de una incidencia fija, para poder volver a él. */
-  function colorChoices(id, selected, base){
-    var palette = base && PALETTE.indexOf(base) === -1 ? [base].concat(PALETTE) : PALETTE;
-    var custom = !palette.some(function(color){ return color.toLowerCase() === selected.toLowerCase(); });
-    return '<div class="sg-color-options" role="group" aria-label="' + esc(colorLabel()) + '">' +
-      palette.map(function(color){
-        return '<button type="button" class="sg-color-choice' + (color.toLowerCase() === selected.toLowerCase() ? ' is-selected' : '') + '" style="--c:' + color + '" data-act="choose-color" data-id="' + esc(id) + '" data-color="' + color + '" aria-label="' + color + '" aria-pressed="' + (color.toLowerCase() === selected.toLowerCase()) + '"></button>';
-      }).join('') +
-      '<label class="sg-color-custom' + (custom ? ' is-selected' : '') + '" style="--c:' + selected + '"><span class="sg-custom-dot"></span><span>' + tr('Otro color') + '</span><input type="color" data-act="custom-color" data-id="' + esc(id) + '" value="' + selected + '" aria-label="' + esc(tr('Otro color')) + '"></label></div>';
-  }
-
-  function render(){
-    var app = document.getElementById('app');
-    if(!app) return;
-    app.innerHTML = st.view === 'projects' || st.view === 'absences' ? projectsView() : st.view === 'schedule' ? scheduleView() : calendarView();
   }
 
   function refresh(){
@@ -808,10 +954,12 @@
     return serial(function(){ return Promise.all([loadBase(), loadMonth()]); }).then(render);
   }
 
-  function goMonth(delta){
-    var d = new Date(st.month.y, st.month.m + delta, 1);
+  /* Cambia de mes y deja elegido un día suyo: hoy, si es el mes actual, o el primero. */
+  function showMonth(y, m){
+    var d = new Date(y, m, 1);
     st.month = {y: d.getFullYear(), m: d.getMonth()};
-    st.selected = '';
+    var key = monthKey(st.month.y, st.month.m);
+    st.selected = today().slice(0, 7) === key ? today() : key + '-01';
     return loadMonth().then(render);
   }
 
@@ -825,135 +973,186 @@
       c = {key: 'absencecolors', list: st.absenceColors};
     } else if(p) p.color = color;
     else return;
-    st.colorPicker = '';
     render();
-    serial(function(){ return set(c.key, c.list); }).then(refresh).catch(function(err){ wh.ui.toast(err.message || 'Error', {type:'error'}); });
+    serial(function(){ return set(c.key, c.list); }).then(refresh).catch(showError);
+  }
+
+  function showError(err){ wh.ui.toast(err.message || 'Error', {type: 'error'}); }
+  function busy(p){ return p.then(refresh).catch(showError); }
+  /* Primer clic en eliminar: pide confirmación unos segundos. Devuelve true en el segundo. */
+  function confirmed(id){
+    if(st.armed === id){ st.armed = ''; return true; }
+    st.armed = id;
+    render();
+    setTimeout(function(){ if(st.armed === id){ st.armed = ''; render(); } }, 3500);
+    return false;
+  }
+  function openEditor(id){
+    st.editing = id;
+    st.picker = '';
+    st.newName = ''; st.newColor = '';
+    render();
+    var el = document.querySelector('.sg-name');
+    if(el){ el.focus(); el.select(); }
+  }
+
+  /* Abre o cierra la paleta de una fila; el foco va al color puesto o vuelve al cuadrado. */
+  function openPicker(id){
+    var back = id || st.picker;
+    st.picker = id;
+    render();
+    var el = document.querySelector(id ? '.sg-palette [aria-pressed="true"], .sg-palette button' : '.sg-swatch[data-id="' + CSS.escape(back) + '"]');
+    if(el) el.focus({preventScroll: true});
+    var box = document.querySelector('.sg-palette');
+    if(box) box.scrollIntoView({block: 'nearest'});
+  }
+  function chooseColor(id, color){
+    if(id === 'new') st.newColor = color; else saveProjectColor(id, color);
+    openPicker('');
+  }
+
+  function addItem(){
+    var input = document.getElementById('newProject');
+    var name = input.value.trim();
+    if(!name){ input.focus(); return; }
+    var into = coll();
+    var color = newItemColor();
+    st.editing = '';
+    busy(serial(function(){
+      into.list.push({id: newId(), name: name, color: color});
+      return set(into.key, into.list);
+    }).then(function(){ st.newName = ''; st.newColor = ''; }));
   }
 
   function onClick(ev){
+    /* Pulsar fuera de la paleta la cierra. */
+    if(st.picker && !ev.target.closest('.sg-pick')){ st.picker = ''; render(); }
     var t = ev.target.closest('[data-act]');
     if(!t || t.tagName === 'INPUT') return;
-    var act = t.getAttribute('data-act');
     var id = t.getAttribute('data-id');
-    var busy = function(p){ return p.then(refresh).catch(function(err){ wh.ui.toast(err.message || 'Error', {type: 'error'}); }); };
-    switch(act){
+    switch(t.getAttribute('data-act')){
+      case 'view': st.view = id; st.editing = ''; st.picker = ''; render(); break;
       case 'day': st.selected = t.getAttribute('data-date'); render(); break;
-      case 'prev': goMonth(-1); break;
-      case 'next': goMonth(1); break;
-      case 'today': st.month = {y: new Date().getFullYear(), m: new Date().getMonth()}; st.selected = today(); loadMonth().then(render); break;
-      case 'filter': st.hidden[id] = !st.hidden[id]; render(); break;
-      case 'add': busy(logTask(null)); break;
-      case 'add-day': busy(logTask(null, [st.selected])); break;
-      case 'absence': busy(logAbsence()); break;
+      case 'prev': showMonth(st.month.y, st.month.m - 1); break;
+      case 'next': showMonth(st.month.y, st.month.m + 1); break;
+      case 'today': showMonth(new Date().getFullYear(), new Date().getMonth()); break;
+      case 'add': busy(logTask(null, [st.selected])); break;
       case 'absence-day': busy(logAbsence([st.selected])); break;
       case 'pending-log': busy(logTask(taskById(id))); break;
       case 'pending-skip': st.logged[id] = true; busy(set('logged', st.logged)); break;
       case 'open-task': wh.ui.openTask(id); break;
       case 'edit': busy(editEntry(id)); break;
-      case 'delete':
-        if(st.armed !== id){ st.armed = id; render(); setTimeout(function(){ if(st.armed === id){ st.armed = ''; render(); } }, 3500); break; }
-        st.armed = '';
-        busy(deleteEntry(id));
-        break;
-      case 'projects': st.view = 'projects'; st.colorPicker = ''; st.newName = ''; st.newColor = ''; render(); break;
-      case 'absences': st.view = 'absences'; st.colorPicker = ''; st.newName = ''; st.newColor = ''; render(); break;
-      case 'show-color': st.colorPicker = st.colorPicker === id ? '' : id; render(); break;
-      case 'choose-color':
-        if(id){ saveProjectColor(id, t.getAttribute('data-color')); }
-        else { st.newColor = t.getAttribute('data-color'); render(); }
-        break;
-      case 'schedule': st.view = 'schedule'; render(); break;
-      case 'back': st.view = 'calendar'; render(); break;
+      case 'delete': if(confirmed(id)) busy(deleteEntry(id)); break;
+      case 'toggle-edit': openEditor(st.editing === id ? '' : id); break;
+      case 'close-edit': openEditor(''); break;
+      case 'new-item': openEditor('new'); break;
+      case 'edit-name': openEditor(id); break;
+      case 'pick': openPicker(st.picker === id ? '' : id); break;
+      case 'choose-color': chooseColor(id, t.getAttribute('data-color')); break;
+      case 'special-add': busy(editSpecial('')); break;
+      case 'special-edit': busy(editSpecial(id)); break;
+      case 'special-day': busy(editSpecial(specialKey(st.selected), [st.selected])); break;
+      case 'special-del': if(confirmed(id)) busy(deleteSpecial(id)); break;
       case 'rule-add': {
         /* Nuevo periodo con los meses que aún no tienen jornada y lunes a viernes a 8 h. */
         var taken = {};
         st.schedule.forEach(function(r){ r.months.forEach(function(m){ taken[m] = true; }); });
         var free = [];
         for(var mm = 1; mm <= 12; mm++) if(!taken[mm]) free.push(mm);
-        st.schedule.push({id: newId(), months: free, hours: [8, 8, 8, 8, 8, null, null]});
-        render();
-        saveSchedule();
+        var added = {id: newId(), months: free, hours: [8, 8, 8, 8, 8, null, null]};
+        st.schedule.push(added);
+        openEditor(added.id);
+        saveSchedule().catch(showError);
         break;
       }
       case 'rule-del':
-        var rid = t.getAttribute('data-rule');
-        if(st.armed !== rid){ st.armed = rid; render(); setTimeout(function(){ if(st.armed === rid){ st.armed = ''; render(); } }, 3500); break; }
-        st.armed = '';
-        st.schedule = st.schedule.filter(function(r){ return r.id !== rid; });
+        if(!confirmed(id)) break;
+        st.schedule = st.schedule.filter(function(r){ return r.id !== id; });
         render();
-        saveSchedule();
+        saveSchedule().catch(showError);
         break;
       case 'month': {
+        /* Un mes está en un solo periodo: al elegirlo aquí, sale del que lo tuviera. */
         var rule = st.schedule.filter(function(r){ return r.id === t.getAttribute('data-rule'); })[0];
         var mo = +t.getAttribute('data-m');
-        if(!rule || t.disabled) break;
-        var at = rule.months.indexOf(mo);
-        if(at === -1) rule.months.push(mo); else rule.months.splice(at, 1);
+        if(!rule) break;
+        var had = rule.months.indexOf(mo) !== -1;
+        st.schedule.forEach(function(r){ r.months = r.months.filter(function(x){ return x !== mo; }); });
+        if(!had) rule.months.push(mo);
         render();
-        saveSchedule();
+        saveSchedule().catch(showError);
         break;
       }
-      case 'proj-add': {
-        var input = document.getElementById('newProject');
-        var name = input.value.trim();
-        if(!name){ input.focus(); break; }
-        var into = coll();
-        var color = /^#[0-9a-fA-F]{6}$/.test(st.newColor) ? st.newColor : PALETTE[into.list.length % PALETTE.length];
-        busy(serial(function(){
-          into.list.push({id: newId(), name: name, color: color});
-          return set(into.key, into.list);
-        }).then(function(){ st.newName = ''; st.newColor = ''; }));
-        break;
-      }
-      case 'proj-del':
-        if(st.armed !== id){ st.armed = id; render(); setTimeout(function(){ if(st.armed === id){ st.armed = ''; render(); } }, 3500); break; }
-        st.armed = '';
+      case 'proj-add': addItem(); break;
+      case 'proj-del': {
+        if(!confirmed(id)) break;
         var from = coll();
         if(item(id)) from.list.splice(from.list.indexOf(item(id)), 1);
         busy(serial(function(){ return set(from.key, from.list); }));
         break;
+      }
     }
   }
 
   function onChange(ev){
     var t = ev.target;
-    if(t.getAttribute('data-act') === 'custom-color'){
-      if(t.getAttribute('data-id')) saveProjectColor(t.getAttribute('data-id'), t.value);
-      else { st.newColor = t.value; render(); }
-      return;
+    var id = t.getAttribute('data-id');
+    switch(t.getAttribute('data-act')){
+      case 'custom-color': chooseColor(id, t.value); break;
+      case 'ask-subs': {
+        var prefs = {project: st.prefs.project || '', askSubs: t.checked};
+        st.prefs = prefs;
+        prefsRev++;
+        serial(function(){ return set('prefs', prefs); }).catch(showError);
+        break;
+      }
+      case 'rule-hours': {
+        var rule = st.schedule.filter(function(r){ return r.id === t.getAttribute('data-rule'); })[0];
+        if(!rule) return;
+        var raw = t.value.trim().replace(',', '.');
+        var n = raw === '' ? null : Math.max(0, Math.min(24, parseFloat(raw)));
+        n = n == null || isNaN(n) ? null : round2(n);
+        rule.hours[+t.getAttribute('data-d')] = n;
+        t.value = n == null ? '' : n;
+        /* Solo la celda de su fila: repintar aquí quitaría el foco al pasar al siguiente día. */
+        t.closest('.sg-item').querySelectorAll('tr:first-child .num')[+t.getAttribute('data-d')].textContent = n == null ? '–' : fmt(n);
+        saveSchedule().catch(showError);
+        break;
+      }
+      case 'rename': {
+        var p = item(id);
+        var c = coll();
+        var name = t.value.trim();
+        if(!p || !name){ t.value = p ? p.name : ''; return; }
+        p.name = name;
+        serial(function(){ return set(c.key, c.list); }).catch(showError);
+        break;
+      }
     }
-    if(t.getAttribute('data-act') === 'ask-subs'){
-      var prefs = {project: st.prefs.project || '', askSubs: t.checked};
-      st.prefs = prefs;
-      prefsRev++;
-      serial(function(){ return set('prefs', prefs); }).catch(function(){});
-      return;
+  }
+
+  function onKey(ev){
+    if(ev.key === 'Escape' && st.picker){ openPicker(''); return; }
+    var t = ev.target;
+    if(!t.classList.contains('sg-name')) return;
+    if(ev.key === 'Escape'){
+      t.value = t.defaultValue;    /* sin cambios: al quitar el campo no se guarda nada */
+      openEditor('');
+    } else if(ev.key === 'Enter'){
+      ev.preventDefault();
+      if(t.id === 'newProject') addItem();
+      else { t.blur(); openEditor(''); }
     }
-    if(t.getAttribute('data-act') === 'rule-hours'){
-      var rule = st.schedule.filter(function(r){ return r.id === t.getAttribute('data-rule'); })[0];
-      if(!rule) return;
-      var raw = t.value.trim().replace(',', '.');
-      var n = raw === '' ? null : Math.max(0, Math.min(24, parseFloat(raw)));
-      rule.hours[+t.getAttribute('data-d')] = n == null || isNaN(n) ? null : round2(n);
-      t.value = rule.hours[+t.getAttribute('data-d')] == null ? '' : rule.hours[+t.getAttribute('data-d')];
-      saveSchedule();
-      return;
-    }
-    if(t.getAttribute('data-act') !== 'rename') return;
-    var p = item(t.getAttribute('data-id'));
-    var c = coll();
-    var name = t.value.trim();
-    if(!p || !name){ t.value = p ? p.name : ''; return; }
-    p.name = name;
-    serial(function(){ return set(c.key, c.list); }).catch(function(){});
   }
 
   function startPanel(){
-    document.getElementById('app').addEventListener('click', onClick);
-    document.getElementById('app').addEventListener('change', onChange);
-    document.getElementById('app').addEventListener('input', function(ev){ if(ev.target.id === 'newProject') st.newName = ev.target.value; });
+    var app = document.getElementById('app');
+    document.addEventListener('click', onClick);
+    app.addEventListener('change', onChange);
+    app.addEventListener('keydown', onKey);
+    app.addEventListener('input', function(ev){ if(ev.target.id === 'newProject') st.newName = ev.target.value; });
     st.selected = today();
-    wh.on('tasks', function(list){ st.tasks = list; if(st.view === 'calendar') render(); });
+    wh.on('tasks', function(list){ st.tasks = list; if(st.view === 'month') render(); });
     wh.on('storage', function(){ refresh(); });
     wh.on('project', function(){ Promise.all([loadDone(), wh.tasks.list()]).then(function(r){ st.tasks = r[1]; render(); }); });
     return loadMonth().then(render);

@@ -592,17 +592,28 @@
       delete this.visible[id];
     }
 
-    filter(query, tipo, cliente){
-      const q = (query || '').trim().toLowerCase();
+    /* Busca cada palabra en el cliente, el nombre, el usuario, el correo, la web, el host y el tipo
+       («vpn» las saca todas), sin distinguir tildes. Con búsqueda, delante lo que se llama así o es
+       de ese cliente. client: si no es undefined, solo las de ese cliente ('' son las que no tienen). */
+    filter(query, client){
+      const words = VaultModel.words(query);
+      const fold = Workhub.models.ClientModel.fold;
+      const has = (text) => words.every((w) => text.indexOf(w) !== -1);
+      const rank = {};
       return this.items.filter((v) => {
-        if(tipo && v.tipo !== tipo) return false;
-        if(cliente && (v.cliente || 'Sin cliente') !== cliente) return false;
-        if(q){
-          const hay = ((v.cliente || '') + ' ' + (v.label || '') + ' ' + (v.correo || '') + ' ' + (v.web || '') + ' ' + (v.ip || '') + ' ' + (v.usuario || '')).toLowerCase();
-          if(hay.indexOf(q) === -1) return false;
-        }
-        return true;
-      }).sort((a, b) => VaultModel.orderOf(a) - VaultModel.orderOf(b));
+        if(client !== undefined && (v.cliente || '') !== client) return false;
+        if(!words.length) return true;
+        const name = fold((v.cliente || '') + ' ' + VaultModel.titleFor(v));
+        const data = name + ' ' + fold([v.correo, v.web, v.ip, v.usuario].filter(Boolean).join(' '));
+        const label = VaultModel.typeLabel(v.tipo || 'correo');
+        rank[v.id] = has(name) ? 0 : has(data) ? 1 : 2;
+        return rank[v.id] < 2 || has(data + ' ' + fold(label + ' ' + Workhub.t(label)));
+      }).sort((a, b) => (rank[a.id] || 0) - (rank[b.id] || 0) || VaultModel.orderOf(a) - VaultModel.orderOf(b));
+    }
+
+    /* Lo escrito en el buscador, en palabras sueltas sin tildes. */
+    static words(query){
+      return Workhub.models.ClientModel.fold(query).split(/\s+/).filter(Boolean);
     }
 
     lastClient(){

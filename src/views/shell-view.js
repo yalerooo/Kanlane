@@ -223,7 +223,7 @@
       });
       const holders = {
         search: ['Buscar por título, cliente o contacto…', 'Buscar por título o contacto…'],
-        searchVault: ['Buscar por cliente, correo, web o IP…', 'Buscar por nombre, correo, web o IP…']
+        searchVault: ['Cliente, servicio o usuario', 'Servicio o usuario']
       };
       Object.keys(holders).forEach((id) => {
         const el = document.getElementById(id);
@@ -280,7 +280,7 @@
         el.value = '';
         el.dispatchEvent(new Event('input', {bubbles:true}));
       });
-      ['filterCliente', 'calFilterCliente', 'filterClienteVault', 'filterAssignee'].forEach((id) => {
+      ['filterCliente', 'calFilterCliente', 'filterAssignee'].forEach((id) => {
         const el = document.getElementById(id);
         if(!el || !el.value) return;
         el.value = '';

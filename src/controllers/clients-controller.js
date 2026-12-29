@@ -171,10 +171,7 @@
 
     viewVault(name){
       this.app.navigate('vault');
-      const select = document.getElementById('filterClienteVault');
-      if(!select || !name) return;
-      select.value = name;
-      select.dispatchEvent(new Event('change', {bubbles:true}));
+      if(name) this.app.controllers.vault.select(name);
     }
 
     /* ---------- Diálogo de cliente ---------- */

@@ -311,16 +311,7 @@
       <span class="bar-sep" aria-hidden="true"></span>
       <span class="bar-meta" id="vaultMeta"></span>
       <span class="bar-push" aria-hidden="true"></span>
-      <input type="search" id="searchVault" class="bar-search" aria-label="Buscar contraseñas" placeholder="Buscar por cliente, correo, web o IP…">
-      <select id="filterTipo" aria-label="Filtrar por tipo">
-        <option value="">Todos los tipos</option>
-        <option value="correo">Correo / Web</option>
-        <option value="usuario">Usuario / Web</option>
-        <option value="servidor">Servidor</option>
-        <option value="rdp">RDP</option>
-        <option value="vpn">VPN</option>
-      </select>
-      <select id="filterClienteVault" class="needs-clients" aria-label="Filtrar por cliente"><option value="">Todos los clientes</option></select>
+      <button class="btn btn-ghost" id="btnLock" type="button"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Bloquear</button>
       <button class="btn btn-primary" id="btnNewVault" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva credencial</button>
     </div>
     <div class="bar-tools" data-bar="clients" hidden>
@@ -436,10 +427,12 @@
   </section>
 
   <section id="viewVault" hidden>
+    <!-- Bloqueado: un mosaico vacío detrás de la tarjeta (colores fijos, no dicen nada de lo guardado). -->
+    <div class="lock-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="vaultLockScreen" class="lock-screen">
       <div class="lock-card">
         <h2 id="lockTitle">Desbloquear contraseñas</h2>
-        <p id="lockDesc" class="lock-desc">Introduce tu contraseña maestra. Se usa solo en tu navegador para cifrar y descifrar — nunca se guarda ni se envía a ningún sitio.</p>
+        <p id="lockDesc" class="lock-desc">Se abren solo en tu navegador, con tu contraseña maestra. Nunca se guarda ni se envía a ningún sitio.</p>
         <form id="unlockForm">
           <div class="field" id="vaultCodeWrap" hidden>
             <label for="vaultCode">Enlace o código de acceso</label>
@@ -545,17 +538,22 @@
         <span><b>Tu contraseña maestra es débil.</b> Es corta o fácil de adivinar para lo que protege. Cámbiala por una más segura cuando puedas.</span>
         <button class="btn btn-primary btn-sm" id="btnVaultWeak" type="button">Cambiar contraseña maestra</button>
       </div>
-      <div class="vault-note">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>
-        <span><b>Desbloqueado.</b> Las contraseñas y notas se cifran en tu navegador (AES-256) antes de guardarse. Sin tu contraseña maestra o tu clave de recuperación, no se pueden leer.</span>
-        <button class="btn btn-ghost btn-sm" id="btnVaultPass" type="button">Cambiar contraseña maestra</button>
-        <button class="btn btn-ghost btn-sm" id="btnVaultTotp" type="button" hidden>Activar verificación en dos pasos</button>
-        <button class="btn btn-ghost btn-sm" id="btnLock" type="button"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Bloquear ahora</button>
-      </div>
-      <div id="vaultWrap">
+      <div class="crm" id="vaultWrap">
         <div class="state-msg" id="stateMsgVault">Sin credenciales guardadas todavía.</div>
-        <div class="vault-grid" id="vaultGrid" hidden></div>
+        <div id="vaultGrid" hidden></div>
+        <p class="vault-foot" id="vaultFoot" hidden>
+          <span>Las contraseñas y las notas se cifran en tu navegador (AES-256). Sin tu contraseña maestra o tu clave de recuperación no se pueden leer.</span>
+          <button class="cl-link" id="btnVaultPass" type="button">Cambiar contraseña maestra</button>
+          <button class="cl-link" id="btnVaultTotp" type="button" hidden>Activar verificación en dos pasos</button>
+        </p>
       </div>
+      <div class="cl-dock" id="vaultDock" role="search" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" id="searchVault" placeholder="Cliente, servicio o usuario" aria-label="Buscar contraseñas" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <span class="vault-hint" id="vaultHint" hidden>Intro copia la primera</span>
+        <button type="button" class="btn btn-ghost" id="vaultClear" hidden>Borrar</button>
+      </div>
+      <div class="sr-only" id="vaultLive" aria-live="polite"></div>
     </div>
   </section>
 
@@ -2236,6 +2234,7 @@
 <script src="../src/views/task-detail-view.js"></script>
 <script src="../src/views/calendar-view.js"></script>
 <script src="../src/views/contacts-view.js"></script>
+<script src="../src/views/mosaic.js"></script>
 <script src="../src/views/vault-view.js"></script>
 <script src="../src/views/vault-lock-view.js"></script>
 <script src="../src/views/clients-view.js"></script>

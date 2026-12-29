@@ -11,6 +11,8 @@
   const {fmtDate, todayYmd} = Workhub.utils.dates;
   const TaskModel = Workhub.models.TaskModel;
   const clientColors = Workhub.views.clientColors;
+  const {highlight, keepFocus, moveFocus, boxes, slide, morph} = Workhub.views.mosaic;
+  const FOCUS_KEYS = ['data-client', 'data-edit', 'data-contact', 'data-id', 'data-stage', 'data-action'];
   const svg = (w, d) => '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const CHECK_SMALL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const PLUS_ICON = svg(15, '<path d="M12 5v14M5 12h14"/>');
@@ -25,27 +27,7 @@
   const $ = (id) => document.getElementById(id);
   const t = (text, params) => Workhub.t(text, params);
 
-  /* Texto escapado con lo buscado resaltado, sin distinguir tildes ni mayúsculas. */
-  function highlight(text, q){
-    const s = String(text || '');
-    if(!q || !ClientModel.matches(s, q)) return esc(s);
-    /* Posición en el original de cada carácter del texto sin tildes. */
-    let plain = '';
-    const from = [];
-    for(let i = 0; i < s.length; i++){
-      const c = ClientModel.fold(s[i]);
-      for(let k = 0; k < c.length; k++) from.push(i);
-      plain += c;
-    }
-    const at = plain.indexOf(q);
-    /* Un teléfono escrito con otros espacios: se marca entero. */
-    if(at === -1) return '<mark>' + esc(s) + '</mark>';
-    const start = from[at], end = from[at + q.length - 1] + 1;
-    return esc(s.slice(0, start)) + '<mark>' + esc(s.slice(start, end)) + '</mark>' + esc(s.slice(end));
-  }
-
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduced';
 
   class ClientsView {
     constructor(){
@@ -123,25 +105,7 @@
         if(names[0]) names[0].click();
         return;
       }
-      if(!/^Arrow/.test(ev.key)) return;
-      const vertical = ev.key === 'ArrowDown' || ev.key === 'ArrowUp';
-      if(inSearch){
-        if(vertical && names[0]){ ev.preventDefault(); names[0].focus(); }
-        return;
-      }
-      const i = names.indexOf(document.activeElement);
-      if(i === -1) return;
-      ev.preventDefault();
-      if(!vertical){
-        const side = names[i + (ev.key === 'ArrowRight' ? 1 : -1)];
-        if(side) side.focus();
-        return;
-      }
-      const box = (el) => closest(el, '.cl-tile').getBoundingClientRect();
-      const here = box(names[i]), dir = ev.key === 'ArrowDown' ? 1 : -1;
-      const near = names.map((el) => ({el:el, b:box(el)})).filter((x) => (x.b.top - here.top) * dir > 8)
-        .sort((a, b) => Math.abs(a.b.top - here.top) - Math.abs(b.b.top - here.top) || Math.abs(a.b.left - here.left) - Math.abs(b.b.left - here.left))[0];
-      (near ? near.el : this.search).focus();
+      moveFocus(ev, names, this.search);
     }
 
     bindNewContact(handler){
@@ -168,20 +132,7 @@
     /* De la ficha del mosaico a la cabecera del cliente y al revés: la misma pieza cambia de sitio
        y de tamaño. change() vuelve a pintar; sin esa función del navegador, cambia sin más. */
     morph(id, change){
-      const piece = () => (this.home.hidden ? this.detail.querySelector('.cl-hero') : this.list.querySelector('[data-key="c-' + CSS.escape(id) + '"]'));
-      const before = piece();
-      if(!document.startViewTransition || !before || calm()){ change(); return; }
-      before.style.viewTransitionName = 'cl-hero';
-      let after = null;
-      const vt = document.startViewTransition(() => {
-        before.style.viewTransitionName = '';
-        change();
-        after = piece();
-        if(after) after.style.viewTransitionName = 'cl-hero';
-      });
-      const end = () => { if(after) after.style.viewTransitionName = ''; };
-      vt.ready.catch(() => {});
-      vt.finished.then(end, end);
+      morph(() => (this.home.hidden ? this.detail.querySelector('.cl-hero') : this.list.querySelector('[data-key="c-' + CSS.escape(id) + '"]')), change);
     }
 
     /* Diálogo de cliente. handlers: {save(nombre, hue|null, {web, email, telefono}), remove()} */
@@ -313,7 +264,7 @@
       if(open){
         const first = this.shown !== open.id;
         if(first) this.more = {};
-        keepFocus(this.detail, () => {
+        keepFocus(this.detail, FOCUS_KEYS, () => {
           this.detail.innerHTML = this._profileHtml(open, state.board);
           Workhub.views.extensions.fillSlots(this.detail);
         });
@@ -328,33 +279,15 @@
       this.shown = '';
       const moved = this.lastQuery !== state.query;
       this.lastQuery = state.query;
-      const before = moved && !back && !calm() ? this._boxes() : null;
-      keepFocus(this.home, () => this._paintHome(all, state));
+      const before = moved && !back ? boxes(this.list) : null;
+      keepFocus(this.home, FOCUS_KEYS, () => this._paintHome(all, state));
       if(moved && !back) window.scrollTo(0, 0);
-      if(before) this._slide(before);
+      slide(this.list, before);
       if(back){
         window.scrollTo(0, state.query ? 0 : this.homeScroll || 0);
         const name = this.list.querySelector('[data-client="' + CSS.escape(back) + '"]');
         if(name && document.activeElement !== this.search) name.focus({preventScroll:true});
       }
-    }
-
-    /* Al buscar, cada ficha se desliza de donde estaba a su sitio nuevo. */
-    _boxes(){
-      const out = {};
-      this.list.querySelectorAll('.cl-tile').forEach((el) => { out[el.getAttribute('data-key')] = el.getBoundingClientRect(); });
-      return out;
-    }
-
-    _slide(before){
-      this.list.querySelectorAll('.cl-tile').forEach((el) => {
-        const a = before[el.getAttribute('data-key')], b = el.getBoundingClientRect();
-        if(b.top > window.innerHeight && (!a || a.top > window.innerHeight)) return;
-        el.animate(a
-          ? [{transform:'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)'}, {transform:'none'}]
-          : [{opacity:0, transform:'scale(.96)'}, {opacity:1, transform:'none'}],
-        {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
-      });
     }
 
     _paintHome(all, state){
@@ -423,17 +356,6 @@
             (e.past.length && !this.more.past ? link('more-past', 'Ver las anteriores') : '') + '</section>'
           : '');
     }
-  }
-
-  /* Al volver a pintar, el foco sigue en el mismo botón (cuando llega un cambio de otra persona,
-     por ejemplo). */
-  function keepFocus(root, paint){
-    const el = document.activeElement;
-    const key = root.contains(el) && ['data-client', 'data-edit', 'data-contact', 'data-id', 'data-stage', 'data-action'].find((k) => el.hasAttribute(k));
-    const sel = key ? el.tagName + '[' + key + '="' + CSS.escape(el.getAttribute(key)) + '"]' : '';
-    paint();
-    const next = sel && root.querySelector(sel);
-    if(next) next.focus({preventScroll:true});
   }
 
   /* ---------- Fichas del mosaico ---------- */

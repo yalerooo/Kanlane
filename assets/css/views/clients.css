@@ -1,4 +1,6 @@
 /* ---------- Clientes y contactos ----------
+   Las fichas (.cl-tile), el mosaico, el buscador flotante y la cabecera son también los de
+   Contraseñas (views/vault.css).
    Portada: mosaico de fichas planas (sin sombra), cada una con un velo del color de su cliente, y el
    buscador flotando abajo. Cliente: su ficha pasa a ser la cabecera de la página y debajo van sus
    tareas por etapa. Diálogos: el de cliente (nuevo o editar) y el de ver un contacto.
@@ -11,7 +13,7 @@
 .cl-late{color:var(--late);}
 .cl-today{color:var(--today);}
 /* La sección llena el alto de la ventana: así el buscador queda abajo aunque haya pocas fichas. */
-#viewClients:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 84px);}
+#viewClients:not([hidden]),#vaultContent:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 84px);}
 
 /* ---------- Mosaico ---------- */
 .cl-mosaic{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 258px), 1fr));gap:14px;margin:0;padding:6px 0 0;list-style:none;}
@@ -51,13 +53,13 @@
 #crm{padding-bottom:28px;}
 .cl-dock[hidden]{display:none;}
 .cl-dock svg{flex:none;}
-#clientsDock input,#clientsDock input:focus{flex:1;min-width:0;width:auto;height:100%;padding:0;font-size:16.5px;letter-spacing:-0.01em;color:var(--ink);background:none;border:0;outline:none;box-shadow:none;}
-#clientsDock input::placeholder{color:var(--ink-soft);opacity:1;}
+#clientsDock input,#clientsDock input:focus,#vaultDock input,#vaultDock input:focus{flex:1;min-width:0;width:auto;height:100%;padding:0;font-size:16.5px;letter-spacing:-0.01em;color:var(--ink);background:none;border:0;outline:none;box-shadow:none;}
+:is(#clientsDock,#vaultDock) input::placeholder{color:var(--ink-soft);opacity:1;}
 .cl-dock input::-webkit-search-cancel-button{display:none;}
 .cl-dock:focus-within{outline:2px solid var(--accent-solid);outline-offset:1px;}
 .cl-dock:has(.btn:focus-visible){outline:none;}
 /* Lo que se enfoca con el teclado no queda debajo del buscador ni de la barra de arriba. */
-html:has(#viewClients:not([hidden])){scroll-padding:84px 0 104px;}
+html:has(#viewClients:not([hidden]),#viewVault:not([hidden])){scroll-padding:84px 0 104px;}
 @media (prefers-reduced-transparency:reduce){.cl-dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;}}
 
 /* Sin ningún cliente todavía: Sumi dormido, en la tinta del texto. */
@@ -113,7 +115,7 @@ html:has(#viewClients:not([hidden])){scroll-padding:84px 0 104px;}
 ::view-transition-old(cl-hero),::view-transition-new(cl-hero){height:100%;object-fit:cover;object-position:left top;overflow:clip;border-radius:26px;}
 
 /* Los avisos, por encima del buscador. */
-body:has(#viewClients:not([hidden]) > .cl-dock:not([hidden])) .toasts{bottom:92px;}
+body:has(:is(#viewClients,#viewVault):not([hidden]) .cl-dock:not([hidden])) .toasts{bottom:92px;}
 
 @container (max-width:620px){
   .cl-mosaic{gap:10px;}
@@ -130,10 +132,10 @@ body:has(#viewClients:not([hidden]) > .cl-dock:not([hidden])) .toasts{bottom:92p
   .cl-lane{min-height:0;}
 }
 @media (max-width:900px){
-  #viewClients:not([hidden]){min-height:calc(100dvh - var(--nav-h, 58px) - 150px);}
+  #viewClients:not([hidden]),#vaultContent:not([hidden]){min-height:calc(100dvh - var(--nav-h, 58px) - 150px);}
   .cl-dock{bottom:calc(var(--nav-h, 58px) + 10px);height:54px;margin-bottom:0;padding-left:16px;}
-  body:has(#viewClients:not([hidden]) > .cl-dock:not([hidden])) .toasts{bottom:calc(var(--nav-h, 58px) + 74px) !important;}
-  body:has(#viewClients:not([hidden])) header.page-head{margin-bottom:0;}
+  body:has(:is(#viewClients,#viewVault):not([hidden]) .cl-dock:not([hidden])) .toasts{bottom:calc(var(--nav-h, 58px) + 74px) !important;}
+  body:has(:is(#viewClients,#viewVault):not([hidden])) header.page-head{margin-bottom:0;}
 }
 
 /* ---------- Diálogo de cliente (nuevo o editar) ---------- */

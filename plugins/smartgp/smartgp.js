@@ -140,7 +140,11 @@
     'Cambiar nombre':'Rename',
     'Color de {name}':'Color of {name}',
     'Cambiar color':'Change color',
-    'Personalizado…':'Custom…'
+    'Saturación y brillo':'Saturation and brightness',
+    'Tono':'Hue',
+    'Código del color':'Color code',
+    'Colores':'Colors',
+    'A medida':'Custom'
   }});
 
   var wh = null;
@@ -149,7 +153,7 @@
     projects: [], absences: [], absenceColors: {}, logged: {}, taskHours: {}, taskProjects: {}, prefs: {project: ''}, schedule: [], specialDays: {},
     tasks: [], doneKeys: [],
     month: {y: now.getFullYear(), m: now.getMonth()}, selected: '',
-    view: 'month', entries: [], armed: '', editing: '', picker: '', newColor: '', newName: ''
+    view: 'month', entries: [], armed: '', editing: '', pick: null, newColor: '', newName: ''
   };
   var queue = Promise.resolve();
 
@@ -171,7 +175,7 @@
   function projectColor(id){ var p = project(id); return p && /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : GRAY; }
   /* Incidencias: las fijas y las añadidas a mano. */
   function fixedAbsences(){
-    return ABSENCES.map(function(a){ return {id: a.id, name: a.name, color: isHex(st.absenceColors[a.id]) ? st.absenceColors[a.id] : a.color, base: a.color}; });
+    return ABSENCES.map(function(a){ return {id: a.id, name: a.name, color: isHex(st.absenceColors[a.id]) ? st.absenceColors[a.id] : a.color}; });
   }
   function absence(id){ return fixedAbsences().concat(st.absences).filter(function(a){ return a.id === id; })[0] || null; }
   function isFixed(id){ return ABSENCES.some(function(a){ return a.id === id; }); }
@@ -876,9 +880,9 @@
     var abs = st.view === 'absences';
     var label = abs ? tr('Nombre de la incidencia') : tr('Nombre del proyecto');
     var input = function(attrs){ return '<input type="text" class="wh-input sg-name" ' + attrs + ' maxlength="160" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '">'; };
-    var name = function(p, html, base){ return '<span class="p">' + swatch(p.id, itemColor(p), isFixed(p.id) ? tr(p.name) : p.name, base) + html + '</span>'; };
+    var name = function(p, html){ return '<span class="p">' + swatch(p.id, itemColor(p), isFixed(p.id) ? tr(p.name) : p.name) + html + '</span>'; };
     var items = [];
-    if(abs) fixedAbsences().forEach(function(a){ items.push({id: a.id, cells: [name(a, '<span class="nm">' + esc(tr(a.name)) + '</span>', a.base), a.id]}); });
+    if(abs) fixedAbsences().forEach(function(a){ items.push({id: a.id, cells: [name(a, '<span class="nm">' + esc(tr(a.name)) + '</span>'), a.id]}); });
     coll().list.forEach(function(p){
       var editing = st.editing === p.id;
       var cell = name(p, editing ? input('data-act="rename" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '"') : '<span class="nm">' + esc(p.name) + '</span>');
@@ -899,16 +903,163 @@
 
   function newItemColor(){ return isHex(st.newColor) ? st.newColor : PALETTE[coll().list.length % PALETTE.length]; }
 
-  /* El color de una fila: su cuadrado abre al lado una paleta; al elegir, se guarda y se cierra.
-     id 'new': la fila que se está añadiendo. base: el color de origen de una incidencia fija. */
-  function swatch(id, color, name, base){
-    var open = st.picker === id;
-    var palette = base && PALETTE.indexOf(base) === -1 ? [base].concat(PALETTE) : PALETTE;
-    return '<span class="sg-pick"><button type="button" class="sg-swatch" style="--c:' + esc(color) + '" data-act="pick" data-id="' + esc(id) + '" aria-expanded="' + open + '" aria-label="' + esc(tr('Color de {name}', {name: name})) + '" title="' + esc(tr('Cambiar color')) + '"></button>' +
-      (open ? '<span class="sg-palette" role="group" aria-label="' + esc(tr('Color')) + '">' + palette.map(function(c){
-        var on = c.toLowerCase() === color.toLowerCase();
-        return '<button type="button" style="--c:' + c + '" data-act="choose-color" data-id="' + esc(id) + '" data-color="' + c + '" aria-label="' + c + '" aria-pressed="' + on + '">' + (on ? ICON.check : '') + '</button>';
-      }).join('') + '<label><span>' + tr('Personalizado…') + '</span><input type="color" data-act="custom-color" data-id="' + esc(id) + '" value="' + esc(color) + '"></label></span>' : '') + '</span>';
+  /* ---------- Selector de color ---------- */
+  /* Un solo panel junto al cuadrado de la fila. «Colores»: una tabla de nueve colores con cinco tonos
+     (el central es el de siempre, PALETTE y ABSENCES); un clic guarda y cierra. «A medida»: saturación,
+     brillo y tono. Debajo, el código. Lo que se ajusta a mano se ve al momento en la fila y se guarda
+     al cerrar (Intro o pulsar fuera); Escape lo deja como estaba.
+     st.pick: null, o {id, tab, h: 0–360, s: 0–1, v: 0–1, draft: color sin guardar o ''}. */
+  var HUES = ['#2F6BFF', '#0E9AA7', '#16A36A', '#E6A310', '#EA6A1F', '#E0457B', '#C45AD6', '#7C5CFF', '#8B8B94'];
+  var TONES = [[255, 0.5], [255, 0.25], [0, 0], [0, 0.25], [0, 0.48]];    /* mezcla con blanco (255) o negro (0) */
+  function tone(hex, t){
+    return '#' + [1, 3, 5].map(function(i){
+      var n = parseInt(hex.slice(i, i + 2), 16);
+      return Math.round(n + (t[0] - n) * t[1]).toString(16).padStart(2, '0');
+    }).join('').toUpperCase();
+  }
+
+  function toHex(c){
+    var f = function(n){
+      var k = (n + c.h / 60) % 6;
+      return Math.round(255 * (c.v - c.v * c.s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0');
+    };
+    return ('#' + f(5) + f(3) + f(1)).toUpperCase();
+  }
+  /* Deja h, s y v en c. Un gris no tiene tono: conserva el que hubiera. */
+  function setHex(c, hex){
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    if(d) c.h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    c.s = max ? d / max : 0;
+    c.v = max;
+    return c;
+  }
+  /* «2f6bff», «#2F6BFF» o «#26f» → «#2F6BFF»; si no es un color, ''. */
+  function readHex(text){
+    var t = text.trim().replace(/^#/, '');
+    if(/^[0-9a-f]{3}$/i.test(t)) t = t.replace(/./g, '$&$&');
+    return /^[0-9a-f]{6}$/i.test(t) ? '#' + t.toUpperCase() : '';
+  }
+
+  function swatch(id, color, name){
+    var p = st.pick && st.pick.id === id ? st.pick : null;
+    if(p && p.draft) color = p.draft;
+    return '<span class="sg-pick"><button type="button" class="sg-swatch" style="--c:' + esc(color) + '" data-act="pick" data-id="' + esc(id) + '" data-color="' + esc(color) + '" aria-expanded="' + !!p + '" aria-label="' + esc(tr('Color de {name}', {name: name})) + '" title="' + esc(tr('Cambiar color')) + '"></button>' +
+      (p ? panelHtml(p, color.toUpperCase()) : '') + '</span>';
+  }
+  function panelHtml(p, hex){
+    var tab = function(k, label){ return '<button type="button" data-act="pick-tab" data-id="' + k + '" aria-pressed="' + (p.tab === k) + '">' + label + '</button>'; };
+    var body = p.tab === 'grid'
+      ? '<span class="sg-tones">' + TONES.map(function(t){
+          return HUES.map(function(h){
+            var c = tone(h, t);
+            var on = c === hex;
+            return '<button type="button" style="--c:' + c + '" data-act="choose-color" data-color="' + c + '" aria-label="' + c + '" title="' + c + '" aria-pressed="' + on + '" tabindex="-1">' + (on ? ICON.check : '') + '</button>';
+          }).join('');
+        }).join('') + '</span>'
+      : '<span class="sg-fine"><span class="sg-sv" tabindex="0" role="slider" data-act="sv" aria-label="' + esc(tr('Saturación y brillo')) + '" aria-valuenow="' + Math.round(p.s * 100) + '" aria-valuetext="' + hex + '"><i></i></span>' +
+        '<input class="sg-hue" type="range" min="0" max="360" step="1" value="' + Math.round(p.h) + '" data-act="hue" aria-label="' + esc(tr('Tono')) + '"></span>';
+    return '<span class="sg-panel" role="group" aria-label="' + esc(tr('Color')) + '" style="--h:' + p.h + ';--x:' + p.s * 100 + '%;--y:' + (1 - p.v) * 100 + '%;--c:' + hex + '">' +
+      '<span class="sg-panel-tabs">' + tab('grid', tr('Colores')) + tab('fine', tr('A medida')) + '</span>' + body +
+      '<label class="sg-hex"><i></i><input type="text" maxlength="7" spellcheck="false" autocomplete="off" value="' + hex + '" data-act="hex" aria-label="' + esc(tr('Código del color')) + '"></label></span>';
+  }
+
+  /* Abre el panel, o lo cierra con id ''. save: al cerrar, guardar lo que se hubiera ajustado a mano. */
+  function openPicker(id, color, save){
+    var was = st.pick;
+    st.pick = id ? setHex({id: id, tab: 'grid', h: 0, draft: ''}, color) : null;
+    if(id && HUES.every(function(h){ return TONES.every(function(t){ return tone(h, t) !== color.toUpperCase(); }); })) st.pick.tab = 'fine';
+    if(was && save && was.draft) chooseColor(was.id, was.draft); else render();
+    if(id) focusPanel();
+  }
+  function focusPanel(){
+    var panel = document.querySelector('.sg-panel');
+    if(!panel) return;
+    var cells = panel.querySelectorAll('.sg-tones button');
+    var on = panel.querySelector('.sg-tones [aria-pressed="true"]') || cells[HUES.length * 2];
+    if(on) on.tabIndex = 0;     /* la tabla es una sola parada del tabulador: dentro, flechas */
+    (on || panel.querySelector('.sg-sv')).focus({preventScroll: true});
+    panel.scrollIntoView({block: 'nearest'});
+  }
+  function closePicker(save){
+    var id = st.pick.id;
+    openPicker('', '', save);
+    var el = document.querySelector('.sg-swatch[data-id="' + CSS.escape(id) + '"]');
+    if(el) el.focus({preventScroll: true});
+  }
+  function chooseColor(id, color){
+    if(id === 'new'){ st.newColor = color; render(); } else saveProjectColor(id, color);
+  }
+
+  /* Retoca el panel sin repintarlo. keepText: se está escribiendo el código, no se toca. */
+  function paintPanel(keepText){
+    var panel = document.querySelector('.sg-panel');
+    if(!panel) return;
+    var p = st.pick, hex = p.draft = keepText || toHex(p);
+    var sv = panel.querySelector('.sg-sv'), text = panel.querySelector('[data-act="hex"]');
+    panel.style.setProperty('--h', p.h);
+    panel.style.setProperty('--x', p.s * 100 + '%');
+    panel.style.setProperty('--y', (1 - p.v) * 100 + '%');
+    panel.style.setProperty('--c', hex);
+    if(sv){
+      panel.querySelector('.sg-hue').value = Math.round(p.h);
+      sv.setAttribute('aria-valuenow', Math.round(p.s * 100));
+      sv.setAttribute('aria-valuetext', hex);
+    }
+    if(!keepText) text.value = hex;
+    text.removeAttribute('aria-invalid');
+    panel.parentNode.querySelector('.sg-swatch').style.setProperty('--c', hex);
+  }
+
+  var dragging = false;
+  function moveSv(ev, sv){
+    var r = sv.getBoundingClientRect();
+    st.pick.s = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    st.pick.v = 1 - Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+    paintPanel();
+  }
+  function onPointer(ev){
+    if(ev.type === 'pointerdown'){
+      var sv = ev.target.closest('.sg-sv');
+      if(!sv || ev.button) return;
+      ev.preventDefault();
+      sv.focus({preventScroll: true});
+      sv.setPointerCapture(ev.pointerId);
+      dragging = true;
+      moveSv(ev, sv);
+    } else if(ev.type === 'pointermove'){
+      if(dragging && st.pick && ev.target.classList.contains('sg-sv')) moveSv(ev, ev.target);
+    } else setTimeout(function(){ dragging = false; }, 0);    /* después del clic que cierra el arrastre */
+  }
+  function onPanelKey(ev){
+    var t = ev.target;
+    if(ev.key === 'Escape'){ closePicker(false); return; }
+    if(ev.key === 'Enter' && t.tagName !== 'BUTTON'){
+      ev.preventDefault();
+      if(t.getAttribute('data-act') === 'hex' && !readHex(t.value)) t.setAttribute('aria-invalid', 'true');
+      else closePicker(true);
+      return;
+    }
+    var move = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[ev.key];
+    if(!move) return;
+    if(t.classList.contains('sg-sv')){
+      ev.preventDefault();
+      var step = ev.shiftKey ? 0.1 : 0.01;
+      st.pick.s = Math.max(0, Math.min(1, st.pick.s + move[0] * step));
+      st.pick.v = Math.max(0, Math.min(1, st.pick.v + move[1] * step));
+      paintPanel();
+    } else if(t.closest('.sg-tones')){
+      ev.preventDefault();
+      var cells = Array.from(t.parentNode.children);
+      var next = cells[cells.indexOf(t) + move[0] - move[1] * HUES.length];
+      if(next){ t.tabIndex = -1; next.tabIndex = 0; next.focus(); }
+    }
+  }
+  function onInput(ev){
+    var t = ev.target;
+    if(t.id === 'newProject') st.newName = t.value;
+    else if(t.getAttribute('data-act') === 'hue'){ st.pick.h = +t.value % 360; paintPanel(); }
+    else if(t.getAttribute('data-act') === 'hex' && readHex(t.value)){ setHex(st.pick, readHex(t.value)); paintPanel(readHex(t.value)); }
   }
 
   /* ---------- Pintar y eventos ---------- */
@@ -989,26 +1140,11 @@
   }
   function openEditor(id){
     st.editing = id;
-    st.picker = '';
+    st.pick = null;
     st.newName = ''; st.newColor = '';
     render();
     var el = document.querySelector('.sg-name');
     if(el){ el.focus(); el.select(); }
-  }
-
-  /* Abre o cierra la paleta de una fila; el foco va al color puesto o vuelve al cuadrado. */
-  function openPicker(id){
-    var back = id || st.picker;
-    st.picker = id;
-    render();
-    var el = document.querySelector(id ? '.sg-palette [aria-pressed="true"], .sg-palette button' : '.sg-swatch[data-id="' + CSS.escape(back) + '"]');
-    if(el) el.focus({preventScroll: true});
-    var box = document.querySelector('.sg-palette');
-    if(box) box.scrollIntoView({block: 'nearest'});
-  }
-  function chooseColor(id, color){
-    if(id === 'new') st.newColor = color; else saveProjectColor(id, color);
-    openPicker('');
   }
 
   function addItem(){
@@ -1025,13 +1161,14 @@
   }
 
   function onClick(ev){
-    /* Pulsar fuera de la paleta la cierra. */
-    if(st.picker && !ev.target.closest('.sg-pick')){ st.picker = ''; render(); }
+    /* Pulsar fuera del selector de color lo cierra y guarda lo ajustado. */
+    if(dragging) return;
+    if(st.pick && !ev.target.closest('.sg-pick')) openPicker('', '', true);
     var t = ev.target.closest('[data-act]');
     if(!t || t.tagName === 'INPUT') return;
     var id = t.getAttribute('data-id');
     switch(t.getAttribute('data-act')){
-      case 'view': st.view = id; st.editing = ''; st.picker = ''; render(); break;
+      case 'view': st.view = id; st.editing = ''; st.pick = null; render(); break;
       case 'day': st.selected = t.getAttribute('data-date'); render(); break;
       case 'prev': showMonth(st.month.y, st.month.m - 1); break;
       case 'next': showMonth(st.month.y, st.month.m + 1); break;
@@ -1047,8 +1184,17 @@
       case 'close-edit': openEditor(''); break;
       case 'new-item': openEditor('new'); break;
       case 'edit-name': openEditor(id); break;
-      case 'pick': openPicker(st.picker === id ? '' : id); break;
-      case 'choose-color': chooseColor(id, t.getAttribute('data-color')); break;
+      case 'pick':
+        if(st.pick && st.pick.id === id) closePicker(true);
+        else openPicker(id, t.getAttribute('data-color'), true);
+        break;
+      case 'pick-tab': st.pick.tab = id; render(); focusPanel(); break;
+      case 'choose-color': {
+        var pid = st.pick.id;
+        closePicker(false);
+        chooseColor(pid, t.getAttribute('data-color'));
+        break;
+      }
       case 'special-add': busy(editSpecial('')); break;
       case 'special-edit': busy(editSpecial(id)); break;
       case 'special-day': busy(editSpecial(specialKey(st.selected), [st.selected])); break;
@@ -1098,7 +1244,6 @@
     var t = ev.target;
     var id = t.getAttribute('data-id');
     switch(t.getAttribute('data-act')){
-      case 'custom-color': chooseColor(id, t.value); break;
       case 'ask-subs': {
         var prefs = {project: st.prefs.project || '', askSubs: t.checked};
         st.prefs = prefs;
@@ -1132,7 +1277,7 @@
   }
 
   function onKey(ev){
-    if(ev.key === 'Escape' && st.picker){ openPicker(''); return; }
+    if(st.pick && (ev.key === 'Escape' || ev.target.closest('.sg-panel'))){ onPanelKey(ev); return; }
     var t = ev.target;
     if(!t.classList.contains('sg-name')) return;
     if(ev.key === 'Escape'){
@@ -1150,7 +1295,8 @@
     document.addEventListener('click', onClick);
     app.addEventListener('change', onChange);
     app.addEventListener('keydown', onKey);
-    app.addEventListener('input', function(ev){ if(ev.target.id === 'newProject') st.newName = ev.target.value; });
+    app.addEventListener('input', onInput);
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function(n){ app.addEventListener(n, onPointer); });
     st.selected = today();
     wh.on('tasks', function(list){ st.tasks = list; if(st.view === 'month') render(); });
     wh.on('storage', function(){ refresh(); });

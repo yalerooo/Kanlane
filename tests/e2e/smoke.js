@@ -362,7 +362,8 @@ async function newProject(page, name){
       await page.locator('#dlg').waitFor({state:'hidden'});
       await page.locator('#dlgTaskView').waitFor({state:'visible'});
     }
-    /* Un clic fuera de los paneles la cierra. */
+    /* Un clic fuera de los paneles la cierra. Mientras dura la transición, el navegador no entrega los clics a la página. */
+    await page.waitForFunction(() => !document.querySelector('[data-vt]'));
     await page.mouse.click(20, 400);
     await page.locator('#dlgTaskView').waitFor({state:'hidden'});
     /* Al crear, los detalles salen con «Más opciones». */

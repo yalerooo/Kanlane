@@ -15,7 +15,7 @@ const {spawn} = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
 const outFile = process.argv[2] || '';
-const port = 58720;
+const port = 28720;
 const url = 'http://localhost:' + port + '/app/';
 const authUrl = 'http://127.0.0.1:9197';
 const chrome = process.env.CHROME_PATH || [
@@ -147,7 +147,7 @@ if(process.argv[3]){
 }
 
 const {chromium} = require('playwright');
-const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--emulador', '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:'ignore'});
+const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--emulador', '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:['ignore', 'ignore', 'inherit']});
 
 (async () => {
   for(let i = 0; i < 100; i++){ try{ if((await fetch(url)).ok && (await fetch(authUrl)).status < 500) break; }catch(e){} await new Promise((r) => setTimeout(r, 100)); }

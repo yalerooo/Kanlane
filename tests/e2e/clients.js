@@ -9,10 +9,10 @@ const {spawn} = require('child_process');
 const {chromium} = require('playwright');
 
 const root = path.join(__dirname, '..', '..');
-const port = 58717, url = 'http://localhost:' + port + '/app/';
+const port = 28717, url = 'http://localhost:' + port + '/app/';
 
 (async () => {
-  const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:'ignore'});
+  const server = spawn(process.execPath, [path.join(root, 'scripts/dev/dev.js'), '--sin-recarga', '--puerto', String(port)], {cwd:root, stdio:['ignore', 'ignore', 'inherit']});
   let browser;
   try {
     for(let i = 0; i < 80; i++){

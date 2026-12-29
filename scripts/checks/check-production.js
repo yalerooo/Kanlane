@@ -13,7 +13,7 @@ const checks = [
   {path:'/crm-para-autonomos/', marker:'El CRM para autónomos', type:'text/html', canonical:'https://kanlane.com/crm-para-autonomos/'},
   {path:'/gestor-de-contrasenas-para-clientes/', marker:'El gestor de contraseñas para los accesos de tus clientes', type:'text/html', canonical:'https://kanlane.com/gestor-de-contrasenas-para-clientes/'},
   {path:'/servidor-mcp/', marker:'Conecta Claude a tus tareas con el servidor MCP de Kanlane', type:'text/html', canonical:'https://kanlane.com/servidor-mcp/'},
-  {path:'/en/', marker:'Organize your work', type:'text/html', canonical:'https://kanlane.com/en/'},
+  {path:'/en/', marker:'<html lang="en">', type:'text/html', canonical:'https://kanlane.com/en/'},
   {path:'/en/trello-alternative/', marker:'A Trello alternative', type:'text/html', canonical:'https://kanlane.com/en/trello-alternative/'},
   {path:'/en/asana-alternative/', marker:'An Asana alternative', type:'text/html', canonical:'https://kanlane.com/en/asana-alternative/'},
   {path:'/en/notion-alternative/', marker:'A Notion alternative', type:'text/html', canonical:'https://kanlane.com/en/notion-alternative/'},

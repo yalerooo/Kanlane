@@ -238,6 +238,9 @@
       if(current.github && !data.github) data.github = current.github;
       if(current.labels && !data.labels) data.labels = current.labels;
       if(current.customFields && !data.customFields) data.customFields = current.customFields;
+      /* El logo se conserva salvo que se mande otro; null lo quita (ProjectLogo). */
+      if(!('logo' in data) && current.logo) data.logo = current.logo;
+      if(!data.logo) delete data.logo;
       /* El cifrado del proyecto no se puede quitar ni cambiar (las reglas tampoco lo dejan). */
       if(current.enc) data.enc = current.enc;
       if(data.enc && data.github) return Promise.reject(new Error('encrypted-github'));

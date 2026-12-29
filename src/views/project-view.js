@@ -1,8 +1,9 @@
 /* Proyectos: selector de la barra lateral (botón + menú) y diálogo para crear,
    renombrar, cambiar el color o eliminar un proyecto. */
 (function(){
-  const {esc, closest, initials, colorStyle, paintColor} = Workhub.utils.html;
+  const {esc, closest, colorStyle, paintColor} = Workhub.utils.html;
   const PT = Workhub.models.ProjectTemplates;
+  const Logo = Workhub.models.ProjectLogo;
   const GITHUB_TYPE = 'github';   /* solo en el diálogo: crea el proyecto desde GitHub */
   const TEMPLATE_TYPE = 'plantilla';   /* solo en el diálogo: proyecto ya montado (ProjectGallery) */
   const TRELLO_TYPE = 'trello';   /* solo en el diálogo: importa un tablero de Trello (TrelloImport) */
@@ -34,9 +35,9 @@
   /* enc:true es la marca del proyecto recordado en el navegador mientras llega la lista. */
   const isEncrypted = (p) => !!p && (p.enc === true || Workhub.models.ProjectModel.isEncrypted(p));
 
-  /* Cuadrado con las iniciales en el color del proyecto. */
+  /* Cuadrado con el logo o las iniciales, en el color del proyecto. */
   function markHtml(project, hue, cls){
-    return '<span class="project-mark' + (cls ? ' ' + cls : '') + '" style="' + colorStyle(hue) + '" aria-hidden="true">' + esc(initials(project.nombre)) + '</span>';
+    return '<span class="project-mark' + (cls ? ' ' + cls : '') + '" style="' + colorStyle(hue) + '" aria-hidden="true">' + Logo.html(project) + '</span>';
   }
 
   class ProjectView {
@@ -53,11 +54,36 @@
       }
 
       this.dlg = $('dlgProject');
+      this.hero = $('pHero');
+      this.heroMark = $('pMark');
+      this.colorBtn = $('pColorBtn');
+      this.colorRow = $('pColorRow');
+      this.sourceEl = $('pSource');
+      this.sourceTitle = $('pSourceTitle');
+      this.logo = null;
+      this.logosEl = $('pLogos');
+      this.logoFile = $('pLogoFile');
+      this.heroMark.addEventListener('click', () => this._showColors(this.colorRow.hidden));
+      this.logosEl.addEventListener('click', (ev) => {
+        const b = closest(ev.target, 'button[data-logo]');
+        if(!b) return;
+        this.logo = b.getAttribute('data-logo') || null;
+        this.error.hidden = true;
+        this._renderLogos();
+        this.logosEl.querySelector('.is-selected').focus();
+      });
+      this.logoFile.addEventListener('change', () => this._readLogo(this.logoFile.files[0]));
+      this.colorBtn.addEventListener('click', () => this._showColors(this.colorRow.hidden));
+      $('pSourceBack').addEventListener('click', () => {
+        const from = this.tipo;
+        this._pickType(this.lastType);
+        this.typesEl.querySelector('[data-type="' + from + '"]').focus();
+      });
+      this.boardEl = $('pBoard');
       this.form = $('formProject');
       this.title = $('dlgProjectTitle');
       this.invitesBox = $('pInvites');
       this.lead = $('pLead');
-      this.leadText = this.lead.textContent;
       this.onboarding = false;
       this.idInput = $('pId');
       this.nameInput = $('pNombre');
@@ -70,7 +96,6 @@
       this.typesEl = $('pTypes');
       this.customEl = $('pCustom');
       this.stagesEl = $('pStages');
-      this.addStageBtn = $('pAddStage');
       this.clientsChk = $('pClients');
       this.typeNote = $('pTypeNote');
       this.ghEl = $('pGh');
@@ -79,6 +104,8 @@
       this.ghToken = $('pGhToken');
       this.ghUrl = $('pGhUrl');
       this.ghOauthBox = $('pGhOauthBox');
+      this.ghUseToken = false;
+      $('pGhUseToken').addEventListener('click', () => { this.ghUseToken = true; this._renderCustom(); this.ghToken.focus(); });
       this.oauthHandler = null;
       $('pGhOauth').addEventListener('click', () => { if(this.oauthHandler) this.oauthHandler(); });
       this.githubHandler = null;
@@ -96,8 +123,18 @@
         this.galleryKey = b.getAttribute('data-gallery');
         this.error.hidden = true;
         this._renderGallery();
+        this._renderBoard();
       });
       this.trelloFile.addEventListener('change', () => this._readTrello(this.trelloFile.files[0]));
+      /* El archivo también se puede soltar en su recuadro. */
+      const drop = closest(this.trelloName, '.ps-drop');
+      ['dragover', 'dragleave', 'drop'].forEach((type) => drop.addEventListener(type, (ev) => {
+        ev.preventDefault();
+        drop.classList.toggle('is-over', type === 'dragover');
+        if(type !== 'drop' || !ev.dataTransfer.files.length) return;
+        this.trelloFile.files = ev.dataTransfer.files;
+        this._readTrello(this.trelloFile.files[0]);
+      }));
 
       this.tipo = PT.DEFAULT_TYPE;
       this.stages = [];
@@ -131,9 +168,11 @@
       Workhub.views.colorAny.bind(this.colors, (color, done) => {
         this.color = color;
         if(done) this._renderColors();
+        else this._paintHero();
       });
       this.nameInput.addEventListener('input', () => {
         if(this.color === null) this._renderColors();
+        else this._paintHero();
         this.error.hidden = true;
       });
       this.typesEl.addEventListener('click', (ev) => {
@@ -142,27 +181,20 @@
       });
       this.stagesEl.addEventListener('click', (ev) => this._stageClick(ev));
       Workhub.views.colorAny.bind(this.stagesEl, (color, done) => {
-        this.stages[this.stageColors].color = color;
-        if(done) this._renderStages();
+        this.stages[this.stageSel].color = color;
+        this._paintStage(this.stageSel);
+        if(done) this._renderStageBar();
       });
       this.stagesEl.addEventListener('input', (ev) => {
-        const row = closest(ev.target, '.stage-row');
-        if(!row || !ev.target.classList.contains('stage-name')) return;
-        this.stages[+row.getAttribute('data-i')].label = ev.target.value;
+        if(!ev.target.classList.contains('stage-name')) return;
+        this.stages[+closest(ev.target, '.stage-col').getAttribute('data-i')].label = ev.target.value;
         this.error.hidden = true;
       });
-      this.stagesEl.addEventListener('change', (ev) => {
-        const row = closest(ev.target, '.stage-row');
-        if(!row || ev.target.name !== 'pDone') return;
-        this.stages.forEach((st, i) => { st.done = i === +row.getAttribute('data-i'); });
+      /* Escribir en una columna la elige: la barra de abajo pasa a ser la suya. */
+      this.stagesEl.addEventListener('focusin', (ev) => {
+        if(ev.target.classList.contains('stage-name')) this._selectStage(+closest(ev.target, '.stage-col').getAttribute('data-i'));
       });
-      this.addStageBtn.addEventListener('click', () => {
-        if(this.stages.length >= PT.MAX_STAGES) return;
-        this.stages.push({key:'e' + Date.now().toString(36) + this.stages.length, label:'', color:'gray', done:false});
-        this._renderStages();
-        const inputs = this.stagesEl.querySelectorAll('.stage-name');
-        inputs[inputs.length - 1].focus();
-      });
+      this._bindStageDrag();
       this.clientsChk.addEventListener('change', () => { this.clients = this.clientsChk.checked; });
       /* En los pasos de privacidad este botón es «Atrás». */
       this.btnCancel.addEventListener('click', () => { if(!this._back()) this.closeDialog(); });
@@ -179,7 +211,7 @@
 
     renderCurrent(project, hue){
       paintColor(this.mark, hue);
-      this.mark.textContent = initials(project.nombre);
+      this.mark.innerHTML = Logo.html(project);
       this.name.textContent = project.nombre;
       /* Debajo del nombre, el tipo de proyecto (la marca Kanlane ya está encima). */
       if(this.sub) this.sub.textContent = PT.template(project.tipo).name;
@@ -327,7 +359,7 @@
   ProjectView.markHtml = markHtml;
   /* Lo que comparten los archivos que completan esta vista. */
   Workhub.views.shared = Workhub.views.shared || {};
-  Workhub.views.shared.project = {PT, GITHUB_TYPE, TEMPLATE_TYPE, TRELLO_TYPE, CHECK_SMALL, ARROW_UP, ARROW_DOWN, TRASH};
+  Workhub.views.shared.project = {PT, GITHUB_TYPE, TEMPLATE_TYPE, TRELLO_TYPE, CHECK_SMALL, ARROW_UP, ARROW_DOWN, TRASH, PLUS};
 
   Workhub.views.ProjectView = ProjectView;
 })();

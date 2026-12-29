@@ -249,6 +249,8 @@ const card = (page, text) => page.locator('.card').filter({hasText:text});
 
     /* ---------- cerrar sesión sin «confianza»: la clave se borra ---------- */
     await signOut(page);
+    /* Al cerrar sesión la página se recarga: hay que esperar a que vuelva a estar la aplicación. */
+    await page.waitForFunction(() => window.Workhub && Workhub.services && Workhub.services.keystore);
     assert.equal(await page.evaluate((s) => Workhub.services.keystore.get(s.uid, s.pid), info), null, 'sin clave tras cerrar sesión');
     await signIn(page, email);
     await openProject(page, info.id);

@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="../assets/css/components/appearance.css">
   <link rel="stylesheet" href="../assets/css/components/panels.css">
   <link rel="stylesheet" href="../assets/css/views/task-sheet.css">
+  <link rel="stylesheet" href="../assets/css/views/project-sheet.css">
 
   <!-- Arranque: se decide ANTES de pintar nada. Si Kanlane está publicado con
        Firebase, la app queda oculta desde el primer fotograma y solo se ve la
@@ -1259,68 +1260,83 @@
   <p class="lightbox-count" id="lightboxCount" translate="no" hidden></p>
 </dialog>
 
-<dialog id="dlgProject">
+<dialog id="dlgProject" aria-labelledby="dlgProjectTitle">
   <form class="dlg-inner" id="formProject" method="dialog">
-    <h2 id="dlgProjectTitle">Nuevo proyecto</h2>
-    <p class="dlg-lead" id="pLead">Cada proyecto tiene sus propias tareas, calendario, contraseñas y etapas de trabajo.</p>
-    <div class="invite-box" id="pInvites" hidden></div>
     <input type="hidden" id="pId">
-    <div id="pStep1">
-    <div class="field">
-      <label for="pNombre">Nombre</label>
-      <input id="pNombre" maxlength="160" autocomplete="off" placeholder="Por ejemplo: Agencia, Freelance, Personal…">
+    <div class="ps-scroll">
+    <!-- El proyecto, con su color: se tiñe mientras se elige. -->
+    <header class="ft-hero cl-hero" id="pHero">
+      <div class="ft-top"><h2 id="dlgProjectTitle">Nuevo proyecto</h2></div>
+      <div class="ps-name">
+        <button type="button" class="avatar is-square" id="pMark" aria-label="Cambiar el logo" title="Cambiar el logo" translate="no"></button>
+        <label class="sr-only" for="pNombre">Nombre</label>
+        <input id="pNombre" maxlength="160" autocomplete="off" placeholder="Nombre del proyecto">
+        <button type="button" class="ps-color-btn" id="pColorBtn" aria-expanded="false" aria-controls="pColorRow"><i aria-hidden="true"></i><span>Logo y color</span></button>
+      </div>
+      <p class="ps-lead" id="pLead" hidden>Elige cómo vas a trabajar. Podrás cambiarlo más tarde.</p>
+      <div class="ps-color" id="pColorRow" hidden>
+        <div class="color-picker is-plain" id="pColors" role="radiogroup" aria-label="Color"></div>
+        <div class="ps-logos" role="group" aria-label="Logo">
+          <div class="ps-logo-list" id="pLogos" role="radiogroup" aria-label="Logo"></div>
+          <label class="ps-upload" for="pLogoFile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Subir imagen</span></label>
+          <input type="file" id="pLogoFile" class="sr-only" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif">
+        </div>
+      </div>
+    </header>
+    <div class="invite-box ft-panel" id="pInvites" hidden></div>
+    <div id="pStep1" class="ps-panels">
+    <div class="ft-panel ps-setup" id="pSetup">
+    <div class="type-picker" id="pTypes"></div>
+    <!-- Plantilla, Trello o GitHub: se abre con su botón y ocupa el sitio de los tipos. -->
+    <div class="ps-source" id="pSource" hidden>
+      <button type="button" class="icon-only" id="pSourceBack" title="Volver" aria-label="Volver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h3 id="pSourceTitle"></h3>
     </div>
-    <div class="field">
-      <span class="field-label" id="pColorsLabel">Color</span>
-      <div class="color-picker is-plain" id="pColors" role="radiogroup" aria-labelledby="pColorsLabel"></div>
+    <div id="pGallery" hidden>
+      <div class="ps-pills" id="pGalleryList" role="radiogroup" aria-labelledby="pSourceTitle"></div>
     </div>
-    <div class="field">
-      <span class="field-label" id="pTypesLabel">Tipo de proyecto</span>
-      <div class="type-picker" id="pTypes" role="radiogroup" aria-labelledby="pTypesLabel"></div>
+    <div id="pTrello" hidden>
+      <div class="ps-drop">
+        <label class="btn btn-ghost" for="pTrelloFile">Elegir archivo JSON</label>
+        <input type="file" id="pTrelloFile" accept="application/json,.json" hidden>
+        <span class="trello-file-name" id="pTrelloName" translate="no"></span>
+        <p class="type-note" id="pTrelloSummary" translate="no" hidden></p>
+      </div>
+      <details class="ps-more">
+        <summary>¿De dónde saco el archivo?</summary>
+        <p>En Trello, abre el menú del tablero, entra en «Imprimir, exportar y compartir» y elige «Exportar como JSON». El archivo se lee en este navegador; no se envía a Trello ni a ningún otro sitio.</p>
+        <p>Se importan las listas como etapas y las tarjetas con su descripción, fecha límite, etiquetas, checklists y comentarios. Los adjuntos, los miembros y las tarjetas archivadas no se importan todavía.</p>
+      </details>
     </div>
-    <div class="field" id="pCustom" hidden>
-      <span class="field-label" id="pStagesLabel">Etapas del tablero</span>
-      <div class="stage-editor" id="pStages" aria-labelledby="pStagesLabel"></div>
-      <button type="button" class="btn btn-ghost btn-sm stage-add" id="pAddStage">Añadir etapa</button>
-      <label class="check-row"><input type="checkbox" id="pClients"> Este proyecto trabaja con clientes</label>
-    </div>
-    <div class="field" id="pGh" hidden>
+    <div class="ps-gh" id="pGh" hidden>
+      <div class="gh-oauth" id="pGhOauthBox" hidden>
+        <button type="button" class="btn btn-ghost" id="pGhOauth">Conectar con GitHub</button>
+        <button type="button" class="ps-link" id="pGhUseToken">Prefiero usar un token</button>
+      </div>
       <div class="field" id="pGhTokenField">
         <label for="pGhToken">Token de GitHub</label>
         <input id="pGhToken" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…">
         <p class="field-help">Un token clásico con el permiso <b>project</b>. Se guarda solo en este navegador.</p>
       </div>
-      <div class="gh-oauth" id="pGhOauthBox" hidden>
-        <button type="button" class="btn btn-ghost" id="pGhOauth">Conectar con GitHub (sin token)</button>
-        <p class="field-help">Se abre GitHub para que autorices Kanlane, sin copiar ningún token.</p>
+      <div class="field">
+        <label for="pGhUrl">Enlace del proyecto de GitHub</label>
+        <input id="pGhUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/users/tu-usuario/projects/1">
+        <p class="field-help" id="pGhTokenSaved" hidden>Se usará el token de GitHub guardado en este navegador.</p>
       </div>
-      <p class="field-help" id="pGhTokenSaved" hidden>Se usará el token de GitHub guardado en este navegador.</p>
-      <label for="pGhUrl">Enlace del proyecto de GitHub</label>
-      <input id="pGhUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/users/tu-usuario/projects/1">
-      <p class="field-help">Se crea un proyecto nuevo con las columnas y los elementos de ese GitHub Project, y se mantiene sincronizado. Si dejas el nombre vacío se usa el del proyecto de GitHub.</p>
-      <p class="gh-note is-warn gh-privacy" id="pGhPrivacy">Al sincronizar, el título, la descripción, la columna y las etiquetas de las tareas se envían a GitHub sin cifrar y se quedan allí aunque desvincules el proyecto.</p>
+      <p class="field-help" id="pGhPrivacy">Las tareas se envían a GitHub sin cifrar y se quedan allí aunque desvincules el proyecto.</p>
     </div>
-    <div class="field" id="pGallery" hidden>
-      <span class="field-label" id="pGalleryLabel">Plantilla</span>
-      <div class="type-picker" id="pGalleryList" role="radiogroup" aria-labelledby="pGalleryLabel"></div>
-      <p class="field-help">El proyecto se crea con las etapas, las etiquetas y unas tareas de ejemplo de la plantilla. Después puedes cambiarlo todo.</p>
+    <div class="ps-board" id="pBoard" hidden></div>
+    <div id="pCustom" hidden>
+      <span class="sr-only" id="pStagesLabel">Etapas del tablero</span>
+      <div class="stage-editor" id="pStages" role="group" aria-labelledby="pStagesLabel"></div>
+      <div class="ps-foot"><label class="ps-check"><input type="checkbox" id="pClients"> Con clientes</label><span id="pClientsInfo"></span></div>
     </div>
-    <div class="field" id="pTrello" hidden>
-      <span class="field-label">Tablero de Trello</span>
-      <div class="trello-file">
-        <label class="btn btn-ghost" for="pTrelloFile">Elegir archivo JSON</label>
-        <input type="file" id="pTrelloFile" accept="application/json,.json" hidden>
-        <span class="trello-file-name" id="pTrelloName" translate="no"></span>
-      </div>
-      <p class="field-help">En Trello, abre el menú del tablero, entra en «Imprimir, exportar y compartir» y elige «Exportar como JSON». El archivo se lee en este navegador; no se envía a Trello ni a ningún otro sitio.</p>
-      <p class="field-help">Se importan las listas como etapas y las tarjetas con su descripción, fecha límite, etiquetas, checklists y comentarios. Los adjuntos, los miembros y las tarjetas archivadas no se importan todavía.</p>
-      <p class="type-note trello-summary" id="pTrelloSummary" translate="no" hidden></p>
     </div>
-    <p class="type-note" id="pTypeNote" hidden>Las tareas cuya etapa ya no exista pasarán a la primera columna. No se pierde ninguna.</p>
+    <p class="type-note ft-panel" id="pTypeNote" hidden>Las tareas cuya etapa ya no exista pasarán a la primera columna. No se pierde ninguna.</p>
     <div class="project-delete-note" id="pDeleteNote" role="alert" hidden>
       <strong>Se borrará todo lo que hay dentro</strong>: tareas y notas, reuniones, contactos, contraseñas y clientes de este proyecto. No se puede deshacer; si quieres conservarlo, exporta antes una copia de seguridad desde el proyecto.
     </div>
-    <div class="field" id="pPrivacyInfo" hidden>
+    <div class="field ft-panel" id="pPrivacyInfo" hidden>
       <span class="field-label">Privacidad</span>
       <p class="field-help" id="pPrivacyText"></p>
       <div class="privacy-actions" id="pPrivacyActions" hidden>
@@ -1332,14 +1348,15 @@
       </div>
     </div>
     </div>
-    <div id="pStep2" class="privacy-step" hidden>
+    <div id="pStep2" class="privacy-step ft-panel" hidden>
       <h3 class="privacy-title">Privacidad del proyecto</h3>
-      <p class="dlg-lead">Elige cómo se protege lo que guardes en este proyecto. Más adelante solo se podrá pasar de «Solo contraseñas» a «Cifrado total».</p>
+      <p class="dlg-lead">Más adelante solo se podrá pasar de «Solo contraseñas» a «Cifrado total».</p>
       <div class="type-picker" id="pPrivacy" role="radiogroup" aria-label="Privacidad del proyecto"></div>
+      <div class="ps-privacy-more" id="pPrivacyMore" aria-live="polite"></div>
     </div>
-    <div id="pStep3" class="privacy-step" hidden>
+    <div id="pStep3" class="privacy-step ft-panel" hidden>
       <h3 class="privacy-title">Contraseña de cifrado</h3>
-      <p class="dlg-lead">Con ella se cifra el proyecto en tu navegador. Kanlane no la guarda ni puede recuperarla. Usa una distinta de la del cofre de contraseñas y de la de tu cuenta.</p>
+      <p class="dlg-lead">Kanlane no la guarda ni puede recuperarla. Usa una distinta de la de tu cuenta y la del cofre.</p>
       <div class="field">
         <label for="pEncPass">Contraseña de cifrado</label>
         <input id="pEncPass" type="password" autocomplete="off">
@@ -1353,9 +1370,9 @@
       <label class="check-row"><input type="checkbox" id="pEncTrusted"> Este dispositivo es de confianza</label>
       <p class="field-help">La clave se queda en este navegador también al cerrar sesión. No lo marques en un ordenador compartido.</p>
     </div>
-    <div id="pStep4" class="privacy-step" hidden>
+    <div id="pStep4" class="privacy-step ft-panel" hidden>
       <h3 class="privacy-title">Guarda tu clave de recuperación</h3>
-      <p class="dlg-lead">Es la única forma de abrir este proyecto si olvidas la contraseña. Kanlane no puede restablecerla ni enviártela por correo. Guárdala fuera de Kanlane: en un gestor de contraseñas o en papel.</p>
+      <p class="dlg-lead">Es la única forma de abrir este proyecto si olvidas la contraseña. Guárdala fuera de Kanlane.</p>
       <div class="recovery-key-box" id="pEncKey" translate="no"></div>
       <div class="recovery-actions">
         <button type="button" class="btn btn-ghost" id="pEncCopy">Copiar</button>
@@ -1367,7 +1384,8 @@
         La he guardado en un lugar seguro
       </label>
     </div>
-    <p class="lock-error" id="pError" hidden></p>
+    <p class="lock-error ft-panel" id="pError" role="alert" hidden></p>
+    </div>
     <div class="dlg-actions">
       <button type="button" class="btn btn-danger" id="btnDeleteProject" hidden>Eliminar proyecto</button>
       <div class="right">
@@ -1383,7 +1401,7 @@
     <h2 id="ekTitle">Cambiar la contraseña de cifrado</h2>
     <p class="dlg-lead" id="ekLead"></p>
     <ul class="rotate-members" id="ekMembers" hidden></ul>
-    <p class="type-note" id="ekWarn" hidden>Convertir protege lo que hay ahora y lo que guardes después, pero no borra lo que ya salió: las copias de seguridad de este proyecto hechas antes (las de tu cuenta y los archivos exportados) siguen sin este cifrado, igual que lo que se hubiera sincronizado con GitHub. El nombre del proyecto, las columnas, las etiquetas, las fechas y el estado de las tareas no se cifran.</p>
+    <p class="type-note" id="ekWarn" hidden>Convertir protege lo que hay ahora y lo que guardes después, pero no borra lo que ya salió: las copias de seguridad de este proyecto hechas antes (las de tu cuenta y los archivos exportados) siguen sin este cifrado, igual que lo que se hubiera sincronizado con GitHub. El nombre y el logo del proyecto, las columnas, las etiquetas, las fechas y el estado de las tareas no se cifran.</p>
     <div id="ekFields">
       <div class="field" id="ekCurrentWrap">
         <label for="ekCurrent">Contraseña de cifrado actual</label>
@@ -2225,6 +2243,7 @@
 <script src="../src/models/vault-model.js"></script>
 <script src="../src/models/settings-model.js"></script>
 <script src="../src/models/backup-model.js"></script>
+<script src="../src/models/project-logo.js"></script>
 <script src="../src/models/project-model.js"></script>
 <script src="../src/models/project-seed.js"></script>
 <script src="../src/models/project-gallery.js"></script>

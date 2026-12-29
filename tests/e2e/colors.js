@@ -49,6 +49,7 @@ async function ready(){
     await page.locator('#pStages [data-act="pick"][data-color="red"]').click();
     await pick('#pStages', '#123456');
     await shot('etapas');
+    await page.locator('#pColorBtn').click();
     await pick('#pColors', '#7A4A21');
     if(!await page.locator('#pClients').isChecked()) await page.locator('#pClients').check();
     await page.locator('#btnSaveProject').click();

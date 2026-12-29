@@ -256,7 +256,7 @@
       /* Proyecto nuevo: no hay columnas que sustituir, pero las tareas sí salen sin cifrar. */
       return this.view.consent(false).then((ok) => {
         if(!ok) throw Object.assign(new Error(''), {code:'cancelled'});
-        return this.sync.link({url:v.url, token:v.token, target:Workhub.models.GithubSync.NEW, name:v.nombre});
+        return this.sync.link({url:v.url, token:v.token, target:Workhub.models.GithubSync.NEW, name:v.nombre, color:v.color, logo:v.logo});
       }).then(() => {
         this.schedule();
         this.render();

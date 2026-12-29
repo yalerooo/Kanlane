@@ -160,8 +160,9 @@ const card = (page, text) => page.locator('.card').filter({hasText:text});
     const cardC = page.locator('#pPrivacy [data-privacy="C"]');
     assert.equal(await cardC.getAttribute('aria-disabled'), null, 'la tarjeta «Gestionado por Kanlane» se puede elegir');
     assert.equal(await cardC.getByText('Próximamente').count(), 0);
-    await cardC.getByText('Kanlane podría técnicamente descifrar el proyecto', {exact:false}).waitFor();
     await cardC.click();
+    /* La explicación completa sale debajo, solo la de la opción elegida. */
+    await page.locator('#pPrivacyMore').getByText('Kanlane podría técnicamente descifrar el proyecto', {exact:false}).waitFor();
     assert.equal(await cardC.getAttribute('aria-checked'), 'true');
     assert.equal(await page.locator('#pPrivacy [data-privacy="A"]').getAttribute('aria-checked'), 'false');
     assert.equal((await page.locator('#btnSaveProject').textContent()).trim(), 'Crear proyecto', 'sin paso de contraseña');

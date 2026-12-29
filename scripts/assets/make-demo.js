@@ -55,11 +55,11 @@ const CSS = ['fonts', 'tokens', 'base', 'layout', 'components/skeleton', 'compon
   'components/dropdown', 'components/toolbar', 'components/cards', 'components/dialogs', 'components/overlays',
   'components/projects', 'components/extensions', 'views/board', 'views/task-views', 'views/task-detail', 'components/rich', 'views/calendar', 'views/vault',
   'views/clients', 'views/github', 'components/plugin-form', 'views/team', 'views/plugins', 'views/settings',
-  'responsive', 'components/appearance'];
+  'responsive', 'components/appearance', 'components/panels', 'views/task-sheet'];
 const JS = ['core/namespace', 'i18n/i18n', 'core/emitter', 'utils/html', 'utils/dates', 'utils/urls', 'utils/markdown', 'utils/autoscroll',
   'utils/ui', 'demo/demo-stubs', 'models/collection-model', 'models/project-templates', 'models/task-model',
   'views/client-colors', 'views/labels', 'views/attachments', 'views/team-ui', 'views/plugin-icons', 'views/extensions', 'views/sumi', 'views/dropdown',
-  'views/client-select', 'views/more-menu', 'views/board-view', 'views/task-list-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
+  'views/client-select', 'views/more-menu', 'views/task-sheet', 'views/board-view', 'views/task-list-view', 'views/task-detail-view', 'views/toast-view', 'demo/demo'];
 
 const html = `<!doctype html>
 <html lang="es">

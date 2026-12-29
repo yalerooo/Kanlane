@@ -1,0 +1,288 @@
+/* Paneles sobre gris: el aspecto de toda la aplicación. Va después de las demás hojas. Todo sale de los tokens, así que valen la paleta, el
+   cristal, el velo, las esquinas, la densidad y la letra de Apariencia, y el acento de Ajustes. */
+:root{
+  --bg:#EBEBED;
+  --sidebar:var(--surface-solid);
+  --lane:var(--surface-solid);
+  --shadow-sm:none;
+  --r-sm:7px;--r-md:11px;--r-lg:15px;--r-xl:18px;
+  --r-panel:calc(var(--r-xl) * 1.33);
+  --r-sheet:var(--r-panel);
+  --gap:12px;
+  /* Lo que va dentro de un panel: un gris suave, sin borde. */
+  --inset:color-mix(in srgb, var(--ink) 4.5%, var(--surface-solid));
+  --inset-2:color-mix(in srgb, var(--ink) 8%, var(--surface-solid));
+}
+:root[data-theme="dark"]{--surface:#17171B;--bg:#08080A;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#17171B;--bg:#08080A;}}
+/* Paletas en oscuro: el panel es su superficie sólida. */
+:root[data-palette]:not([data-palette="default"]){--surface:var(--surface-solid);}
+/* Con cristal, los paneles dejan ver el velo del fondo. */
+:root:is([data-glass="soft"],[data-glass="normal"],[data-glass="strong"]){--surface:var(--glass);--lane:var(--glass);--inset:color-mix(in srgb, var(--ink) 5%, transparent);--inset-2:color-mix(in srgb, var(--ink) 9%, transparent);}
+
+/* ---------- Armazón ---------- */
+.sidebar{border-right:0;}
+@media (min-width:901px){
+  .app{padding-left:var(--gap);}
+  .sidebar{top:var(--gap);height:calc(100dvh - var(--gap) * 2);margin-top:var(--gap);border-radius:var(--r-panel);}
+  .main{padding:0 var(--gap) var(--gap);--main-px:0px;}
+  .main-inner > section{padding:0;}
+  header.page-head{margin:0 calc(var(--gap) * -1) 0;padding:14px calc(var(--gap) + 6px) 12px;}
+  .page-head h1{font-size:23px;font-weight:660;letter-spacing:-.04em;}
+  :root:is([data-glass="soft"],[data-glass="normal"],[data-glass="strong"]) header.page-head{top:var(--gap);margin:var(--gap) 0;padding:10px 12px 10px 18px;min-height:52px;border-radius:var(--r-panel);}
+  :root[data-nav="top"] .app{padding-left:0;}
+  :root[data-nav="top"] .sidebar{height:auto;margin:var(--gap) var(--gap) 0;border:0;padding:9px 12px;}
+}
+.tab,.plugin-nav-item{border-radius:var(--r-md);}
+.sidebar-foot{border-top:0;}
+.project-switch{border-color:transparent;background:var(--inset);border-radius:var(--r-lg);}
+.search-trigger{border-radius:var(--r-md);background:var(--inset);}
+/* Sobre el gris, los controles sueltos son paneles pequeños. */
+.page-head :is(.bar-search,.dd-trigger,.icon-only,.btn-ghost,.ext-btn),.subbar .chip:not([aria-pressed="true"]){background:var(--surface);border-color:transparent;}
+.page-head :is(.icon-only,.btn-ghost,.ext-btn,.dd-trigger):hover,.subbar .chip:not([aria-pressed="true"]):hover{background:var(--inset-2);}
+.page-head .segmented{background:var(--surface);}
+.page-head .segmented button:is([aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],.is-active){background:var(--inset-2);box-shadow:none;}
+.subbar{padding:0 6px;}
+
+/* Panel. */
+.panel,.settings-card,.plugin-card,.contact-card,.client-card,.cal-day,#calGridWrap,.tt-scroll,.tml-scroll,.cl-lane,.cl-meetings,.select-bar,.archive-item,.view-empty,.state-msg{border-color:transparent;box-shadow:none;border-radius:var(--r-panel);}
+.view-empty,.state-msg{background:var(--surface);}
+.plugin-card:hover,.contact-card:hover{border-color:var(--line-strong);box-shadow:none;}
+
+/* ---------- Tareas ----------
+   Cada etapa es un panel; las tarjetas, dentro, en gris. Al agarrar una vuelve a ser la tarjeta
+   blanca de siempre, con su giro y su sombra (board.css: :active, .drag-ghost y .dragging). */
+.board{gap:var(--gap);}
+.col{padding:12px 10px 10px;border-radius:var(--r-panel);}
+.col-head{margin:0 2px 8px 8px;}
+.col.drag-over{background:color-mix(in srgb, var(--ink) 5%, var(--surface-solid));}
+.card{background:var(--inset);border-color:transparent;}
+.card:hover{border-color:var(--line-strong);}
+.card[draggable="true"]:active{background:var(--surface-solid);}
+.card.drag-ghost{background:var(--surface-solid);}
+body.is-grabbing .card:not(.drag-ghost):hover{border-color:transparent;}
+.card.dragging,.card[draggable="true"].dragging:active{background:var(--inset);border-color:var(--line-strong);}
+.card.is-selected,.card.is-selected:hover{background:var(--accent-soft);}
+.empty-col{border-color:var(--line-strong);}
+.tl-head th{background:var(--inset);}
+
+/* ---------- Calendario ---------- */
+.cal-layout{gap:var(--gap);}
+#calGridWrap{padding:10px;}
+.cal-weekdays{border-bottom:0;}
+.cal-weekdays span{padding:4px 10px 9px;}
+.cal-weekdays,.cal-grid{gap:6px;}
+.cal-cell,.cal-cell:nth-child(7n),.cal-cell:nth-last-child(-n+7){border:0;border-radius:var(--r-lg);background:var(--inset);}
+.cal-cell.is-weekend{background:color-mix(in srgb, var(--inset) 55%, transparent);}
+.cal-cell.is-other{background:transparent;}
+.cal-cell:hover,.cal-cell.drag-over{background:var(--inset-2);}
+.cal-cell.is-selected{box-shadow:inset 0 0 0 2px var(--ink-faint);}
+.cal-day{padding:20px;}
+
+/* ---------- Clientes y contraseñas ---------- */
+.cl-tile,.cl-hero{--k:color-mix(in srgb, var(--cl) 10%, var(--surface-solid));border-color:transparent;border-radius:var(--r-panel);}
+.cl-tile:not(.is-orphans):hover,.cl-tile:not(.is-orphans):focus-within{--k:color-mix(in srgb, var(--cl) 17%, var(--surface-solid));}
+.cl-tile.is-orphans{--k:var(--surface);border-color:transparent;}
+.cl-mosaic,.cl-lanes{gap:var(--gap);}
+.cl-lanes,.cl-meetings{margin-top:var(--gap);}
+.cl-task{background:var(--inset);border-color:transparent;}
+.cl-dock{background:color-mix(in srgb, var(--surface-solid) 82%, transparent);}
+.lock-tiles{gap:var(--gap);}
+.lock-tiles i{background:color-mix(in srgb, var(--cl) 10%, var(--surface-solid));border-color:transparent;border-radius:var(--r-panel);}
+#viewVault > .lock-screen > .lock-card{background:color-mix(in srgb, var(--surface-solid) 84%, transparent);border-color:transparent;}
+#viewVault .lock-card .field input{border-color:var(--line-strong);}
+
+/* ---------- Ajustes ---------- cada opción, su ficha */
+@media (min-width:1001px){
+  .settings{grid-template-columns:216px minmax(0,1fr);gap:var(--gap);padding-top:0;}
+  .settings-nav{top:74px;padding:10px;background:var(--surface);border-radius:var(--r-panel);}
+  .settings-nav button{height:38px;border-radius:var(--r-md);}
+  .settings-body{max-width:1180px;}
+}
+.settings-group h2{font-size:23px;padding:2px 8px 0;}
+.settings-lead{padding:0 8px;margin-bottom:16px;}
+.settings-card + .settings-card{margin-top:var(--gap);}
+.settings-card:not(.gh-card):has(> .settings-row){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--gap);background:none;border:0;border-radius:0;}
+.settings-card:not(.gh-card)[hidden]{display:none;}
+.settings-card:not(.gh-card) > .settings-row,.settings-card:not(.gh-card) > .remind-options > .settings-row{flex-direction:column;align-items:stretch;justify-content:space-between;gap:20px;min-height:164px;padding:22px;background:var(--surface);border:0;border-radius:var(--r-panel);}
+.settings-card:not(.gh-card) .settings-row.is-stack{grid-column:1/-1;min-height:0;justify-content:flex-start;}
+.settings-card:not(.gh-card) .settings-row > div:first-child{flex:none;}
+.settings-card:not(.gh-card) .settings-row > div:last-child:not(:first-child){max-width:none;justify-content:flex-start;}
+.settings-row h3{font-size:16.5px;font-weight:620;letter-spacing:-.025em;}
+.remind-notify{align-items:flex-start;}
+
+/* ---------- Plugins y copia ---------- */
+.plugin-grid{gap:var(--gap);}
+.plugin-card{padding:22px;}
+.plugin-card-title h3{font-size:16.5px;letter-spacing:-.025em;}
+.plugin-card-foot{border-top:0;padding-top:4px;}
+.plugin-tile{width:46px;height:46px;border-radius:var(--r-lg);color:color-mix(in srgb, hsl(var(--h) 60% 45%) 60%, var(--ink));background:hsl(var(--h) 62% 52% / .15);}
+.plugins-head{margin:20px 8px 10px;}
+.plugins-head h2{font-size:15px;font-weight:620;}
+.plugins-empty{background:var(--surface);border-color:transparent;border-radius:var(--r-panel);}
+
+/* ---------- Diálogos ---------- */
+.dlg-actions{border-top:0;}
+.tv-checks{background:var(--inset);border-color:transparent;}
+
+/* ---------- Móvil ---------- */
+@media (max-width:900px){
+  .sidebar{border-bottom:0;}
+  .tabs{border-top:0;background:var(--surface-solid);border-radius:var(--r-panel) var(--r-panel) 0 0;}
+  .project-switch{background:var(--surface);}
+  .search-trigger{background:var(--surface);}
+  .board-tab{background:var(--surface);border-color:transparent;}
+  .board-tab.is-active{background:var(--ink);color:var(--bg);}
+  .board-tab.is-active .count{color:inherit;}
+  .settings-nav button{background:var(--surface);}
+  .settings-nav button[aria-current="true"]{background:var(--ink);color:var(--bg);}
+}
+@media (max-width:640px){#calGridWrap{padding:6px;}.cal-weekdays,.cal-grid{gap:4px;}.settings-card:not(.gh-card) > .settings-row{min-height:0;padding:18px;}}
+
+.settings-card:not(.gh-card) .settings-row.is-stack:has(.swatches){grid-column:auto;justify-content:space-between;}
+.subbar{gap:16px;}
+
+/* ==================== LO JUSTO A LA VISTA ====================
+   Una sola regla: a la vista, lo que se usa a diario; lo demás, a un clic y siempre en el mismo
+   sitio («…» arriba, «Más» en la barra). No se quita ninguna función. */
+
+/* ---------- Barra lateral ---------- */
+:root .tab-count,:root .nav-label,:root .project-switch-sub,:root .search-trigger .kbd{display:none;}
+:root .tab-alert{display:grid;place-items:center;min-width:18px;height:18px;margin-left:auto;padding:0 5px;font-size:11px;font-weight:600;color:var(--late);background:color-mix(in srgb,var(--late) 12%,transparent);border-radius:9px;}
+:root .tab-alert[hidden]{display:none;}
+:root .tabs:not(.is-more) :is(#tabPlugins,#tabData,#tabSettings,.plugin-nav-toggle,.plugin-nav-list){display:none;}
+@media (min-width:901px){
+  :root:not([data-nav="top"]) .tabs{flex:1;gap:3px;min-height:0;}
+  :root:not([data-nav="top"]) .tab{height:38px;}
+  :root:not([data-nav="top"]) .sidebar .project-switch,:root:not([data-nav="top"]) .search-trigger{background:none;}
+  :root:not([data-nav="top"]) .sidebar .project-switch:hover,:root:not([data-nav="top"]) .search-trigger:hover{background:var(--hover);}
+  :root:not([data-nav="top"]) .search-trigger{border-color:transparent;margin-bottom:10px;}
+  :root:not([data-nav="top"]) #tabMore{margin-top:auto;}
+}
+:root #tabMore[aria-expanded="true"]{color:var(--ink);}
+
+/* ---------- Cabecera: título, vista y una acción ---------- */
+:root .bar-sep,:root .bar-meta{display:none!important;}
+:root #taskMode svg{display:none;}
+:root .page-head .segmented button{padding-inline:13px;}
+/* Vencidas y para hoy: un control más de la cabecera, que filtra y se quita con otro clic. */
+:root .urge{display:flex;flex:none;align-items:center;gap:2px;height:34px;padding:3px;background:var(--surface);border-radius:var(--r-md);}
+:root .urge button{display:flex;align-items:center;gap:7px;height:28px;padding:0 11px 0 5px;font:inherit;font-size:13px;color:var(--ink-soft);white-space:nowrap;background:none;border:0;border-radius:calc(var(--r-md) - 3px);cursor:pointer;}
+:root .urge button:hover{color:var(--ink);background:var(--hover);}
+:root .urge button[aria-pressed="true"]{color:var(--ink);background:var(--inset-2);}
+:root .urge b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;font-size:12px;font-weight:620;font-variant-numeric:tabular-nums;border-radius:10px;color:var(--u);background:color-mix(in srgb,var(--u) 13%,transparent);}
+:root .urge .is-overdue{--u:var(--alta);}:root .urge .is-today{--u:var(--today);}
+:root #viewTasks.only-urge .subbar{display:none;}
+/* La búsqueda del tablero es un icono hasta que se usa. */
+:root .bar-tools input.bar-search{transition:flex-basis .2s;}
+@media (min-width:901px){
+  :root .bar-tools input.bar-search:placeholder-shown:not(:focus){flex:0 0 34px;width:34px;min-width:34px;padding:0;color:transparent;cursor:pointer;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808086' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") center/16px no-repeat;}
+  :root .bar-tools input.bar-search:placeholder-shown:not(:focus)::placeholder{color:transparent;}
+}
+/* Los filtros solo ocupan sitio cuando hay uno puesto. */
+:root #viewTasks .subbar:has(.chip[data-quick="all"][aria-pressed="true"]){display:none;}
+:root #quickFilters .chip:not([aria-pressed="true"]):not([data-quick="all"]){display:none;}
+:root #quickFilters .chip[data-quick="all"]{order:9;color:var(--ink-soft);background:none;}
+
+/* ---------- Cards: de quién, qué y cuándo ---------- */
+:root .col{padding:14px 12px 12px;}
+:root .col-head{margin-bottom:12px;}
+:root .cards{gap:9px;}
+@media (hover:hover){
+  :root .col-tools,:root .col-new{opacity:0;transition:opacity .15s;}
+  :root .col:is(:hover,:focus-within) :is(.col-tools,.col-new),:root .col-tools:has([aria-expanded="true"]){opacity:1;}
+}
+:root:not(.cards-full) .card{padding:14px 15px;}
+:root:not(.cards-full) .card :is(.card-tag,.card-contact,.card-fields,.subtasks,.votes,.links,.repeat-badge,.gh-tag,.ext-badges,.card-prs,.due-time){display:none;}
+:root:not(.cards-full) .card-top{margin-bottom:5px;}
+:root:not(.cards-full) .card h3{font-size:14.5px;line-height:1.35;}
+:root .card-client{font-size:12px;}
+:root .card-foot{margin-top:9px;gap:12px;}
+:root .card .due-badge,:root .card .priority-badge{height:auto;padding:0;background:none;border:0;font-size:12.5px;}
+:root .card .due-badge:not(.is-overdue):not(.is-today){color:var(--ink-faint);}
+:root:not(.cards-full) .card .due-badge .icon,:root:not(.cards-full) .card .priority-text{display:none;}
+/* Urgencia, en la esquina de arriba; subtareas, en la de abajo (hechas/total). */
+:root:not(.cards-full) .card:not(.drag-ghost){position:relative;}
+:root:not(.cards-full) .card .priority-badge{position:absolute;top:16px;right:15px;}
+:root:not(.cards-full) .card:has(.card-cover:not(.is-image):not(:has(img))) .priority-badge{top:21px;}
+:root:not(.cards-full) .card:has(.priority-badge) .card-top,:root:not(.cards-full) .card:has(.priority-badge):not(:has(.card-top)) h3{padding-right:24px;}
+:root:not(.cards-full) .card-foot:not(:has(> :not(.priority-badge))){margin:0;}
+:root:not(.cards-full) .card p{margin-top:5px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+:root:not(.cards-full) .card .card-progress{margin-left:auto;font-size:12.5px;color:var(--ink-soft);}
+/* La portada de color queda en un filo; las de imagen siguen enteras. */
+:root:not(.cards-full) .card .card-cover:not(.is-image):not(:has(img)){height:5px;min-height:0;}
+
+/* Lista: los datos, sin cajas. */
+:root .task-list :is(.due-badge,.priority-badge,.label-chip){padding:0;background:none;border:0;}
+:root .task-list .due-badge .icon{display:none;}
+:root .tl-head th{background:none;}
+
+/* ---------- Calendario: una hoja, con el día de hoy marcado solo en su número ---------- */
+:root #viewCalendar:not(.show-legend) .cal-legend{display:none;}
+:root #viewCalendar.show-legend .cal-legend{margin-bottom:8px;}
+:root #calGridWrap{padding:14px;}
+:root .cal-weekdays,:root .cal-grid{gap:0;}
+:root .cal-cell,:root .cal-cell:nth-child(7n),:root .cal-cell:nth-last-child(-n+7){background:none;border:0;border-top:1px solid var(--line);border-radius:0;}
+:root .cal-cell.is-weekend{background:none;}
+:root .cal-cell.is-weekend .cal-num{color:var(--ink-faint);}
+:root .cal-cell:hover{background:color-mix(in srgb,var(--ink) 2.5%,transparent);}
+:root .cal-cell.is-selected{box-shadow:none;background:var(--inset);border-radius:var(--r-md);}
+:root .cal-cell.is-today .cal-num{border-radius:50%;}
+:root .cal-chip,:root .cal-chip.is-meeting{background:none;}
+:root .cal-chip:hover{background:var(--inset-2);}
+:root .cal-chip > span,:root .cal-chip.is-meeting > span{display:block;white-space:nowrap;text-overflow:ellipsis;}
+:root .cal-chip.is-meeting b{display:inline;margin-right:5px;}
+/* Una tarea de varios días: su nombre al empezar y después solo la línea. */
+:root .cal-chip.is-cont{height:9px;min-height:0;padding:3px 0;}
+:root .cal-chip.is-cont > span{display:none;}
+:root .cal-chip.is-cont::before{width:100%;height:3px;margin:0;border-radius:2px;background:var(--c);box-shadow:none;opacity:.4;}
+/* «Tareas en curso» y «Próximamente», plegadas hasta que se piden. */
+:root button.cal-day-label{display:flex;align-items:center;gap:6px;width:100%;padding-inline:0;font-family:inherit;text-align:left;background:none;border-width:0;cursor:pointer;}
+:root button.cal-day-label::after{content:"";width:6px;height:6px;margin-left:auto;margin-right:3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);}
+:root button.cal-day-label[aria-expanded="true"]::after{transform:rotate(45deg);}
+:root button.cal-day-label:hover{color:var(--ink);}
+:root button.cal-day-label[aria-expanded="false"] + .cal-fold{display:none;}
+
+/* ---------- Plugins y ajustes ---------- */
+:root .plugin-card-foot{justify-content:flex-end;}
+:root #pluginsHome:not(.with-link) :is(.plugin-add,.plugin-add-hint){display:none;}
+:root .plugin-by-link{margin-left:auto;padding:4px 0;font:inherit;font-size:13px;color:var(--ink-soft);background:none;border:0;cursor:pointer;}
+:root .plugin-by-link:hover{color:var(--ink);}
+:root .settings-lead{display:none;}
+@media (min-width:1001px){:root .settings-group > h2{display:none;}}
+
+/* ---------- Móvil ---------- */
+@media (max-width:900px){
+  :root .tabs{grid-template-columns:repeat(5,minmax(0,1fr));height:auto;min-height:var(--nav-h);}
+  :root .tab-alert{position:absolute;top:3px;right:calc(50% - 22px);background:var(--surface-solid);}
+  :root .urge{display:none;}
+}
+:root .cal-chip > span,:root .cal-chip.is-meeting > span{display:-webkit-box;-webkit-line-clamp:2;white-space:normal;}
+:root .cal-chip.is-meeting b{display:block;}:root .cal-chip.is-meeting > span{-webkit-line-clamp:3;}
+:root .cal-chip.is-cont > span{display:none;}
+:root[data-nav="top"]:root .tabs{position:relative;}
+@media (min-width:901px){:root[data-nav="top"]:root #tabMore{margin-left:0;}}
+@media (max-width:900px){:root #taskMode svg{display:block;}}
+@media (min-width:901px) and (max-width:1279px){:root:root:not([data-nav="top"]) .tab-alert{position:absolute;top:1px;right:-2px;min-width:16px;height:16px;padding:0 4px;font-size:10px;background:var(--surface-solid);}}
+@media (min-width:901px){:root[data-nav="top"]:root :is(#tabPlugins,#tabData,#tabSettings) > span{display:none;}}
+:root .cal-cell.is-today.is-selected{background:none;}
+/* Urgencia alta: rojo de verdad (--late es más bien naranja). */
+:root{--alta:#DC2626;}
+:root[data-theme="dark"]{--alta:#FF5C5C;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--alta:#FF5C5C;}}
+:root .priority-badge.is-high{color:var(--alta);}
+:root:not(.cards-full) .card .check-progress-value{font-size:12.5px;font-variant-numeric:tabular-nums;}
+:root:root:root{--late:var(--alta);}
+@media (min-width:901px){:root .bar-tools input.bar-search:placeholder-shown:not(:focus){border-color:transparent;box-shadow:none;}}
+:root .tab-alert{color:var(--alta);background:color-mix(in srgb,var(--alta) 13%,transparent);}
+
+:root .urge[hidden]{display:none;}
+:root #calHelp{font-size:14px;font-weight:550;color:var(--ink-soft);}
+:root .plugin-perm-line,:root .plugin-card-foot > span,:root .plugins-count,:root .plugins-sub{display:none;}
+/* Botones de los plugins dentro de un menú «…»: una opción más. */
+:root .menu-ext{display:flex;flex-direction:column;margin:5px 0 0;padding:5px 0 0;border-top:1px solid var(--line);}
+:root .menu-ext[hidden]{display:none;}
+:root .menu-ext .ext-btn{justify-content:flex-start;width:100%;height:auto;min-height:34px;padding:7px 10px;gap:10px;font-size:13px;font-weight:450;color:var(--ink);text-align:left;background:none;border:0;border-radius:var(--r-md);box-shadow:none;}
+:root .menu-ext .ext-btn:is(:hover,:focus-visible){background:var(--hover);}
+/* El aviso de cookies, a la derecha: a la izquierda taparía «Más» y el pie de la barra lateral. */
+@media (min-width:901px){:root .consent{left:auto;right:16px;}}

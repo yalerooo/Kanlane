@@ -1,6 +1,7 @@
 /* Gestión de la cuenta desde Ajustes, con Auth/Firestore emulados y las reglas de verdad: cambiar
    el nombre y la foto, cambiar la contraseña y eliminar la cuenta con todo su contenido. */
 const assert = require('node:assert/strict');
+const openTab = require('./open-tab');
 const path = require('node:path');
 const fs = require('node:fs');
 const {spawn} = require('node:child_process');
@@ -59,7 +60,7 @@ async function signIn(page, email, password){
 }
 
 async function openAccount(page){
-  await page.locator('#tabSettings').click();
+  await openTab(page, '#tabSettings');
   await page.locator('#settingsNav [data-sec="setAccount"]').click();
   await page.locator('#accountCard').waitFor({state:'visible'});
 }

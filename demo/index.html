@@ -36,6 +36,8 @@
   <link rel="stylesheet" href="../assets/css/views/settings.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <link rel="stylesheet" href="../assets/css/components/appearance.css">
+  <link rel="stylesheet" href="../assets/css/components/panels.css">
+  <link rel="stylesheet" href="../assets/css/views/task-sheet.css">
   <script src="../src/demo/demo-boot.js"></script>
 </head>
 <body class="is-demo">
@@ -63,11 +65,11 @@
       <kbd class="kbd" id="cmdHint">Ctrl K</kbd>
     </button>
     <nav class="tabs" aria-label="Secciones">
-      <button class="tab active" id="tabTasks" data-short="Tareas" title="Tareas" data-view="tasks" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg><span>Tareas</span><span class="tab-count" id="countTasks"></span></button>
+      <button class="tab active" id="tabTasks" data-short="Tareas" title="Tareas" data-view="tasks" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg><span>Tareas</span><span class="tab-count" id="countTasks"></span><span class="tab-alert" id="tasksAlert" hidden></span></button>
       <button class="tab" id="tabCalendar" data-short="Agenda" title="Calendario" data-view="calendar" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Calendario</span><span class="tab-count" id="countCalendar"></span></button>
       <button class="tab" id="tabVault" data-short="Claves" title="Contraseñas" data-view="vault" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Contraseñas</span><span class="tab-count" id="countVault"></span></button>
       <button class="tab needs-clients" id="tabClients" data-short="Clientes" title="Clientes y contactos" data-view="clients" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Clientes</span><span class="tab-count" id="countClients"></span></button>
-      <p class="nav-label">Sistema</p>
+      <button type="button" class="tab" id="tabMore" data-short="Más" title="Más secciones" aria-expanded="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span>Más</span></button>
       <div class="plugin-nav" id="pluginNav">
         <button class="tab" id="tabPlugins" data-short="Plugins" title="Plugins" data-view="plugins" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 11H18V7a1 1 0 0 0-1-1h-4V4.6a2.1 2.1 0 1 0-4 0V6H5a1 1 0 0 0-1 1v3.6h1.4a2.1 2.1 0 1 1 0 4H4V19a1 1 0 0 0 1 1h3.6v-1.4a2.1 2.1 0 1 1 4 0V20H17a1 1 0 0 0 1-1v-4h1.4a2.1 2.1 0 1 0 0-4Z"/></svg><span>Plugins</span></button>
         <button class="plugin-nav-toggle" id="pluginNavToggle" type="button" aria-label="Mostrar plugins instalados" aria-expanded="false" aria-controls="pluginNavList" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -97,8 +99,8 @@
         <button type="button" role="radio" data-task-mode="list" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lista</button>
       </div>
       <button type="button" class="btn btn-ghost btn-sm gh-sync" id="btnGhSync" hidden><span>GitHub</span></button>
-      <div class="ext-slot" data-ext-slot="tasks.toolbar" hidden></div>
       <span class="bar-push" aria-hidden="true"></span>
+      <div class="urge" id="taskUrge" role="group" aria-label="Lo más urgente" hidden></div>
       <input type="search" id="search" class="bar-search" aria-label="Buscar tareas" placeholder="Buscar por título, cliente o contacto…">
       <div class="bar-filter">
         <button type="button" class="icon-only" id="btnTaskFilter" aria-label="Filtrar" title="Filtrar" aria-haspopup="true" aria-expanded="false" aria-controls="taskFilterPanel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="filter-dot" id="taskFilterDot" hidden></span></button>
@@ -106,7 +108,7 @@
           <label class="filter-field needs-clients"><span>Cliente</span><select id="filterCliente" class="needs-clients" aria-label="Filtrar por cliente"><option value="">Todos los clientes</option></select></label>
           <label class="filter-field team-only team-off"><span>Miembro</span><select id="filterAssignee" class="team-only team-off" aria-label="Filtrar por miembro"><option value="">Todos los miembros</option></select></label>
           <label class="filter-field" id="filterLabelField" hidden><span>Etiqueta</span><select id="filterLabel" aria-label="Filtrar por etiqueta"><option value="">Todas las etiquetas</option></select></label>
-          <label class="filter-field"><span>Fecha límite</span><select id="filterDue" aria-label="Filtrar por fecha límite"><option value="">Cualquier fecha</option><option value="overdue">Vencidas</option><option value="day">Vencen hoy o mañana</option><option value="week">Vencen en los próximos 7 días</option><option value="month">Vencen en los próximos 30 días</option><option value="none">Sin fecha</option></select></label>
+          <label class="filter-field"><span>Fecha límite</span><select id="filterDue" aria-label="Filtrar por fecha límite"><option value="">Cualquier fecha</option><option value="overdue">Vencidas</option><option value="today">Vencen hoy</option><option value="day">Vencen hoy o mañana</option><option value="calweek">Vencen esta semana</option><option value="week">Vencen en los próximos 7 días</option><option value="month">Vencen en los próximos 30 días</option><option value="none">Sin fecha</option></select></label>
           <label class="filter-field"><span>Completada</span><select id="filterDone" aria-label="Filtrar por tareas completadas"><option value="">Completadas y sin completar</option><option value="done">Completadas</option><option value="open">Sin completar</option></select></label>
           <button type="button" class="btn btn-ghost btn-sm" id="btnTaskFilterClear">Quitar filtros</button>
         </div>
@@ -116,15 +118,18 @@
         <button type="button" class="dd-option" id="btnTaskSelect" role="menuitemcheckbox" aria-checked="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg><span class="dd-text">Seleccionar tareas</span></button>
         <button type="button" class="dd-option" id="btnArchive" role="menuitem" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3z"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/></svg><span class="dd-text">Archivados</span></button>
         <button type="button" class="dd-option" id="btnAutomations" role="menuitem" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span class="dd-text">Automatizaciones</span></button>
+        <button type="button" class="dd-option" id="btnCardsFull" role="menuitemcheckbox" aria-checked="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg><span>Tarjetas con todos los datos</span></button>
+        <button type="button" class="dd-option" id="btnShowHidden" role="menuitem" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="showHiddenText"></span></button>
+        <div class="ext-slot menu-ext" data-ext-slot="tasks.toolbar" hidden></div>
       </div>
       <button class="btn btn-primary" id="btnNew"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva tarea</button>
     </div>
   </header>
 
   <section id="viewTasks">
+    <p class="sr-only" id="summary" aria-live="polite"></p>
     <div class="subbar">
       <div class="quick" id="quickFilters" role="group" aria-label="Filtros rápidos"></div>
-      <div class="summary" id="summary" aria-live="polite"></div>
     </div>
 
     <div id="boardWrap">
@@ -150,58 +155,42 @@
   </main>
 </div>
 
-<dialog id="dlgTaskView" class="task-view" aria-labelledby="tvTitle">
+<dialog id="dlgTaskView" class="task-view task-sheet" aria-labelledby="tvTitle">
+  <div class="tv-scroll">
+  <!-- La tarea, con el tono de su cliente. -->
+  <header class="ft-hero cl-hero">
   <div class="tv-head">
     <div class="tv-top">
       <span class="tv-crumbs" id="tvTop"></span>
       <span class="tv-top-labels" id="tvLabelsWrap" hidden><span class="tv-chips" id="tvLabels"></span></span>
     </div>
     <div class="tv-head-actions">
-      <div class="ext-slot tv-ext" id="tvExtSlot" data-ext-slot="task.actions" hidden></div>
       <button type="button" class="btn btn-ghost btn-sm tv-follow team-only team-off" id="btnTvFollow" aria-pressed="false" title="Recibe un aviso cuando alguien comente o mueva esta tarea"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="tvFollowText">Seguir</span></button>
-      <button type="button" class="icon-only" id="btnTvDuplicate" aria-label="Duplicar tarea" title="Duplicar tarea"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-      <button type="button" class="icon-only" id="btnTvArchive" aria-label="Archivar tarea" title="Archivar tarea"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3z"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/></svg></button>
       <button type="button" class="btn btn-ghost btn-sm" id="btnTvEdit"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Editar tarea</button>
+      <button type="button" class="icon-only" id="btnTvMore" aria-label="Más acciones" title="Más acciones" aria-haspopup="menu" aria-expanded="false" aria-controls="tvMenu"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+      <div class="dd-menu project-menu" id="tvMenu" role="menu" aria-labelledby="btnTvMore" popover="auto">
+        <div class="tv-menu-facts" id="tvMenuFacts"></div>
+        <button type="button" class="dd-option" id="btnTvDuplicate" role="menuitem"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Duplicar tarea</span></button>
+        <button type="button" class="dd-option" id="btnTvArchive" role="menuitem"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3z"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/></svg><span>Archivar tarea</span></button>
+        <div class="ext-slot menu-ext" id="tvExtSlot" data-ext-slot="task.actions" hidden></div>
+      </div>
       <button type="button" class="icon-only tv-close" id="btnTvClose" data-dismiss aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
-  <div class="tv-scroll">
-  <div class="tv-body">
     <div class="tv-cover" id="tvCover" hidden></div>
     <p class="tv-blocked" id="tvBlocked" role="status" hidden></p>
     <div class="tv-title-row">
       <button type="button" class="tv-done" id="btnTvDone" title="Marcar como completada"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only" id="btnTvDoneText">Marcar como completada</span></button>
-      <h2 id="tvTitle" translate="no"></h2>
+      <h2 id="tvTitle" data-field="fTitle" translate="no"></h2>
     </div>
-    <section id="tvDescWrap" hidden>
+    <section id="tvDescWrap" data-field="fDesc" hidden>
       <h3 class="sr-only">Descripción</h3>
       <div class="tv-desc md" id="tvDesc" translate="no"></div>
     </section>
     <section class="tv-auto" id="tvAutoWrap" aria-label="Acciones rápidas" hidden>
       <div class="tv-auto-buttons" id="tvAutoButtons"></div>
     </section>
-    <section class="tv-section" id="tvChecklistWrap" hidden>
-      <h3>Subtareas <span class="tv-check-progress" id="tvChecklistProgress" role="progressbar" aria-label="Progreso de las subtareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tvChecklistProgressFill"></span></span><span class="tv-count" id="tvChecklistCount"></span></h3>
-      <ul class="tv-checks" id="tvChecklist"></ul>
-    </section>
-    <section class="tv-section" id="tvPrsWrap" hidden>
-      <h3>Pull requests vinculadas</h3>
-      <div class="tv-chips" id="tvPrs"></div>
-    </section>
-    <section class="tv-section">
-      <h3 id="tvNotesTitle">Notas <span class="tv-count" id="tvNotesCount"></span></h3>
-      <div class="tv-notes" id="tvNotes"></div>
-    </section>
-    <section class="tv-section" id="tvGhWrap" hidden>
-      <h3>Actividad de GitHub</h3>
-      <ol class="gh-timeline" id="tvTimeline"></ol>
-    </section>
-    <section class="tv-section" id="tvLinksWrap" hidden>
-      <h3>Vínculos</h3>
-      <div class="tv-links" id="tvLinks"></div>
-    </section>
-  </div>
-  <aside class="tv-side" aria-label="Propiedades de la tarea">
+    <div class="ft-facts">
     <div class="tv-prop tv-status-field">
       <label class="tv-prop-label" for="tvEstado"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>Estado</label>
       <div class="tv-prop-value">
@@ -214,8 +203,34 @@
       </div>
     </div>
     <div class="tv-facts" id="tvFacts"></div>
-    <p class="tv-stamp" id="tvStamp"></p>
-  </aside>
+    </div>
+  </header>
+  <!-- Un panel por cosa: solo los que tienen algo. -->
+  <div class="ft-panels">
+    <section class="tv-section" id="tvChecklistWrap" hidden>
+      <h3>Subtareas <span class="tv-check-progress" id="tvChecklistProgress" role="progressbar" aria-label="Progreso de las subtareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tvChecklistProgressFill"></span></span><span class="tv-count" id="tvChecklistCount"></span></h3>
+      <ul class="tv-checks" id="tvChecklist"></ul>
+    </section>
+    <div class="ft-panel ft-notes">
+    <section class="tv-section">
+      <h3 id="tvNotesTitle">Notas <span class="tv-count" id="tvNotesCount"></span></h3>
+      <div class="tv-notes" id="tvNotes"></div>
+    </section>
+    </div>
+    <section class="tv-section" id="tvPrsWrap" hidden>
+      <h3>Pull requests vinculadas</h3>
+      <div class="tv-chips" id="tvPrs"></div>
+    </section>
+    <section class="tv-section" id="tvLinksWrap" hidden>
+      <h3>Vínculos</h3>
+      <div class="tv-links" id="tvLinks"></div>
+    </section>
+    <section class="tv-section" id="tvGhWrap" hidden>
+      <h3>Actividad de GitHub</h3>
+      <ol class="gh-timeline" id="tvTimeline"></ol>
+    </section>
+  </div>
+  <p class="tv-stamp" id="tvStamp"></p>
   </div>
   <form class="tv-comment-form" id="tvCommentForm" hidden>
     <p class="lock-error" id="tvCommentError" role="alert" hidden></p>
@@ -276,6 +291,7 @@
 <script src="../src/views/dropdown.js"></script>
 <script src="../src/views/client-select.js"></script>
 <script src="../src/views/more-menu.js"></script>
+<script src="../src/views/task-sheet.js"></script>
 <script src="../src/views/board-view.js"></script>
 <script src="../src/views/task-list-view.js"></script>
 <script src="../src/views/task-detail-view.js"></script>

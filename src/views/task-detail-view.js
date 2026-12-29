@@ -1,6 +1,7 @@
 /* Ficha de solo lectura de una tarea: se abre al hacer clic en ella y muestra
    toda su información (estado, cliente, fechas, descripción, notas y vínculos).
-   Desde aquí se puede cambiar el estado o pasar a editarla. */
+   Desde aquí se puede cambiar el estado o pasar a editarla (con «Editar» o pulsando
+   el título, la descripción o un dato). */
 (function(){
   const {esc, closest, iconSpan, initials, hueFor, colorStyle} = Workhub.utils.html;
   const {parseYmd, longDay, fmtDateTime, daysFromToday} = Workhub.utils.dates;
@@ -11,6 +12,7 @@
   const VaultModel = Workhub.models.VaultModel;
   const md = Workhub.utils.markdown;
   const attachments = Workhub.views.attachments;
+  const sheet = Workhub.views.taskSheet;
   const $ = (id) => document.getElementById(id);
 
   const FACT_ICONS = {
@@ -33,6 +35,9 @@
   class TaskDetailView {
     constructor(){
       this.dlg = $('dlgTaskView');
+      this.hero = this.dlg.querySelector('.ft-hero');
+      this.scroll = this.dlg.querySelector('.tv-scroll');
+      this.menuFacts = $('tvMenuFacts');
       this.top = $('tvTop');
       this.title = $('tvTitle');
       this.facts = $('tvFacts');
@@ -93,20 +98,7 @@
       });
       /* Cerrada por otra vía (cambio de proyecto): no dejar la salida a medias. */
       this.dlg.addEventListener('close', () => this._endClosing());
-      /* Un clic en el velo (fuera del panel) cierra la ficha. Tiene que empezar y acabar fuera:
-         soltar el ratón fuera tras seleccionar texto dentro no cuenta. */
-      const outside = (ev) => {
-        if(ev.target !== this.dlg) return false;
-        const r = this.dlg.getBoundingClientRect();
-        return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
-      };
-      let downOutside = false;
-      this.dlg.addEventListener('pointerdown', (ev) => { downOutside = outside(ev); });
-      this.dlg.addEventListener('click', (ev) => {
-        const close = downOutside && outside(ev);
-        downOutside = false;
-        if(close) this.btnClose.click();
-      });
+      sheet.closeOutside(this.dlg, () => this.btnClose.click());
     }
     bindComment(handler){
       this.commentForm.addEventListener('submit', (ev) => {
@@ -146,20 +138,20 @@
     /* msg: el motivo, si se sabe (p. ej. la imagen no se pudo subir). */
     commentFailed(msg){ this.commentError.textContent = msg ? Workhub.t(msg) : this.commentLabels().error; this.commentError.hidden = false; }
 
-    /* «Asignarme» / «Quitar mi asignación» en la ficha. */
+    /* «Asignarme» / «Quitar mi asignación» en la ficha (o en su menú «…» si no está asignada). */
     bindAssignMe(handler){
-      this.facts.addEventListener('click', (ev) => {
+      [this.facts, this.menuFacts].forEach((el) => el.addEventListener('click', (ev) => {
         const b = closest(ev.target, 'button[data-action="assign-me"]');
         if(b && this.taskId) handler(this.taskId);
-      });
+      }));
     }
 
     /* «Votar» / «Quitar mi voto» en la ficha. */
     bindVote(handler){
-      this.facts.addEventListener('click', (ev) => {
+      [this.facts, this.menuFacts].forEach((el) => el.addEventListener('click', (ev) => {
         const b = closest(ev.target, 'button[data-action="vote"]');
         if(b && this.taskId) handler(this.taskId);
-      });
+      }));
     }
 
     /* Botones de automatización de la ficha. handler(taskId, idRegla). */
@@ -206,7 +198,16 @@
       });
     }
 
-    bindEdit(handler){ this.btnEdit.addEventListener('click', () => handler(this.taskId)); }
+    /* handler(taskId, campo): se edita donde se lee; campo es el id del que se pulsó (o ''). */
+    bindEdit(handler){
+      this.btnEdit.addEventListener('click', () => handler(this.taskId, ''));
+      this.hero.addEventListener('click', (ev) => {
+        if(!Workhub.views.team.canEdit() || String(window.getSelection())) return;
+        if(closest(ev.target, 'a, button, input, select, label, .dd')) return;
+        const at = closest(ev.target, '[data-field]');
+        if(at) handler(this.taskId, at.getAttribute('data-field'));
+      });
+    }
 
     /* «Seguir»: avisos de lo que pase en esta tarea (solo en equipos). */
     bindFollow(handler){ this.btnFollow.addEventListener('click', () => { if(this.taskId) handler(this.taskId); }); }
@@ -250,27 +251,36 @@
     open(t, ctx){
       this.ghShown = null;
       this.clearCommentImage();
+      /* Hasta que lleguen las notas (o si no hay), su panel no ocupa sitio. */
+      if(this.taskId !== t.id || !this.dlg.open) this.dlg.classList.add('no-notes');
       this.render(t, ctx);
       this.notes.innerHTML = '<p class="tv-empty">Cargando notas…</p>';
       this.notesCount.textContent = '';
       /* Si se reabre a mitad de la salida, la salida se deshace y el panel se queda. */
       this._endClosing();
       if(!this.dlg.open) this.dlg.showModal();
-      /* Que el foco inicial no abra el desplegable de estado. */
-      this.btnEdit.focus({preventScroll:true});
+      this.scroll.scrollTop = 0;
+      /* Que el foco inicial no abra el desplegable de estado ni enmarque un botón. */
+      this.title.focus({preventScroll:true});
     }
 
-    /* Cierra con la animación de salida: el panel se va por la derecha (en móvil, hacia abajo)
-       y el velo se apaga; el diálogo se cierra de verdad al terminar. Sin animaciones
-       (movimiento reducido), se cierra al momento. */
-    close(){
-      if(!this.dlg.open || this.closing) return;
+    /* Se cierra volviendo a la tarjeta de la que salió. Si no está a la vista, el panel baja un poco
+       y se apaga; sin animaciones (movimiento reducido) o con now, se cierra al momento. */
+    close(now){
+      if(!this.dlg.open || (this.closing && !now)) return;
+      if(now){ this._endClosing(); this.dlg.close(); return; }
+      const id = this.taskId;
+      const shut = () => { this._endClosing(); if(this.dlg.open) this.dlg.close(); };
+      if(sheet.origin(id) && sheet.morph(this.hero, () => { if(this.closing) shut(); }, () => (this.dlg.open ? this.hero : sheet.origin(id)))){
+        this.closing = true;
+        return;
+      }
       const still = document.documentElement.getAttribute('data-motion') === 'reduced' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(still){ this.dlg.close(); return; }
       this.closing = true;
       this.dlg.classList.add('is-closing');
       const finish = (ev) => {
-        if(ev && (ev.target !== this.dlg || String(ev.animationName).indexOf('tv-out') !== 0)) return;
+        if(ev && (ev.target !== this.dlg || String(ev.animationName).indexOf('ft-out') !== 0)) return;
         const wasClosing = this.closing;
         this._endClosing();
         if(wasClosing && this.dlg.open) this.dlg.close();
@@ -332,6 +342,8 @@
       }
       if(!crumb.length && !labelNames.length) crumb.push('<span class="status-pill" style="--st:' + s.dot + '"><span class="dot"></span><span translate="no">' + esc(s.label) + '</span></span>');
       this.top.innerHTML = crumb.join('');
+      sheet.tint(this.hero, t.cliente);
+      this.dlg.classList.toggle('can-edit', team.canEdit());
       /* Ya terminada o sin etapa final: el botón no tiene nada que hacer. */
       const isDone = TaskModel.isDone(t);
       this.btnDone.hidden = !TaskModel.STATUS.some((x) => x.done);
@@ -349,26 +361,28 @@
       const coverSrc = cover && cover.asset ? platform.assetUrlNow(cover.asset) : '';
       coverEl.innerHTML = cover && cover.asset ? '<img' + (coverSrc ? ' src="' + esc(coverSrc) + '"' : '') + ' data-asset-id="' + esc(cover.asset) + '" alt="">' : '';
       platform.hydrateAssetImages(coverEl);
-      /* La fecha límite siempre; el resto solo si tiene valor (las tareas
-         importadas de copias antiguas no traen fechas reales de creación). */
+      /* Solo los datos que tiene (las tareas importadas de copias antiguas no traen fechas reales
+         de creación). Votar y asignársela, si aún no hay votos ni nadie, están en el menú «…». */
       const known = (ts) => ts > 100000;
       this.facts.innerHTML = [
-        t.startDate ? fact('due', 'Fecha de inicio', '<span>' + esc(longDay(parseYmd(t.startDate), true)) + '</span>') : '',
-        fact('due', 'Fecha límite', dueHtml(t)),
-        TaskModel.priorityOf(t) ? fact('priority', 'Urgencia', '<span>' + esc(Workhub.t(TaskModel.priorityOf(t).label)) + '</span>') : '',
+        t.startDate ? fact('due', 'Fecha de inicio', '<span>' + esc(longDay(parseYmd(t.startDate), true)) + '</span>', 'fInicio') : '',
+        t.dueDate ? fact('due', 'Fecha límite', dueHtml(t), 'fFecha') : '',
+        TaskModel.priorityOf(t) ? fact('priority', 'Urgencia', '<span>' + esc(Workhub.t(TaskModel.priorityOf(t).label)) + '</span>', 'fPriority') : '',
         assigneesFact(t),
-        t.contacto ? fact('contact', 'Contacto', '<span translate="no">' + esc(t.contacto) + '</span>') : '',
+        t.contacto ? fact('contact', 'Contacto', '<span translate="no">' + esc(t.contacto) + '</span>', 'fContacto') : '',
         locationFact(t),
         votesFact(t, ctx),
-        fact('repeat', 'Se repite', t.repeat ? esc(Workhub.t((TaskModel.REPEATS.find((r) => r.key === t.repeat) || {}).label || '')) : '<span class="tv-muted">' + esc(Workhub.t('No se repite')) + '</span>'),
+        t.repeat ? fact('repeat', 'Se repite', '<span>' + esc(Workhub.t((TaskModel.REPEATS.find((r) => r.key === t.repeat) || {}).label || '')) + '</span>', 'fRepeat') : '',
         ghFact(t)
       ].join('') + (Workhub.views.fields ? Workhub.views.fields.filled(t).map((f) =>
-        '<div class="tv-prop tv-fact"><span class="tv-prop-label tv-fact-label" translate="no">' + esc(f.name) + '</span><div class="tv-prop-value tv-fact-value"><span translate="no">' + esc(f.text) + '</span></div></div>').join('') : '');
-      /* Al pie de la columna: cuándo se creó y cuándo se tocó por última vez. */
+        '<div class="tv-prop tv-fact" data-field="cf:' + esc(f.id) + '"><span class="tv-prop-label tv-fact-label" translate="no">' + esc(f.name) + '</span><div class="tv-prop-value tv-fact-value"><span translate="no">' + esc(f.text) + '</span></div></div>').join('') : '');
+      this.menuFacts.innerHTML = (team.enabled() && !team.assigned(t).length ? assignButton(t, 'dd-option') : '') +
+        (ctx && ctx.voter && !TaskModel.votesOf(t).length ? voteButton(false, 'dd-option') : '');
+      /* Al pie: cuándo se creó y cuándo se tocó por última vez. */
       this.stamp.innerHTML = [
-        known(t.createdAt) ? esc(Workhub.t('Creada')) + ' · ' + esc(fmtDateTime(t.createdAt)) : '',
-        known(t.updatedAt) ? esc(Workhub.t('Última modificación')) + ' · ' + esc(fmtDateTime(t.updatedAt)) : ''
-      ].filter(Boolean).join('<br>');
+        known(t.createdAt) ? '<span>' + esc(Workhub.t('Creada')) + ' · ' + esc(fmtDateTime(t.createdAt)) + '</span>' : '',
+        known(t.updatedAt) ? '<span>' + esc(Workhub.t('Última modificación')) + ' · ' + esc(fmtDateTime(t.updatedAt)) + '</span>' : ''
+      ].join('');
       this.stamp.hidden = !this.stamp.innerHTML;
 
       this.descWrap.hidden = !t.desc;
@@ -434,6 +448,7 @@
     }
 
     renderNotes(docs){
+      this.dlg.classList.toggle('no-notes', !docs.length);
       this.notesCount.textContent = docs.length ? docs.length : '';
       this.notes.innerHTML = docs.length
         ? docs.map(noteHtml).join('')
@@ -445,6 +460,7 @@
     }
 
     showNotesError(){
+      this.dlg.classList.remove('no-notes');
       this.notes.innerHTML = '<p class="tv-empty">No se pudieron cargar las notas.</p>';
     }
 
@@ -452,19 +468,28 @@
     copy(btn, text){ return copySecret(btn, text); }
   }
 
-  /* Quién tiene asignada la tarea (solo en equipos), con acceso rápido para asignármela. */
+  /* Quién tiene asignada la tarea (solo en equipos y si hay alguien), con acceso rápido para asignármela. */
   function assigneesFact(t){
     const T = Workhub.views.team;
     if(!T.enabled()) return '';
     const who = T.assigned(t);
-    const mine = who.indexOf(T.meUid()) !== -1;
-    const list = who.length
-      ? who.map((uid) => '<span class="tv-assignee">' + T.avatar(T.member(uid), 'is-mini') + '<span translate="no">' + esc(T.name(uid)) + '</span></span>').join('')
-      : '<span class="tv-muted">' + esc(Workhub.t('Sin asignar')) + '</span>';
-    const btn = T.canEdit()
-      ? '<button type="button" class="btn btn-ghost btn-sm tv-assign-me" data-action="assign-me">' + esc(Workhub.t(mine ? 'Quitar mi asignación' : 'Asignármela')) + '</button>'
-      : '';
-    return fact('assignees', 'Asignada a', '<span class="tv-assignees">' + list + btn + '</span>');
+    if(!who.length) return '';
+    const list = who.map((uid) => '<span class="tv-assignee">' + T.avatar(T.member(uid), 'is-mini') + '<span translate="no">' + esc(T.name(uid)) + '</span></span>').join('');
+    return fact('assignees', 'Asignada a', '<span class="tv-assignees">' + list + assignButton(t) + '</span>', 'fAssignees');
+  }
+
+  function assignButton(t, cls){
+    const T = Workhub.views.team;
+    if(!T.canEdit()) return '';
+    const mine = T.assigned(t).indexOf(T.meUid()) !== -1;
+    return '<button type="button" class="' + (cls || 'btn btn-ghost btn-sm tv-assign-me') + '" data-action="assign-me"' + (cls ? ' role="menuitem"' : '') + '>' + (cls ? FACT_ICONS.assignees : '') +
+      '<span>' + esc(Workhub.t(mine ? 'Quitar mi asignación' : 'Asignármela')) + '</span></button>';
+  }
+
+  function voteButton(mine, cls){
+    if(!Workhub.views.team.canEdit()) return '';
+    return '<button type="button" class="' + (cls || 'btn btn-ghost btn-sm tv-assign-me tv-vote') + '" data-action="vote" aria-pressed="' + mine + '"' + (cls ? ' role="menuitem"' : '') + '>' + (cls ? FACT_ICONS.votes : '') +
+      '<span>' + esc(Workhub.t(mine ? 'Quitar mi voto' : 'Votar')) + '</span></button>';
   }
 
   /* Enlace al elemento de GitHub (solo direcciones de github.com). */
@@ -563,7 +588,6 @@
       '<div class="gh-event-time">' + esc(ago(e.createdAt)) + '</div></div></li>';
   }
 
-  /* Propiedad de la franja derecha: icono y etiqueta encima, y el valor debajo. */
   /* Ubicación: el texto tal cual; si es un enlace (p. ej. a un mapa), se puede abrir. */
   function locationFact(t){
     const place = typeof t.location === 'string' ? t.location.trim() : '';
@@ -571,7 +595,7 @@
     const url = /^https?:\/\//i.test(place) ? Workhub.utils.urls.safeUrl(place) : '';
     return fact('location', 'Ubicación', url
       ? '<a class="tv-location" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(place) + '</a>'
-      : '<span class="tv-location" translate="no">' + esc(place) + '</span>');
+      : '<span class="tv-location" translate="no">' + esc(place) + '</span>', 'fUbicacion');
   }
 
   /* Votos: cuántos, de quién (en un equipo) y el botón para votar o quitar mi voto.
@@ -581,23 +605,21 @@
     if(!voter) return '';
     const team = Workhub.views.team;
     const votes = TaskModel.votesOf(t);
+    if(!votes.length) return '';
     const mine = votes.indexOf(voter) !== -1;
     const names = team.enabled() ? votes.map((uid) => team.name(uid)).filter(Boolean) : [];
     const count = votes.length === 1 ? Workhub.t('1 voto') : Workhub.t('{n} votos', {n:votes.length});
-    const btn = team.canEdit()
-      ? '<button type="button" class="btn btn-ghost btn-sm tv-assign-me tv-vote" data-action="vote" aria-pressed="' + mine + '">' + esc(Workhub.t(mine ? 'Quitar mi voto' : 'Votar')) + '</button>'
-      : '';
-    return fact('votes', 'Votos', '<span class="tv-vote-box"><span class="tv-votes' + (votes.length ? '' : ' tv-muted') + '"' + (names.length ? ' title="' + esc(names.join(', ')) + '"' : '') + '>' +
-      esc(votes.length ? count : Workhub.t('Sin votos')) + (names.length ? ' <small translate="no">· ' + esc(names.join(', ')) + '</small>' : '') + '</span>' + btn + '</span>');
+    return fact('votes', 'Votos', '<span class="tv-vote-box"><span class="tv-votes' + '"' + (names.length ? ' title="' + esc(names.join(', ')) + '"' : '') + '>' +
+      esc(count) + (names.length ? ' <small translate="no">· ' + esc(names.join(', ')) + '</small>' : '') + '</span>' + voteButton(mine) + '</span>');
   }
 
-  function fact(icon, label, valueHtml){
-    return '<div class="tv-prop tv-fact"><span class="tv-prop-label tv-fact-label">' + (FACT_ICONS[icon] || '') + esc(label) + '</span>' +
+  /* field: el campo del formulario que se abre al pulsar el dato (sin él, no se edita). */
+  function fact(icon, label, valueHtml, field){
+    return '<div class="tv-prop tv-fact"' + (field ? ' data-field="' + field + '"' : '') + '><span class="tv-prop-label tv-fact-label">' + (FACT_ICONS[icon] || '') + esc(label) + '</span>' +
       '<div class="tv-prop-value tv-fact-value">' + valueHtml + '</div></div>';
   }
 
   function dueHtml(t){
-    if(!t.dueDate) return '<span class="tv-muted">Sin fecha</span>';
     const ds = TaskModel.dueState(t);
     const days = daysFromToday(t.dueDate);
     let rel;

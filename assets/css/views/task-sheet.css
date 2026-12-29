@@ -1,0 +1,239 @@
+/* ==================== FICHA DE LA TAREA (ver, editar y crear) ====================
+   La misma pieza las tres veces y la misma que la página de un cliente: arriba la tarea, con el
+   tono de su cliente; debajo, un panel blanco por cosa. Mide lo que ocupa: sin huecos vacíos. */
+:root :is(#dlgTaskView,#dlg){width:min(880px,calc(100vw - 32px));height:auto;max-height:calc(100dvh - 40px);margin:auto;padding:0;overflow:hidden;background:var(--bg);border:0;border-radius:calc(var(--r-panel) + 10px);box-shadow:0 30px 80px -24px rgba(0,0,0,.45);}
+:root #dlgTaskView[open]{display:flex;flex-direction:column;animation:ft-in .3s cubic-bezier(.2,.85,.2,1);}
+:root #dlg[open]{display:flex;animation:ft-in .3s cubic-bezier(.2,.85,.2,1);}
+:root #dlgTaskView.is-closing[open]{animation:ft-out .16s ease-in forwards;}
+@keyframes ft-in{from{opacity:0;transform:translateY(16px) scale(.975);}}
+@keyframes ft-out{to{opacity:0;transform:translateY(8px) scale(.985);}}
+:root #dlgTaskView[open] :is(.tv-head,.tv-comment-form){animation:none;}
+:root :is(#dlgTaskView,#dlg)::backdrop{background:color-mix(in srgb,var(--overlay) 70%,transparent);}
+:root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;padding:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;}
+:root #dlg .dlg-inner{display:flex;flex-direction:column;flex:1;height:auto;min-height:0;padding:0;}
+
+/* ---------- La tarea ---------- */
+.ft-hero.cl-hero{position:relative;z-index:2;display:flex;flex-direction:column;flex:none;padding:16px 18px 20px 24px;border-radius:var(--r-panel);}
+.ft-hero.cl-hero.is-plain{--k:var(--surface-solid);--cl:var(--ink-faint);--pill:var(--inset);}
+.ft-hero .tv-head,.ft-top{display:flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;color:inherit;}
+.ft-hero .tv-top{gap:10px;}
+:root #dlgTaskView .ft-hero .tv-crumb-client{height:auto;min-width:0;padding:0;font-size:13.5px;background:none;}
+.ft-hero .tv-top-labels .label-chip{height:auto;padding:0;font-size:12.5px;color:inherit;background:none;border:0;}
+:root #dlgTaskView .ft-hero :is(.btn-ghost,.icon-only){height:34px;color:var(--ink);background:var(--pill);border-color:transparent;}
+:root #dlgTaskView .ft-hero .icon-only{width:34px;}
+:root #dlgTaskView .ft-hero :is(.btn-ghost,.icon-only):hover{background:color-mix(in srgb,var(--ink) 9%,var(--pill));}
+.ft-hero .tv-cover{order:-1;margin:-16px -18px 14px -24px;border-radius:var(--r-panel) var(--r-panel) 0 0;}
+.ft-hero .tv-title-row{margin-top:16px;gap:14px;}
+:root .ft-hero .tv-done{width:26px;height:26px;margin-top:6px;}
+:root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:32px;font-weight:640;line-height:1.14;letter-spacing:-.045em;color:var(--ink);}
+.ft-hero h2#tvTitle:focus{outline:none;}
+.ft-hero .tv-desc{max-width:68ch;margin-top:10px;padding-left:40px;font-size:14.5px;color:inherit;}
+.ft-hero #tvDescWrap[hidden]{display:none;}
+.ft-hero .tv-auto{margin:14px 0 0 40px;}
+/* Los datos, en una fila bajo un filo del color del cliente: como en su página. */
+.ft-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:16px 22px;margin-top:20px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--cl) 26%,transparent);}
+.ft-facts .tv-facts{display:contents;}
+.ft-facts :is(.tv-prop,.field){gap:4px;margin:0;}
+.ft-facts :is(.tv-prop-label,.field > label,.field > .field-label){font-size:12px;font-weight:450;color:inherit;opacity:.72;}
+.ft-facts .tv-prop-label svg{display:none;}
+.ft-facts .tv-prop-value{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:30px;padding:4px 0 0;font-size:14px;font-weight:550;}
+.ft-facts .tv-prop-value small{color:inherit;opacity:.72;}
+.ft-facts .due-badge{height:auto;padding:0;font-size:14px;font-weight:550;background:none;color:var(--ink);}
+.ft-facts .due-badge.is-overdue{color:var(--alta);}.ft-facts .due-badge.is-today{color:var(--today);}
+.ft-facts .due-badge .icon{display:none;}
+/* Controles sobre el tono: una pastilla, sin borde. */
+:root .ft-hero :is(.dd-trigger,.dp-trigger){width:100%;min-height:34px;height:34px;padding:0 10px;font-weight:550;color:var(--ink);background:var(--pill);border-color:transparent;box-shadow:none;}
+:root .ft-hero :is(.dd-trigger,.dp-trigger):hover{background:color-mix(in srgb,var(--ink) 7%,var(--pill));}
+.ft-hero :is(.dd,.dp){width:100%;}
+
+/* ---------- Paneles ---------- */
+.ft-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none;}
+.ft-panels > *,.ft-panel{min-width:0;margin:0;padding:18px 20px;background:var(--surface);border-radius:var(--r-panel);}
+.ft-panels > [hidden]{display:none!important;}
+/* El que se queda solo en su fila la ocupa entera. */
+.ft-panels > :nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])){grid-column:1/-1;}
+.ft-panels .tv-section{margin-top:0;}
+.ft-panels :is(.tv-section > h3,.tf-section > label,.field-label#fChecklistLabel),.ft-more > h3{margin:0 0 10px;font-size:14.5px;font-weight:620;letter-spacing:-.02em;color:var(--ink);}
+:root .ft-panels .tv-checks,:root #dlg .check-edit{margin:0 -8px;padding:0;background:none;border:0;}
+:root .ft-panels .tv-checks label{padding:8px;}
+.ft-notes{display:flex;flex-direction:column;gap:12px;}
+.ft-notes .tv-note:not(.is-activity){background:var(--inset);}
+:root #dlgTaskView .tv-stamp{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:2px 12px 4px;font-size:12px;border:0;}
+
+/* ---------- Crear y editar ---------- */
+.ft-top{padding-right:44px;}
+:root #dlg .ft-top > h2{display:block;min-height:0;margin:0;padding:0;font-size:13.5px;font-weight:450;color:inherit;border:0;}
+.ft-top .field{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin:0;}
+.ft-top .field > label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.ft-top .dd{width:auto;min-width:0;}
+:root .ft-top .dd-trigger{width:auto;font-size:13.5px;}
+:root #dlg .dlg-close{top:16px;right:18px;z-index:3;width:34px;height:34px;color:var(--ink);background:none;}
+:root #dlg .ft-hero .tf-title{margin-top:14px;padding:0;border:0;}
+:root #dlg .ft-hero .tf-title textarea::placeholder{color:color-mix(in srgb,var(--ink) 34%,transparent);font-weight:640;}
+:root #dlg .ft-hero .tf-desc{margin-top:8px;padding:0;border:0;}
+:root #dlg .ft-hero .tf-desc textarea{min-height:46px;font-size:14.5px;color:inherit;}
+:root #dlg .ft-hero .tf-desc textarea::placeholder{color:color-mix(in srgb,var(--ink) 42%,transparent);}
+:root #dlg:not(.is-full) .ft-more{display:none;}
+:root #dlg .ft-more{grid-column:1/-1;}
+.ft-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;}
+.ft-fields .field{gap:6px;margin:0;}
+.ft-fields :is(.field > label,.field > .field-label){font-size:12px;font-weight:450;color:var(--ink-soft);}
+.ft-fields :is(.dd,.dp,.dd-trigger,.dp-trigger,input:not([type="checkbox"]):not([type="radio"]):not([type="color"])){width:100%;}
+:root .ft-panels :is(.dd-trigger,.dp-trigger,input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),.note-add-box textarea){background:var(--inset);border-color:transparent;box-shadow:none;}
+:root .ft-panels :is(input:not([type="checkbox"]):not([type="radio"]),textarea):focus{background:var(--surface-solid);border-color:var(--accent-solid);}
+:root #dlg .ft-panels :is(.check-row input[type="text"],.check-add input){background:transparent;}
+.ft-fields .cf-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;}
+#dlg .ft-fields #fCustomField{grid-column:1/-1;}
+:root #fChecklistField::before{display:none;}
+:root #dlg .dlg-actions{display:flex;align-items:center;gap:8px;flex:none;margin:0;padding:4px 14px 14px 22px;}
+:root #dlg .dlg-actions .right{margin-left:auto;}
+:root #dlg .dlg-actions .btn{height:38px;padding:0 16px;}
+:root #dlg .dlg-actions .btn-ghost{background:var(--surface);border-color:transparent;}
+:root .tf-more{padding:6px 0;font:inherit;font-size:13px;color:var(--ink-soft);background:none;border:0;cursor:pointer;}
+:root .tf-more:hover{color:var(--ink);}
+:root #dlg.is-full .tf-more{display:none;}
+
+/* ---------- Móvil: a pantalla completa, un panel debajo de otro ---------- */
+@media (max-width:760px){
+  :root :is(#dlgTaskView,#dlg)[open]{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;margin:0!important;border-radius:0;}
+  :root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{gap:8px;padding:8px;}
+  .ft-hero.cl-hero{padding:12px 12px 16px 16px;}
+  .ft-hero .tv-cover{margin:-12px -12px 12px -16px;}
+  :root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:25px;}
+  :root .ft-hero .tv-done{width:24px;height:24px;margin-top:3px;}
+  .ft-hero .tv-desc,.ft-hero .tv-auto{padding-left:0;margin-left:0;}
+  .ft-hero .tv-top-labels{display:none;}
+  .ft-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;}
+  .ft-panels,.ft-fields{grid-template-columns:minmax(0,1fr);gap:8px;}
+  .ft-fields{gap:14px;}
+  :root #dlg .dlg-close{top:12px;right:10px;}
+  :root #dlg .dlg-actions{padding:6px 12px calc(12px + env(safe-area-inset-bottom,0px)) 16px;}
+}
+
+/* ---------- Ajustes ---------- */
+:root :is(#dlgTaskView,#dlg){height:fit-content;}
+:root[data-theme="dark"]:root :is(#dlgTaskView,#dlg){box-shadow:0 0 0 1px var(--line-strong),0 30px 80px -24px #000;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):root :is(#dlgTaskView,#dlg){box-shadow:0 0 0 1px var(--line-strong),0 30px 80px -24px #000;}}
+:root #fChecklistField:has(+ [hidden]){grid-column:1/-1;}
+:root #dlg .dlg-actions{background:none;}
+/* Añadir una nota al editar: la misma caja que en la ficha. */
+:root #dlg .note-add-box{padding:6px;background:var(--inset);border-color:transparent;border-radius:var(--r-lg);}
+:root #dlg .note-add-box textarea{background:none!important;border:0!important;box-shadow:none!important;}
+:root #dlg .note-add-box .btn{height:30px;padding:0 10px;font-size:12.5px;background:var(--surface-solid);border-color:transparent;}
+:root #dlg #taskNotesList:not(:has(.note,.note-item,[data-note],li,article)){display:none;}
+@media (max-width:760px){
+  :root :is(#dlgTaskView,#dlg)[open]{height:100dvh;}
+  :root #dlg #btnCancel{display:none;}
+  :root .ft-hero .tv-head{flex-wrap:nowrap;}
+}
+/* Siempre a la misma altura: al editar o abrir más opciones crece hacia abajo, no salta. */
+@media (min-width:761px){:root :is(#dlgTaskView,#dlg){--ft:clamp(16px,8vh,76px);margin:var(--ft) auto auto;max-height:calc(100dvh - var(--ft) - 20px);}}
+:root #dlg #taskRelationsSection{grid-column:1/-1;}
+
+/* ==================== ORGÁNICO ====================
+   1. No hay ventanas: el fondo se aclara hasta el gris de la página y la ficha son sus paneles.
+   2. La ficha nace de lo que se pulsa y vuelve a ello (view transition «ficha»).
+   3. Ver y editar miden lo mismo: el título, el cliente y los datos no se mueven de sitio.
+   4. Donde se escribe o se actúa, una barra flotante abajo: la misma que en Clientes. */
+:root dialog::backdrop{background:color-mix(in srgb,var(--bg) 90%,transparent)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;}
+@media (prefers-reduced-transparency:reduce){:root dialog::backdrop{background:var(--bg)!important;}}
+:root:root:root :is(#dlgTaskView,#dlg){width:min(940px,calc(100vw - 32px));background:none;border-radius:0;box-shadow:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;}
+:root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{flex:0 1 auto;gap:12px;padding:0;border-radius:var(--r-panel);scrollbar-width:none;}
+.ft-panels{gap:12px;}
+:root #dlgTaskView[open],:root #dlg[open]{animation:none;gap:12px;}
+:root #dlg .dlg-inner{gap:12px;overflow:visible;}
+:root :is(#dlgTaskView,#dlg)[open] .ft-panels,:root #dlgTaskView[open] .tv-comment-form,:root #dlg[open] .dlg-actions{animation:ft-rise .42s cubic-bezier(.2,.85,.2,1) .06s backwards;}
+@keyframes ft-rise{from{opacity:0;transform:translateY(18px);}}
+:root.sheet-swap :is(#dlgTaskView,#dlg)[open] :is(.ft-panels,.tv-comment-form,.dlg-actions){animation:none;}
+::view-transition-group(sheet){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.85,.2,1);z-index:2;}
+::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:left top;overflow:clip;border-radius:24px;}
+@media (prefers-reduced-motion:reduce){:root :is(#dlgTaskView,#dlg)[open] *{animation:none!important;}}
+
+/* La tarea: mismas medidas al ver y al editar. */
+:root .ft-hero.cl-hero{padding:18px 20px 22px 26px;border:0;}
+:root #dlgTaskView .ft-hero .tv-cover:not(:has(img)):not(.is-image){display:none;}
+:root .ft-hero .tv-title-row{margin-top:18px;}
+:root #dlg .ft-hero .tf-title{position:relative;margin:18px 0 0;padding-left:40px;}
+:root #dlg .ft-hero .tf-title::before{content:"";position:absolute;left:0;top:6px;box-sizing:border-box;width:26px;height:26px;border:2px solid var(--st,var(--dot-pend));border-radius:50%;}
+:root #dlg .ft-hero .tf-desc{margin:10px 0 0;padding-left:40px;}
+:root #dlg .ft-hero .tf-desc textarea{min-height:23px;line-height:1.6;}
+:root #dlg .ft-top{padding-right:44px;}
+:root #dlg .ft-top > h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+:root .ft-top .dd-trigger{margin-left:-9px;padding:0 9px;font-weight:550;background:none;}
+:root #dlg .dlg-close{top:18px;right:20px;background:var(--pill);border-radius:var(--r-md);}
+:root .ft-facts .tv-prop-value{min-height:34px;padding-top:6px;}
+/* Se edita donde se lee: el título, la descripción y los datos se pulsan. */
+:root #dlgTaskView.can-edit :is(#tvTitle,#tvDesc){cursor:text;}
+:root #dlgTaskView.can-edit .tv-fact[data-field]{position:relative;cursor:pointer;}
+:root #dlgTaskView.can-edit .tv-fact[data-field]::before{content:"";position:absolute;inset:-7px -10px;border-radius:var(--r-md);background:var(--pill);opacity:0;transition:opacity .15s;}
+:root #dlgTaskView.can-edit .tv-fact[data-field]:hover::before{opacity:.8;}
+:root #dlgTaskView .tv-fact > *{position:relative;}
+
+/* Notas: solo si las hay; escribirlas es la barra de abajo. */
+:root #dlgTaskView.no-notes .ft-notes{display:none;}
+:root #dlgTaskView.no-notes #tvChecklistWrap,:root #dlgTaskView .ft-panels > #tvChecklistWrap[hidden] ~ .ft-notes,:root #dlgTaskView .ft-panels > .ft-notes:first-child{grid-column:1/-1;}
+:root #dlgTaskView.no-notes .ft-panels:not(:has(> :not([hidden]):not(.ft-notes))){display:none;}
+/* La barra flotante, la misma en Clientes, Contraseñas, la ficha y el formulario. */
+:root .cl-dock,:root #dlgTaskView > .tv-comment-form,:root #dlg .dlg-actions{border:1px solid transparent;border-radius:22px;background:color-mix(in srgb,var(--surface-solid) 92%,transparent);box-shadow:0 14px 34px -18px rgba(0,0,0,.35);}
+:root #dlgTaskView > .tv-comment-form{flex:none;width:100%;margin:0;padding:0;}
+:root #dlgTaskView > .tv-comment-form .tv-comment-box{min-height:56px;align-items:center;padding:8px 10px 8px 22px;background:none;border:0;box-shadow:none;}
+:root #dlgTaskView > .tv-comment-form:focus-within{outline:2px solid var(--accent-solid);outline-offset:1px;}
+:root #dlgTaskView > .tv-comment-form .btn{height:36px;padding:0 15px;opacity:.35;}
+:root #dlgTaskView > .tv-comment-form:has(textarea:not(:placeholder-shown),.att-pending:not([hidden])) .btn{opacity:1;}
+:root #dlgTaskView > .tv-comment-form .icon-only{background:none;border:0;}
+:root #dlgTaskView > .tv-comment-form :is(.lock-error,.att-pending){margin:12px 22px 0;}
+:root #dlg .dlg-actions{min-height:56px;padding:8px 10px 8px 22px;}
+:root #dlg .dlg-actions .btn{height:38px;}
+:root #dlg .dlg-actions .btn-ghost{background:none;}
+:root #dlg .dlg-actions .btn-ghost:hover{background:var(--hover);}
+:root #dlg .dlg-actions .btn-danger{margin-left:-14px;background:none;border-color:transparent;}
+:root #dlg #btnArchiveTask{padding:0 10px;color:var(--ink-soft);}
+:root #dlgTaskView .tv-stamp{padding:0 0 0 26px;}
+
+/* Los paneles de dentro, con el mismo aire. */
+:root .ft-panels > *{padding:20px 24px;}
+:root #dlg #fChecklistField{display:grid;align-content:start;row-gap:6px;}
+:root #dlg #fChecklistField .field-label{margin:0;line-height:20px;}
+:root #dlg .ft-panels .tf-section{gap:12px;}
+:root #dlg .ft-panels .tf-section > label{margin:0;line-height:20px;}
+:root #dlg .check-row{padding:0 4px;}
+:root #dlg .check-add input{padding-left:36px;}
+:root .ft-notes .tv-note:not(.is-activity){padding:12px 14px;}
+
+/* Las cards anuncian lo que serán: al pasar por encima toman el tono de su cliente. */
+:root .card:not(.drag-ghost):not(.dragging){transition:background .18s ease,border-color .18s ease;}
+:root .card[data-tint]{--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));}
+:root body:not(.is-grabbing) .card[data-tint]:not(.drag-ghost):not(.is-selected):is(:hover,:focus-visible){background:color-mix(in srgb,var(--cl) 11%,var(--surface-solid));border-color:transparent;}
+
+/* ---------- El resto de ventanas: un panel más ---------- */
+:root dialog:not(#dlgTaskView):not(#dlg):not(#lightbox){--dlg-bg:var(--surface-solid);background:var(--dlg-bg);border:0;border-radius:var(--r-panel);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);}
+:root dialog:not(#dlgTaskView):not(#dlg):not(.cmdk):not(#lightbox)[open]{animation:ft-rise .34s cubic-bezier(.2,.85,.2,1);}
+:root dialog:not(#dlg) > .dlg-inner,:root dialog:not(#dlg) > form.dlg-inner{padding:24px 26px 22px;}
+:root dialog:not(#dlg) .dlg-inner > h2{font-size:23px;font-weight:640;letter-spacing:-.04em;line-height:1.15;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(.cmdk) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),textarea,.dd-trigger,.dp-trigger):not(:focus){background:var(--inset);border-color:transparent;box-shadow:none;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(.cmdk) :is(input,textarea):focus{border-color:var(--accent-solid);box-shadow:none;}
+:root dialog:not(#dlgTaskView):not(#dlg) .dlg-actions .btn-ghost{background:var(--inset);border-color:transparent;}
+:root .dlg-close{border-radius:var(--r-md);}
+/* Las que son de un cliente, con su tono. */
+:root dialog.is-tinted:not(#dlg):not(#dlgTaskView):not(#lightbox){--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));--inset:color-mix(in srgb,var(--surface-solid) 76%,transparent);--dlg-bg:color-mix(in srgb,var(--cl) 10%,var(--surface-solid));}
+@media (max-width:760px){
+  :root:root:root :is(#dlgTaskView,#dlg)[open]{width:100vw!important;height:100dvh;padding:8px;}
+  :root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{gap:8px;padding:0;}
+  .ft-panels{gap:8px;}
+  :root .ft-hero.cl-hero{padding:12px 12px 18px 16px;}
+  :root #dlg .ft-hero .tf-title{padding-left:38px;}
+  :root #dlg .ft-hero .tf-title::before{width:24px;height:24px;top:3px;}
+  :root #dlg .ft-hero .tf-desc{padding-left:0;}
+  :root #dlg .dlg-close{top:12px;right:12px;}
+  :root #dlgTaskView > .tv-comment-form,:root #dlg .dlg-actions{margin-top:auto;}
+  :root #dlgTaskView .tv-stamp{padding-left:16px;}
+}
+:root dialog:not(#dlg):not(#dlgTaskView):not(#lightbox) .dlg-actions{margin:14px -26px -22px;padding:14px 26px 20px;background:var(--dlg-bg);-webkit-backdrop-filter:none;backdrop-filter:none;}
+/* Un aviso encima de la ficha: la ficha se sigue intuyendo detrás. */
+:root :is(#dlgConfirm,#dlgPluginForm)::backdrop{background:color-mix(in srgb,var(--bg) 62%,transparent)!important;}
+[data-vt]{view-transition-name:sheet!important;}
+::view-transition-old(sheet){object-fit:none;animation-duration:.1s;}
+::view-transition-new(sheet){animation-duration:.18s;}
+:root #dlgTaskView .tv-stamp{display:flex;flex-wrap:wrap;gap:0 18px;line-height:1.6;}
+:root #tvMenuFacts:not(:empty){margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid var(--line);}
+:root #tvMenu .dd-option{width:100%;}

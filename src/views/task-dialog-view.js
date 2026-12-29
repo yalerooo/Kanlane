@@ -15,6 +15,7 @@
   class TaskDialogView {
     constructor(){
       this.dlg = $('dlg');
+      this.hero = this.dlg.querySelector('.ft-hero');
       this.form = $('form');
       this.title = $('dlgTitle');
       this.fields = {
@@ -61,6 +62,9 @@
       this.checkProgressFill = $('fChecklistProgressFill');
       this._bindChecklist();
       this.cliente = new Workhub.views.ClientSelect('f');
+      this.cliente.select.addEventListener('change', () => this._paint());
+      this.fields.estado.addEventListener('change', () => this._paint());
+      $('btnTaskMore').addEventListener('click', () => { this._dress(true); this.dlg.querySelector('.ft-more').scrollIntoView({block:'nearest'}); });
       this.btnCancel = $('btnCancel');
       this.btnDelete = $('btnDelete');
       this.btnArchive = $('btnArchiveTask');
@@ -310,6 +314,7 @@
     bindCancel(handler){
       this.btnCancel.addEventListener('click', handler);
       this.dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); handler(); });
+      Workhub.views.taskSheet.closeOutside(this.dlg, handler);
     }
 
     /* Lo que hay escrito en el formulario, para saber si ha cambiado desde que se abrió. */
@@ -591,13 +596,38 @@
       /* Recién abierto: cada zona empieza arriba, no donde se dejó la tarea anterior. */
       if(!this.dlg.open || this._fitFor !== this.openCount){
         this._fitFor = this.openCount;
-        this.dlg.querySelectorAll('.tf-scroll, .tf-main, .tf-side').forEach((el) => { el.scrollTop = 0; });
+        this.dlg.querySelector('.tf-scroll').scrollTop = 0;
       }
       if(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return;
       [this.fields.title, this.fields.desc].forEach((el) => {
         el.style.height = 'auto';
         el.style.height = el.scrollHeight + 'px';
       });
+    }
+
+    /* Tono del cliente, aro del color de la etapa y cuánto se enseña: al crear, lo básico hasta
+       pulsar «Más opciones»; al editar, todo. */
+    _dress(full){
+      this.dlg.classList.toggle('is-full', full);
+      this._paint();
+    }
+
+    _paint(){
+      Workhub.views.taskSheet.tint(this.hero, this.cliente.select.value);
+      const stage = Workhub.models.TaskModel.STATUS.find((s) => s.key === this.fields.estado.value);
+      this.dlg.style.setProperty('--st', stage ? stage.dot : '');
+    }
+
+    /* Lleva el foco a un campo: el dato que se pulsó en la ficha ('' = el título). */
+    focusField(name){
+      const id = String(name || 'fTitle');
+      const el = id.indexOf('cf:') === 0 ? this.dlg.querySelector('[data-cf="' + CSS.escape(id.slice(3)) + '"]') : $(id);
+      const box = el && el.closest('.dd, .dp');
+      const target = (box && box.querySelector('.dd-trigger, .dp-trigger')) || (el && el.matches('div') ? el.querySelector('button') : el);
+      if(!target) return;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+      if(target === this.fields.title || target === this.fields.desc) target.setSelectionRange(target.value.length, target.value.length);
     }
 
     /* El campo de la hora lo crea el selector de fecha (data-dp-time en #fFecha). */
@@ -631,9 +661,11 @@
       this.relationsSection.hidden = true;
       this.btnDelete.hidden = true;
       this.btnArchive.hidden = true;
+      this._dress(false);
       this.dlg.showModal();
       this.openCount = (this.openCount || 0) + 1;
       this._fit();
+      this.fields.title.focus({preventScroll:true});
     }
 
     openEdit(t, clientNames){
@@ -679,14 +711,16 @@
       this.relationsSection.hidden = false;
       this.relationKind.value = 'related';
       this.relationError.hidden = true;
+      this._dress(true);
       this.dlg.showModal();
       this.openCount = (this.openCount || 0) + 1;
       this._fit();
+      this.fields.title.focus({preventScroll:true});
     }
 
     setDueDate(date){ this.fields.fecha.value = date; }
 
-    setCliente(clientNames, value){ this.cliente.populate(clientNames, value); }
+    setCliente(clientNames, value){ this.cliente.populate(clientNames, value); this._paint(); }
 
     close(){ this.dlg.close(); }
 

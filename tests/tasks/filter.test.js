@@ -51,6 +51,7 @@ ok('por etiqueta');
 
 assert.equal(ids('', '', '', {due:'overdue'}), 'a', 'vencida y sin terminar: la completada no cuenta');
 assert.equal(ids('', '', '', {due:'none'}), 'ce');
+assert.equal(ids('', '', '', {due:'today'}), '', 'hoy no vence ninguna');
 ok('por fecha límite: vencidas y sin fecha');
 
 assert.equal(ids('', '', 'none'), 'bde', 'sin asignar, también las que no tienen el campo');
@@ -81,6 +82,7 @@ m.items = base.concat([
   {id:'k', title:'Hecha', status:'done', dueDate:day(1)}
 ]);
 assert.equal(ids('', '', '', {due:'day'}), 'gh', 'de hoy a mañana, sin las vencidas ni las completadas');
+assert.equal(ids('', '', '', {due:'today'}), 'h');
 assert.equal(ids('', '', '', {due:'week'}), 'bgh');
 assert.equal(ids('', '', '', {due:'month'}), 'bghi');
 assert.equal(ids('', 'Acme', '', {due:'month'}), 'b');

@@ -156,3 +156,15 @@ th{font-weight:500;text-align:left;}
   .sg-months button:nth-child(n+7){border-top:1px solid var(--line);}
   .sg-dayins{grid-template-columns:repeat(4, minmax(0, 1fr));}
 }
+
+/* ---------- Paneles sobre gris ---------- */
+.sg-tabs{display:inline-flex;gap:4px;max-width:100%;margin:0 0 12px;padding:5px;background:var(--surface);border:0;border-radius:var(--rp);}
+.sg-tabs button{height:34px;padding:0 15px;border:0;border-radius:calc(var(--rp) - 6px);}
+.sg-tabs button[aria-current]{background:var(--surface-2);}
+.sg-monthbar{margin:6px 8px 12px;}
+.sg-monthbar h1{font-size:20px;letter-spacing:-.035em;}
+.sg-sheet{padding:8px 20px;background:var(--surface);border:0;border-radius:var(--rp);}
+.sg-section,.sg-tabs + .sg-section{margin-top:12px;padding:20px 22px;background:var(--surface);border-radius:var(--rp);}
+.sg-section h2{font-size:16.5px;letter-spacing:-.025em;}
+.sg-table{border-bottom:0;border-top-color:var(--line);}
+.sg-empty{border-top-color:var(--line);}

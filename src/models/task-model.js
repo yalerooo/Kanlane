@@ -407,7 +407,7 @@
 
     /* assignee (solo en equipos): '' todas, 'me' las mías, 'none' sin asignar o el uid de un miembro.
        more (opcional): {label, noLabel, due, done}. label: el nombre de una etiqueta (sin distinguir
-       mayúsculas); noLabel: las que no llevan ninguna. due: 'overdue' las vencidas sin terminar,
+       mayúsculas); noLabel: las que no llevan ninguna. due: 'overdue' las vencidas sin terminar, 'today' las que vencen hoy,
        'none' las que no tienen fecha límite, y 'day' | 'week' | 'month' las que están sin terminar
        y vencen de hoy a mañana, a 7 días o a 30 días. done: 'done' las completadas, 'open' el resto. */
     filter(query, cliente, assignee, more){
@@ -426,6 +426,7 @@
         if(cliente && (t.cliente || 'Sin cliente') !== cliente) return false;
         if(label && !(Array.isArray(t.labels) && t.labels.some((n) => String(n).toLowerCase() === label))) return false;
         if(due === 'overdue' && TaskModel.dueState(t) !== 'overdue') return false;
+        if(due === 'today' && TaskModel.dueState(t) !== 'today') return false;
         if(due === 'none' && t.dueDate) return false;
         if(assignee && T.enabled()){
           const who = T.assigned(t);

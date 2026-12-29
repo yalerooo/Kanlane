@@ -17,6 +17,13 @@
     constructor(){
       this.grid = $('calGrid');
       this.day = $('calDay');
+      this.unfolded = {};
+      /* «?»: qué significa cada color. */
+      const help = document.getElementById('calHelp');
+      help.addEventListener('click', () => {
+        const on = document.getElementById('viewCalendar').classList.toggle('show-legend');
+        help.setAttribute('aria-expanded', String(on));
+      });
       this.monthLabel = $('calMonthLabel');
       this.btnPrev = $('calPrev');
       this.btnNext = $('calNext');
@@ -151,6 +158,13 @@
     bindDay(handlers){
       this.day.addEventListener('click', (ev) => {
         if(closest(ev.target, 'a[data-join]')) return;
+        const fold = closest(ev.target, 'button[data-fold]');
+        if(fold){
+          const key = fold.getAttribute('data-fold');
+          this.unfolded[key] = !this.unfolded[key];
+          fold.setAttribute('aria-expanded', String(this.unfolded[key]));
+          return;
+        }
         const btn = closest(ev.target, 'button[data-action]');
         if(btn){
           const action = btn.getAttribute('data-action');
@@ -223,13 +237,17 @@
       this.grid.classList.toggle('is-week', mode === 'week');
       const maxChips = mode === 'month' ? MAX_CHIPS : Infinity;
       const today = todayYmd();
+      /* Tareas de varios días que ya enseñaron su nombre el día anterior: hoy, solo la línea. */
+      let shown = {};
       let html = '';
       for(let i = 0; i < totalCells; i++){
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         const key = ymd(d);
         const b = buckets[key] || EMPTY_BUCKET;
         const running = spansOn(spans, key);
-        const chips = b.meetings.map(meetingChipHtml).concat(b.tasks.map((t) => taskChipHtml(t)), running.map((t) => taskChipHtml(t, true)));
+        const chips = b.meetings.map(meetingChipHtml).concat(b.tasks.map((t) => taskChipHtml(t)), running.map((t) => taskChipHtml(t, true, i % 7 !== 0 && shown[t.id])));
+        shown = {};
+        running.slice(0, Math.max(0, maxChips - b.meetings.length - b.tasks.length)).forEach((t) => { shown[t.id] = true; });
         const extra = chips.length > maxChips ? '<span class="cal-more">+' + (chips.length - maxChips) + ' más</span>' : '';
         const dots = b.meetings.slice(0, MAX_CHIPS).map(() => '<i class="cal-dot is-meeting"></i>')
           .concat(b.tasks.slice(0, MAX_CHIPS).map((t) => {
@@ -282,15 +300,20 @@
         html += '<p class="cal-day-label">Tareas que vencen</p>' + b.tasks.map((t) => agendaTaskHtml(t)).join('');
       }
       if(running.length){
-        html += '<p class="cal-day-label">' + esc(Workhub.t('Tareas en curso')) + '</p>' + running.map((t) => agendaTaskHtml(t)).join('');
+        html += this._fold('running', 'Tareas en curso', running.map((t) => agendaTaskHtml(t)).join(''));
       }
       if(upcoming && upcoming.length){
-        html += '<p class="cal-day-label">Próximamente</p>' + upcoming.map((u) => {
+        html += this._fold('upcoming', 'Próximamente', upcoming.map((u) => {
           const when = shortDay(u.date);
           return u.kind === 'meeting' ? agendaMeetingHtml(u.item, when) : agendaTaskHtml(u.item, when);
-        }).join('');
+        }).join(''));
       }
       this.day.innerHTML = html;
+    }
+
+    /* Grupo de la agenda que empieza plegado (se recuerda mientras no se recargue). */
+    _fold(key, label, html){
+      return '<button type="button" class="cal-day-label" data-fold="' + key + '" aria-expanded="' + !!this.unfolded[key] + '">' + esc(Workhub.t(label)) + '</button><div class="cal-fold">' + html + '</div>';
     }
 
     /* En pantallas estrechas la agenda queda debajo: se desplaza hasta ella. */
@@ -423,11 +446,11 @@
 
   /* Tarea en el mes: una línea con el punto del cliente (dos líneas como mucho). span: día
      intermedio de su intervalo (punto hueco; solo se arrastra desde su fecha límite). */
-  function taskChipHtml(t, span){
+  function taskChipHtml(t, span, cont){
     const s = TaskModel.statusOf(t.status);
     const ds = TaskModel.dueState(t);
     const range = rangeText(t);
-    const cls = 'cal-chip is-task' + (span ? ' is-span' : '') + (ds === 'overdue' ? ' is-overdue' : '') + (ds === 'done' ? ' is-done' : '');
+    const cls = 'cal-chip is-task' + (span ? ' is-span' : '') + (cont ? ' is-cont' : '') + (ds === 'overdue' ? ' is-overdue' : '') + (ds === 'done' ? ' is-done' : '');
     return '<span class="' + cls + '" draggable="' + (span ? 'false' : 'true') + '" data-kind="task" data-id="' + esc(t.id) + '" style="' + dotStyle(t.cliente, s.dot) + '" title="' + esc(t.title + (range ? ' · ' + range : '')) + '"><span translate="no">' + esc(t.title) + '</span></span>';
   }
 

@@ -1,60 +1,6 @@
-/* ---------- Formulario de tarea (crear y editar) ----------
-   El mismo reparto que la ficha de tarea (task-detail.css), para que crear, ver y editar se
-   parezcan: una cabecera fina, a la izquierda el contenido (título, descripción, subtareas,
-   notas y vínculos) y a la derecha una franja con las propiedades, cada una con su etiqueta
-   encima. Los botones quedan fijos al pie. Cada zona se desplaza por su cuenta; en pantallas
-   estrechas se apilan y se desplazan juntas. */
-#dlg{
-  width:min(900px, calc(100vw - 32px));
-  height:min(760px, calc(100vh - 48px));
-  height:min(760px, calc(100dvh - 48px));
-  overflow:hidden;
-}
-#dlg[open]{display:flex;}
-#dlg .dlg-inner{
-  display:grid;
-  grid-template-rows:auto minmax(0, 1fr) auto;
-  flex:1;
-  min-width:0;
-  min-height:0;
-  padding:0;
-}
-/* Cabecera: dice qué se está haciendo, en pequeño; el título de verdad es el de la tarea. */
-#dlg .dlg-inner > h2{
-  display:flex;
-  align-items:center;
-  min-height:52px;
-  margin:0;
-  padding:0 56px 0 24px;
-  font-size:13px;
-  font-weight:550;
-  letter-spacing:0;
-  color:var(--ink-soft);
-  border-bottom:1px solid var(--line);
-}
-#dlg .dlg-close{top:11px;right:12px;}
-
-.tf-scroll{display:grid;grid-template-columns:minmax(0, 1fr) 296px;min-height:0;}
-.tf-main,.tf-side{
-  min-width:0;
-  min-height:0;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:var(--line-strong) transparent;
-}
-.tf-main{padding:22px 26px 24px;}
-.tf-side{
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-  padding:18px 18px 20px;
-  border-left:1px solid var(--line);
-  background:var(--hover);
-}
-
-/* ---- Contenido ---- */
-.tf-main > .field{margin-bottom:0;}
+/* ---------- Formulario de tarea (crear y editar): sus campos ----------
+   La hoja es la misma que la de la ficha (task-sheet.css): arriba lo que define la tarea y,
+   debajo, un panel por cosa. Aquí, cómo se escribe en cada campo. */
 /* Título y descripción se escriben sobre la propia hoja, sin caja: como en la ficha. */
 #dlg .tf-title textarea,
 #dlg .tf-desc textarea{
@@ -158,48 +104,12 @@
 #dlg .check-add input:focus{background:var(--surface);border-color:var(--line-strong);}
 #dlg .check-add .btn{visibility:hidden;}
 #dlg .check-add:focus-within .btn,#dlg .check-add input:not(:placeholder-shown) ~ .btn{visibility:visible;}
-#dlg .tf-main > .lock-error{margin:16px 0 0;}
-
-/* ---- Propiedades ---- */
-.tf-side > .field{margin-bottom:0;gap:6px;}
-.tf-side > .field > label,
-.tf-side > .field > .field-label{font-size:12px;font-weight:450;color:var(--ink-faint);}
-.tf-side .dd,.tf-side .dp,.tf-side .dd-trigger,.tf-side .dp-trigger,
-.tf-side input:not([type="checkbox"]):not([type="radio"]),.tf-side select{width:100%;}
-.tf-side .lock-error{margin:0;}
-.tf-side .cf-form{grid-template-columns:1fr;margin-top:0;}
-.tf-side .new-client-inline{margin-top:0;}
-.tf-side .label-new{margin-top:2px;}
-.tf-side .label-new input{flex:1 1 100%;}
-/* Portada: «sin portada» es un círculo tachado, del tamaño de los colores, para que quepan en una fila. */
-.tf-side .cover-picker{gap:8px;}
-.tf-side .cover-none{
-  position:relative;
-  width:26px;
-  height:26px;
-  padding:0;
-  border-radius:50%;
-  overflow:hidden;
-}
-.tf-side .cover-none > span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-.tf-side .cover-none::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1.5px;margin-left:-.75px;background:var(--ink-faint);transform:rotate(45deg);}
 
 /* ---- Pie ---- */
 #dlg .dlg-actions{position:static;margin:0;padding:12px 18px 12px 24px;}
 
-/* ---- Pantallas estrechas: una sola columna que se desplaza entera ---- */
-@media (max-width:760px){
-  #dlg{height:auto;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);}
-  .tf-scroll{display:block;overflow-y:auto;overscroll-behavior:contain;}
-  .tf-main,.tf-side{overflow:visible;}
-  .tf-main{padding:18px 20px 22px;}
-  .tf-side{border-left:0;border-top:1px solid var(--line);padding:18px 20px 22px;}
-}
+/* ---- Pantallas estrechas ---- */
 @media (max-width:600px){
-  #dlg{max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px));}
-  #dlg .dlg-inner{padding:0;}
-  #dlg .dlg-inner > h2{padding-left:16px;}
-  .tf-main,.tf-side{padding-left:16px;padding-right:16px;}
   #dlg .tf-title input{font-size:20px;}
   #dlg .tf-desc textarea{font-size:16px;}
   #dlg .dlg-actions{margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));}

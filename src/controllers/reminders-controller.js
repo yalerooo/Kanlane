@@ -135,21 +135,22 @@
       Object.keys(this.seen).forEach((k) => { if(now - this.seen[k] > KEEP_MS) delete this.seen[k]; });
       prefs.write(SEEN_KEY, JSON.stringify(this.seen));
 
-      /* Muchos a la vez (p. ej. al abrir tras un fin de semana): un solo resumen. */
-      if(fresh.length >= SUMMARY_FROM){
-        const overdue = fresh.filter((r) => r.kind === 'overdue').length;
-        const rest = fresh.length - overdue;
+      /* Dos o más tareas (o muchos avisos de lo que sea) a la vez: un solo resumen. */
+      const tasks = fresh.filter((r) => r.kind !== 'meeting');
+      const group = fresh.length >= SUMMARY_FROM ? fresh : tasks.length > 1 ? tasks : [];
+      if(group.length){
+        const overdue = group.filter((r) => r.kind === 'overdue').length;
+        const rest = group.length - overdue;
         const parts = [];
         if(overdue) parts.push(Workhub.t(overdue === 1 ? '1 vencida' : '{n} vencidas', {n:overdue}));
         if(rest) parts.push(Workhub.t(rest === 1 ? '1 por vencer o próxima' : '{n} por vencer o próximas', {n:rest}));
-        this.deliver(Workhub.t('Tienes {n} recordatorios: {detalle}', {n:fresh.length, detalle:parts.join(', ')}), () => { this.app.navigate('tasks'); });
-        return;
+        this.deliver(Workhub.t('Tienes {n} recordatorios: {detalle}', {n:group.length, detalle:parts.join(', ')}), () => { this.app.navigate('tasks'); });
       }
-      fresh.forEach((r) => this.deliver(r.text, r.run));
+      fresh.filter((r) => group.indexOf(r) === -1).forEach((r) => this.deliver(r.text, r.run));
     }
 
     deliver(text, run){
-      toast.success(text, {duration:9000, action:{label:Workhub.t('Ver'), run}});
+      toast.success(text, {duration:6000, action:{label:Workhub.t('Ver'), run}});
       if(this.permission() === 'granted' && document.hidden){
         try{
           const n = new Notification('Kanlane', {body:text, tag:'workhub-' + text});

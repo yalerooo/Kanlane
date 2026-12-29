@@ -177,7 +177,7 @@ async function closeShare(page){
       const r = t.getBoundingClientRect();
       return {id:t.id, shown:r.width > 30 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight};
     }));
-    assert.deepEqual(bar.filter((t) => t.shown).map((t) => t.id), ['tabTasks', 'tabCalendar', 'tabVault', 'tabPlugins', 'tabData', 'tabSettings'], 'la barra inferior de un equipo sin clientes');
+    assert.deepEqual(bar.filter((t) => t.shown).map((t) => t.id), ['tabTasks', 'tabCalendar', 'tabVault', 'tabMore'], 'la barra inferior de un equipo sin clientes');
     const withClients = await page.evaluate(() => {
       const shell = Workhub.app.shell;
       shell.setClientsEnabled(true);
@@ -188,7 +188,7 @@ async function closeShare(page){
       shell.setClientsEnabled(false);
       return shown;
     });
-    assert.deepEqual(withClients, ['tabTasks', 'tabCalendar', 'tabVault', 'tabClients', 'tabPlugins', 'tabData', 'tabSettings'], 'y con clientes, las siete');
+    assert.deepEqual(withClients, ['tabTasks', 'tabCalendar', 'tabVault', 'tabClients', 'tabMore'], 'y con clientes, las cinco');
     await page.setViewportSize(desktop);
     await page.locator('#tabVault').click();
     await page.locator('#lockTitle').getByText('Desbloquear contraseñas').waitFor({timeout:15000});

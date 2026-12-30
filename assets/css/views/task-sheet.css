@@ -206,16 +206,16 @@
 :root body:not(.is-grabbing) .card[data-tint]:not(.drag-ghost):not(.is-selected):is(:hover,:focus-visible){background:color-mix(in srgb,var(--cl) 11%,var(--surface-solid));border-color:transparent;}
 
 /* ---------- El resto de ventanas: un panel más ---------- */
-:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject):not(#lightbox){--dlg-bg:var(--surface-solid);background:var(--dlg-bg);border:0;border-radius:var(--r-panel);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);}
-:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject):not(.cmdk):not(#lightbox)[open]{animation:ft-rise .34s cubic-bezier(.2,.85,.2,1);}
-:root dialog:not(#dlg):not(#dlgProject) > .dlg-inner,:root dialog:not(#dlg):not(#dlgProject) > form.dlg-inner{padding:24px 26px 22px;}
-:root dialog:not(#dlg):not(#dlgProject) .dlg-inner > h2{font-size:23px;font-weight:640;letter-spacing:-.04em;line-height:1.15;}
-:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject):not(.cmdk) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),textarea,.dd-trigger,.dp-trigger):not(:focus){background:var(--inset);border-color:transparent;box-shadow:none;}
-:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject):not(.cmdk) :is(input,textarea):focus{border-color:var(--accent-solid);box-shadow:none;}
-:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject) .dlg-actions .btn-ghost{background:var(--inset);border-color:transparent;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(#lightbox){--dlg-bg:var(--surface-solid);background:var(--dlg-bg);border:0;border-radius:var(--r-panel);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);}
+:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk):not(#lightbox)[open]{animation:ft-rise .34s cubic-bezier(.2,.85,.2,1);}
+:root dialog:not(#dlg):not(#dlgProject,.is-sheet) > .dlg-inner,:root dialog:not(#dlg):not(#dlgProject,.is-sheet) > form.dlg-inner{padding:24px 26px 22px;}
+:root dialog:not(#dlg):not(#dlgProject,.is-sheet) .dlg-inner > h2{font-size:23px;font-weight:640;letter-spacing:-.04em;line-height:1.15;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),textarea,.dd-trigger,.dp-trigger):not(:focus){background:var(--inset);border-color:transparent;box-shadow:none;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk) :is(input,textarea):focus{border-color:var(--accent-solid);box-shadow:none;}
+:root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet) .dlg-actions .btn-ghost{background:var(--inset);border-color:transparent;}
 :root .dlg-close{border-radius:var(--r-md);}
 /* Las que son de un cliente, con su tono. */
-:root dialog.is-tinted:not(#dlg):not(#dlgProject):not(#dlgTaskView):not(#lightbox){--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));--inset:color-mix(in srgb,var(--surface-solid) 76%,transparent);--dlg-bg:color-mix(in srgb,var(--cl) 10%,var(--surface-solid));}
+:root dialog.is-tinted:not(#dlg):not(#dlgProject,.is-sheet):not(#dlgTaskView):not(#lightbox){--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));--inset:color-mix(in srgb,var(--surface-solid) 76%,transparent);--dlg-bg:color-mix(in srgb,var(--cl) 10%,var(--surface-solid));}
 @media (max-width:760px){
   :root:root:root :is(#dlgTaskView,#dlg)[open]{width:100vw!important;height:100dvh;padding:8px;}
   :root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{gap:8px;padding:0;}
@@ -228,7 +228,7 @@
   :root #dlgTaskView > .tv-comment-form,:root #dlg .dlg-actions{margin-top:auto;}
   :root #dlgTaskView .tv-stamp{padding-left:16px;}
 }
-:root dialog:not(#dlg):not(#dlgProject):not(#dlgTaskView):not(#lightbox) .dlg-actions{margin:14px -26px -22px;padding:14px 26px 20px;background:var(--dlg-bg);-webkit-backdrop-filter:none;backdrop-filter:none;}
+:root dialog:not(#dlg):not(#dlgProject,.is-sheet):not(#dlgTaskView):not(#lightbox) .dlg-actions{margin:14px -26px -22px;padding:14px 26px 20px;background:var(--dlg-bg);-webkit-backdrop-filter:none;backdrop-filter:none;}
 /* Un aviso encima de la ficha: la ficha se sigue intuyendo detrás. */
 :root :is(#dlgConfirm,#dlgPluginForm)::backdrop{background:color-mix(in srgb,var(--bg) 62%,transparent)!important;}
 [data-vt]{view-transition-name:sheet!important;}

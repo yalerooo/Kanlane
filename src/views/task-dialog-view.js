@@ -808,7 +808,7 @@
             : '';
           return '<div class="linked-row" data-id="' + esc(id) + '">' +
             '<div class="linked-main"><div class="linked-title" translate="no">' + esc(VaultModel.titleFor(v)) + '</div>' +
-            '<div class="linked-meta">' + esc(VaultModel.typeLabel(v.tipo)) + ' · ' + esc(v.cliente || '') + '</div></div>' +
+            '<div class="linked-meta">' + esc(VaultModel.typeLabel(v)) + ' · ' + esc(v.cliente || '') + '</div></div>' +
             '<div class="linked-actions">' +
             '<span class="linked-pass">' + esc(vault.passwordText(id)) + '</span>' +
             actionBtn + copyBtn +
@@ -820,7 +820,7 @@
         .sort((a, b) => (a.cliente || '').localeCompare(b.cliente || ''));
       this.linkVaultPicker.innerHTML = '<option value="">+ Vincular contraseña existente…</option>' +
         available.map((v) => {
-          const label = VaultModel.titleFor(v) + ' — ' + VaultModel.typeLabel(v.tipo) + ' — ' + (v.cliente || 'Sin cliente');
+          const label = VaultModel.titleFor(v) + ' — ' + VaultModel.typeLabel(v) + ' — ' + (v.cliente || 'Sin cliente');
           return '<option value="' + esc(v.id) + '">' + esc(label) + '</option>';
         }).join('');
     }

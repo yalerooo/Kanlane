@@ -76,7 +76,7 @@ async function ready(){
     await row.locator('.cl-tile-name').click();
     const view = page.locator('#dlgVaultView');
     await view.waitFor({state:'visible'});
-    assert.deepEqual(await view.locator('#vvFields .view-copy').evaluateAll((list) => list.map((b) => b.getAttribute('aria-label'))), ['Copiar usuario', 'Copiar web']);
+    assert.deepEqual(await view.locator('#vvFields .view-copy').evaluateAll((list) => list.map((b) => b.getAttribute('aria-label'))), ['Copiar web', 'Copiar usuario o correo']);
     await view.locator('#vvFields .view-copy[data-copy="https://ejemplo.test/acceso"]').click();
     await page.waitForFunction(() => navigator.clipboard.readText().then((t) => t === 'https://ejemplo.test/acceso'));
     await minute();
@@ -101,7 +101,8 @@ async function ready(){
     assert.equal(await clip(), 'copiado en otra aplicación');
 
     /* Las notas van cifradas con la contraseña: también se borran solas. */
-    await view.locator('#btnVvToggle').click();
+    assert.equal(await view.locator('#vvNotas').innerText(), 'Pregunta: perro', 'las notas se ven sin mostrar la contraseña');
+    assert.doesNotMatch(await view.innerText(), /s3creta/);
     await view.locator('#btnVvCopyNotas').click();
     await page.waitForFunction(() => navigator.clipboard.readText().then((t) => t === 'Pregunta: perro'));
     await minute();

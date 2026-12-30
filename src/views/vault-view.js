@@ -50,14 +50,8 @@
     }
   };
 
-  /* Campos del formulario que se muestran según el tipo de credencial. */
-  const TYPE_SECTIONS = {
-    correo: 'camposCorreo',
-    usuario: 'camposUsuario',
-    servidor: 'camposServidor',
-    rdp: 'camposRdp',
-    vpn: 'camposVpn'
-  };
+  const TYPES = VaultModel.TYPES;
+  const DbLink = Workhub.models.DbLink;
 
   class VaultView {
     constructor(){
@@ -164,22 +158,28 @@
       this.btnDelete = $('btnDeleteVault');
       this.tipo = $('vTipo');
       this.cliente = new Workhub.views.ClientSelect('v');
+      /* Lo escrito en cada campo: al cambiar de tipo no se pierde. */
+      this.data = {};
       this.f = {};
-      ['vId', 'vLabel', 'vCorreo', 'vWeb', 'vUserUsuario', 'vUserWeb', 'vIp', 'vUsuario',
-        'vRdpHost', 'vRdpPuerto', 'vRdpUsuario', 'vRdpDominio', 'vVpnUsuario', 'vPass', 'vNotas']
+      ['vId', 'vLabel', 'vMark', 'vTypes', 'vTypeBtn', 'vTypeHint', 'vFields', 'vLinkField', 'vLink', 'vLinkNote', 'vPass', 'vNotas']
         .forEach((id) => { this.f[id] = $(id); });
 
       /* Ficha */
       this.viewDlg = $('dlgVaultView');
       this.vvCliente = $('vvCliente');
       this.vvTipo = $('vvTipo');
+      this.vvMark = $('vvMark');
       this.vvTitle = $('vvTitle');
       this.vvFields = $('vvFields');
       this.vvPassValue = $('vvPassValue');
       this.btnVvToggle = $('btnVvToggle');
       this.btnVvCopy = $('btnVvCopy');
       this.btnVvCopyNotas = $('btnVvCopyNotas');
+      this.btnVvCopyNotas.innerHTML = COPY_ICON;
       this.vvNotasWrap = $('vvNotasWrap');
+      this.vvLinkWrap = $('vvLinkWrap');
+      this.vvLink = $('vvLink');
+      this.btnVvLink = $('btnVvLink');
       this.vvNotas = $('vvNotas');
       this.btnVvClose = $('btnVvClose');
       this.btnVvEdit = $('btnVvEdit');
@@ -205,7 +205,37 @@
       this.recoveryCheck.addEventListener('input', () => this._paintRecoveryContinue());
       this.vpCancel.addEventListener('click', () => this.closePass());
       this.passDlg.addEventListener('close', () => this._clearPass());
-      this.tipo.addEventListener('change', () => this._toggleTypeFields());
+      this.f.vTypes.addEventListener('click', (ev) => {
+        const btn = closest(ev.target, '[data-type]');
+        if(btn) this._pickType(btn.getAttribute('data-type'));
+      });
+      this.f.vTypes.addEventListener('keydown', (ev) => {
+        const step = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[ev.key];
+        if(!step) return;
+        ev.preventDefault();
+        const keys = Object.keys(TYPES);
+        this._pickType(keys[(keys.indexOf(this.tipo.value) + step + keys.length) % keys.length]);
+        this.f.vTypes.querySelector('.is-selected').focus();
+      });
+      this.f.vTypeBtn.addEventListener('click', () => this._showTypes(this.f.vTypes.hidden));
+      this.f.vFields.addEventListener('input', (ev) => {
+        const field = ev.target.getAttribute('data-field');
+        if(!field) return;
+        this.formError.hidden = true;
+        /* También vale pegar el enlace donde va el servidor. */
+        if(this.tipo.value === 'bd' && field === 'ip' && /:\/\/|;/.test(ev.target.value) && this._fillFromLink(ev.target.value)) return;
+        this.data[slot(field)] = ev.target.value;
+      });
+      this.f.vFields.addEventListener('change', (ev) => {
+        if(ev.target.id !== 'v-motor') return;
+        this.data.motor = ev.target.value;
+        this.data.options = '';
+        this._paintEngine();
+      });
+      this.f.vLink.addEventListener('input', () => { if(!this._fillFromLink(this.f.vLink.value)) this._linkNote(''); });
+      this.f.vLink.addEventListener('change', () => {
+        if(this.f.vLink.value.trim()) this._linkNote('No parece un enlace de conexión. Prueba con uno como postgresql://usuario:clave@servidor:5432/base');
+      });
       this.btnCancel.addEventListener('click', () => this.dlg.close());
       this.btnVvClose.addEventListener('click', () => this.viewDlg.close());
     }
@@ -294,10 +324,13 @@
       const currentId = () => this.viewDlg.getAttribute('data-id');
       /* Cada dato de la ficha (correo, web, usuario, host…) se copia con su botón. */
       this.vvFields.addEventListener('click', (ev) => {
-        const btn = closest(ev.target, 'button[data-copy]');
+        /* Vale pulsar el dato entero, salvo su enlace o si se está seleccionando el texto. */
+        const fact = closest(ev.target, 'a') || String(window.getSelection()) ? null : closest(ev.target, '.vs-fact');
+        const btn = closest(ev.target, 'button[data-copy]') || (fact && fact.querySelector('button[data-copy]'));
         if(btn) copyWithFeedback(btn, btn.getAttribute('data-copy'));
       });
       this.btnVvCopyNotas.addEventListener('click', () => handlers.copyNotes(currentId(), this.btnVvCopyNotas));
+      this.btnVvLink.addEventListener('click', () => handlers.copyLink(currentId(), this.btnVvLink));
       this.btnVvToggle.addEventListener('click', () => handlers.toggle(currentId()));
       this.btnVvCopy.addEventListener('click', () => handlers.copy(currentId(), this.btnVvCopy));
       this.btnVvEdit.addEventListener('click', () => {
@@ -393,127 +426,179 @@
     openDetail(entry, vault){
       this.viewDlg.setAttribute('data-id', entry.id);
       this.vvCliente.textContent = entry.cliente || '';
-      this.vvTipo.textContent = VaultModel.typeLabel(entry.tipo);
+      const engine = VaultModel.kindOf(entry) === 'bd' && DbLink.engineOf(entry);
+      this.entry = entry;
+      this.vvTipo.textContent = engine ? DbLink.ENGINES[engine.engine].name : VaultModel.typeLabel(entry);
+      this.vvMark.innerHTML = typeIcon(entry);
       this.vvTitle.textContent = VaultModel.titleFor(entry);
-      this.vvFields.innerHTML = fieldRowsHtml(entry);
+      this.vvFields.innerHTML = VaultModel.factsOf(entry).map(factHtml).join('');
       this.renderDetailSecret(entry.id, vault);
       this.viewDlg.showModal();
     }
+
+    /* La credencial que se está viendo, o null. */
+    detailId(){ return this.viewDlg.open ? this.viewDlg.getAttribute('data-id') : null; }
 
     renderDetailSecret(id, vault){
       const visible = vault.isVisible(id);
       const data = vault.revealed[id];
       this.vvPassValue.textContent = vault.passwordText(id);
-      this.btnVvToggle.textContent = visible ? 'Ocultar' : 'Mostrar';
-      const notas = visible && data && data.notas ? data.notas : '';
+      this.vvPassValue.classList.toggle('is-shown', visible);
+      this.btnVvToggle.innerHTML = visible ? EYE_OFF_ICON : EYE_ICON;
+      this.btnVvToggle.title = visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+      this.btnVvToggle.setAttribute('aria-label', this.btnVvToggle.title);
+      /* Se enseña con la contraseña tapada hasta que se pide verla. */
+      const link = VaultModel.kindOf(this.entry) === 'bd' ? DbLink.build(this.entry, visible && data ? data.password : '••••••••', !(visible && data)) : '';
+      this.vvLinkWrap.hidden = !link;
+      this.vvLink.textContent = link;
+      const notas = data && data.notas ? data.notas : '';
       this.vvNotasWrap.hidden = !notas;
       this.vvNotas.textContent = notas;
     }
 
     /* ---------- Formulario ---------- */
 
-    _toggleTypeFields(){
-      const tipo = this.tipo.value;
-      Object.keys(TYPE_SECTIONS).forEach((k) => { $(TYPE_SECTIONS[k]).hidden = k !== tipo; });
+    _pickType(tipo){
+      this.tipo.value = TYPES[tipo] ? tipo : 'usuario';
+      const type = TYPES[this.tipo.value];
+      this.f.vMark.innerHTML = iconSpan(type.icon);
+      this.f.vTypeBtn.querySelector('span').textContent = type.label;
+      this.f.vTypeHint.textContent = type.hint;
+      this.f.vTypes.innerHTML = Object.keys(TYPES).map((key) => {
+        const on = key === this.tipo.value;
+        return '<button type="button" class="ps-pill' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-type="' + key + '">' + iconSpan(TYPES[key].icon) + esc(t(TYPES[key].label)) + '</button>';
+      }).join('');
+      const db = this.tipo.value === 'bd';
+      this.f.vLinkField.hidden = !db;
+      this.f.vLink.value = '';
+      this._linkNote('');
+      if(db && !DbLink.ENGINES[this.data.motor]) this.data.motor = 'mysql';
+      this.f.vFields.innerHTML = (db ? engineField(this.data.motor) : '') + type.fields.map(([key, label, example, optional]) =>
+        '<div class="field"><label for="v-' + key + '">' + esc(t(label)) + (optional ? ' <small>' + esc(t('opcional')) + '</small>' : '') + '</label>' +
+        '<input id="v-' + key + '" data-field="' + key + '" maxlength="' + (key === 'web' ? 160 : key === 'puerto' ? 10 : 120) + '"' + (key === 'puerto' ? ' inputmode="numeric"' : key === 'correo' ? ' type="email"' : '') +
+        ' autocomplete="off" autocapitalize="none" spellcheck="false" translate="no" placeholder="' + esc(t(example)) + '" value="' + esc(this.data[slot(key)] || '') + '"></div>').join('');
+      if(db){
+        Workhub.views.Dropdown.enhanceAll(this.f.vFields);
+        this._paintEngine();
+      }
+      this.formError.hidden = true;
+    }
+
+    /* El puerto de ejemplo es el habitual del motor. */
+    _paintEngine(){
+      this.f.vFields.querySelector('#v-puerto').placeholder = DbLink.ENGINES[this.data.motor].port;
+    }
+
+    _linkNote(text){
+      this.f.vLinkNote.textContent = text;
+      this.f.vLinkNote.hidden = !text;
+    }
+
+    /* Reparte un enlace de conexión entre los campos y lo borra de donde se pegó: lleva la contraseña
+       a la vista. Devuelve false si no lo es. */
+    _fillFromLink(text){
+      const link = DbLink.parse(text);
+      if(!link) return false;
+      this.data = {motor:link.engine, options:link.options, ip:link.ip, puerto:link.puerto, dominio:link.dominio, login:link.usuario, web:''};
+      this._pickType('bd');
+      if(link.password) this.f.vPass.value = link.password;
+      /* Las opciones con pinta de secreto, a las notas: van cifradas. */
+      if(link.extra && this.f.vNotas.value.indexOf(link.extra) === -1) this.f.vNotas.value = (this.f.vNotas.value + '\n' + link.extra).trim();
+      this._linkNote(link.password ? 'Hecho: revisa los datos y guarda.' : 'Hecho. El enlace no llevaba contraseña: escríbela tú.');
+      (link.password ? this.f.vLink : this.f.vPass).focus();
+      return true;
+    }
+
+    /* Al crear se elige el tipo; al editar, solo si se pide. */
+    _showTypes(on){
+      this.f.vTypes.hidden = this.f.vTypeHint.hidden = !on;
+      this.f.vTypeBtn.setAttribute('aria-expanded', String(on));
+    }
+
+    _open(title, editing){
+      this.formTitle.textContent = title;
+      this.formError.hidden = true;
+      this.btnDelete.hidden = this.f.vTypeBtn.hidden = !editing;
+      this._showTypes(!editing);
+      this._showPassword(this.f.vPass, false);
+      this.dlg.showModal();
     }
 
     openNew(clientNames, defaultCliente, tipo){
       this.form.reset();
       this.f.vId.value = '';
-      this.formTitle.textContent = 'Nueva credencial';
-      this.formError.hidden = true;
-      this.tipo.value = tipo || 'correo';
-      this._toggleTypeFields();
+      this.data = {};
+      this._pickType(tipo || 'usuario');
       this.cliente.reset(clientNames, defaultCliente);
-      this.btnDelete.hidden = true;
-      this.dlg.showModal();
+      this._open('Nueva credencial', false);
     }
 
     openEdit(entry, secret, clientNames){
       const f = this.f;
       f.vId.value = entry.id;
-      this.formTitle.textContent = 'Editar credencial';
-      this.formError.hidden = true;
       this.cliente.reset(clientNames, entry.cliente || '');
       f.vLabel.value = entry.label || '';
-      this.tipo.value = entry.tipo || 'correo';
-      this._toggleTypeFields();
-      f.vCorreo.value = entry.correo || '';
-      f.vWeb.value = entry.web || '';
-      f.vUserUsuario.value = entry.usuario || '';
-      f.vUserWeb.value = entry.web || '';
-      f.vIp.value = entry.ip || '';
-      f.vUsuario.value = entry.usuario || '';
-      f.vRdpHost.value = entry.ip || '';
-      f.vRdpPuerto.value = entry.puerto || '';
-      f.vRdpUsuario.value = entry.usuario || '';
-      f.vRdpDominio.value = entry.dominio || '';
-      f.vVpnUsuario.value = entry.usuario || '';
+      this.data = {login:VaultModel.loginOf(entry), web:entry.web || '', ip:entry.ip || '', puerto:entry.puerto || '', dominio:entry.dominio || ''};
+      const engine = VaultModel.kindOf(entry) === 'bd' && DbLink.engineOf(entry);
+      if(engine) Object.assign(this.data, {web:'', motor:engine.engine, options:engine.options});
+      this._pickType(VaultModel.kindOf(entry));
       f.vPass.value = secret.password || '';
       f.vNotas.value = secret.notas || '';
-      this.btnDelete.hidden = false;
-      this.dlg.showModal();
+      this._open('Editar credencial', true);
     }
 
-    /* Devuelve {cliente, meta, secret} con solo los campos del tipo elegido. */
+    /* Devuelve {meta, secret} con solo los campos del tipo elegido. */
     formValues(){
       const f = this.f;
-      const tipo = this.tipo.value;
-      const val = (el) => el.value.trim();
       const meta = {
-        tipo: tipo,
+        tipo: this.tipo.value,
         cliente: this.cliente.value(),
-        label: val(f.vLabel),
+        label: f.vLabel.value.trim(),
         correo: '', web: '', ip: '', usuario: '', puerto: '', dominio: ''
       };
-      if(tipo === 'correo'){
-        meta.correo = val(f.vCorreo);
-        meta.web = val(f.vWeb);
-      } else if(tipo === 'usuario'){
-        meta.usuario = val(f.vUserUsuario);
-        meta.web = val(f.vUserWeb);
-      } else if(tipo === 'servidor'){
-        meta.ip = val(f.vIp);
-        meta.usuario = val(f.vUsuario);
-      } else if(tipo === 'rdp'){
-        meta.ip = val(f.vRdpHost);
-        meta.puerto = val(f.vRdpPuerto);
-        meta.usuario = val(f.vRdpUsuario);
-        meta.dominio = val(f.vRdpDominio);
-      } else if(tipo === 'vpn'){
-        meta.usuario = val(f.vVpnUsuario);
-      }
+      f.vFields.querySelectorAll('[data-field]').forEach((el) => { meta[el.getAttribute('data-field')] = el.value.trim(); });
+      if(meta.tipo === 'bd') meta.web = DbLink.packEngine(this.data.motor, this.data.options);
       return {meta:meta, secret:{password:f.vPass.value, notas:f.vNotas.value}};
     }
 
     /* field (opcional): 'correo' o 'web', para llevar el foco al campo que hay que corregir. */
     showFormError(msg, field){
       showMessage(this.formError, msg);
-      const el = field === 'web' ? (this.tipo.value === 'usuario' ? this.f.vUserWeb : this.f.vWeb) : field === 'correo' ? this.f.vCorreo : null;
+      this.formError.scrollIntoView({block:'nearest'});
+      const el = field && this.f.vFields.querySelector('[data-field="' + field + '"]');
       if(el) el.focus();
     }
 
     closeForm(){ this.dlg.close(); }
   }
 
-  function viewRow(label, value){
-    if(!value) return '';
-    return '<div class="view-row"><span class="view-label">' + esc(label) + '</span><span class="view-value" translate="no">' + esc(value) + '</span>' +
-      '<button type="button" class="icon-only is-sm view-copy" data-copy="' + esc(value) + '" aria-label="' + esc(Workhub.t('Copiar {name}', {name:Workhub.t(label).toLowerCase()})) + '" title="Copiar">' + COPY_ICON + '</button></div>';
+  /* El usuario y el correo comparten sitio: al cambiar de tipo se conserva lo escrito. */
+  function slot(key){ return key === 'usuario' || key === 'correo' ? 'login' : key; }
+
+  function engineField(current){
+    return '<div class="field"><label for="v-motor">' + esc(t('Motor')) + '</label><select id="v-motor">' + Object.keys(DbLink.ENGINES).map((key) =>
+      '<option value="' + key + '"' + (key === current ? ' selected' : '') + '>' + esc(DbLink.ENGINES[key].name) + '</option>').join('') + '</select></div>';
   }
 
-  function fieldRowsHtml(v){
-    switch(v.tipo || 'correo'){
-      case 'correo': return viewRow('Correo', v.correo) + viewRow('Web', v.web);
-      case 'usuario': return viewRow('Usuario', v.usuario) + viewRow('Web', v.web);
-      case 'servidor': return viewRow('IP / host', v.ip) + viewRow('Usuario', v.usuario);
-      case 'rdp': return viewRow('IP / host', v.ip) + viewRow('Puerto', v.puerto) + viewRow('Usuario', v.usuario) + viewRow('Dominio', v.dominio);
-      case 'vpn': return viewRow('Usuario', v.usuario);
-      default: return '';
-    }
+  /* Una dirección como se lee: sin el https:// ni la barra del final. */
+  function shortUrl(value){ return String(value || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); }
+
+  /* Dirección a la que se puede ir, o '' si no lo es: solo http(s). */
+  function webUrl(value){
+    if(!value || !VaultModel.validWeb(value)) return '';
+    return /^https?:\/\//i.test(value) ? value : 'https://' + value;
   }
 
-  const TYPE_ICON = {correo:'mail', usuario:'user', servidor:'server', rdp:'monitor', vpn:'link'};
+  /* Un dato en la cabecera de la ficha: se copia al pulsarlo. */
+  function factHtml(x){
+    const url = x.key === 'web' ? webUrl(x.value) : '';
+    const copy = esc(t('Copiar {name}', {name:t(x.label).toLowerCase()}));
+    return '<div class="vs-fact"><span class="view-label">' + esc(t(x.label)) + '</span><span class="view-value" translate="no">' + esc(shortUrl(x.value)) + '</span><span class="vs-fact-acts">' +
+      (url ? '<a class="icon-only is-sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t('Abrir la web')) + '" title="' + esc(t('Abrir la web')) + '">' + OPEN_ICON + '</a>' : '') +
+      '<button type="button" class="icon-only is-sm view-copy" data-copy="' + esc(x.value) + '" aria-label="' + copy + '" title="' + copy + '">' + COPY_ICON + '</button></span></div>';
+  }
+
+  const OPEN_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16L18 6M9.5 6H18v8.5"/></svg>';
   const EYE_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   const EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.2 7.6A16.500 16.500 0 0 0 2.500 12S6 18.5 12 18.5a9.300 9.300 0 0 0 3.900-.9M9.900 9.900a2.800 2.800 0 0 0 4 4"/></svg>'.replace(/(\d)\.(\d)00\b/g, '$1.$2');
   const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h.5"/></svg>';
@@ -521,7 +606,7 @@
   const PLUS_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const BACK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
   const NEW_BUTTON = () => '<button type="button" class="btn btn-primary" data-action="new">' + PLUS_ICON + esc(t('Nueva credencial')) + '</button>';
-  const typeIcon = (v) => iconSpan(TYPE_ICON[v.tipo || 'correo'] || 'link');
+  const typeIcon = (v) => iconSpan(VaultModel.typeOf(v).icon);
 
   /* [{name, items}] por cliente, en orden alfabético y con las que no tienen cliente al final;
      dentro de cada uno se conserva el orden manual. */
@@ -559,27 +644,26 @@
 
   /* Sin nada guardado: un panel que lo explica y otro por cada tipo, que abre el formulario ya en él. */
   const STARTERS = [
-    ['correo', 'Correo', 'Cuentas y su acceso web'],
-    ['usuario', 'Usuario y web', 'Paneles, tiendas y aplicaciones'],
-    ['servidor', 'Servidor', 'Dirección y usuario'],
-    ['rdp', 'Escritorio remoto', 'Equipos con Windows'],
-    ['vpn', 'VPN', 'Acceso a la red']
+    ['usuario', 'Paneles, tiendas y redes'],
+    ['correo', 'Buzones y su acceso'],
+    ['servidor', 'SSH, FTP o su panel'],
+    ['rdp', 'Equipos con Windows'],
+    ['vpn', 'La red de una empresa']
   ];
   function emptyHtml(text){
     return '<div class="vault-start"><div class="cl-empty">' + Workhub.views.sumi.svg({mood:'dormido', size:84, cls:'is-sleep'}) +
       '<h2>' + esc(t('Aún no hay contraseñas')) + '</h2><p>' + esc(text) + '</p>' + NEW_BUTTON() + '</div>' +
-      STARTERS.map(([tipo, name, hint]) => '<button type="button" class="vault-starter" data-action="new-type" data-type="' + tipo + '">' +
-        '<i aria-hidden="true">' + iconSpan(TYPE_ICON[tipo]) + '</i><b>' + esc(t(name)) + '</b><span>' + esc(t(hint)) + '</span></button>').join('') + '</div>';
+      STARTERS.map(([tipo, hint]) => '<button type="button" class="vault-starter" data-action="new-type" data-type="' + tipo + '">' +
+        '<i aria-hidden="true">' + iconSpan(TYPES[tipo].icon) + '</i><b>' + esc(t(TYPES[tipo].label)) + '</b><span>' + esc(t(hint)) + '</span></button>').join('') + '</div>';
   }
 
   /* Una credencial: su tipo (o su cliente, al buscar), su nombre, su usuario y su dirección, que se
      copian al pulsarlos, y la contraseña. El resto está en la ficha.
      opts: {words (lo buscado), who (decir de qué cliente es), drag (se puede ordenar)}. */
   function cardHtml(v, vault, opts){
-    const tipo = v.tipo || 'correo';
     const title = VaultModel.titleFor(v);
-    const user = tipo === 'correo' ? v.correo : tipo === 'rdp' && v.dominio ? v.dominio + '\\' + (v.usuario || '') : v.usuario;
-    const host = tipo === 'correo' || tipo === 'usuario' ? v.web : v.ip && v.puerto ? v.ip + ':' + v.puerto : v.ip;
+    const login = VaultModel.loginOf(v), host = VaultModel.addressOf(v);
+    const user = VaultModel.kindOf(v) === 'rdp' && v.dominio ? v.dominio + '\\' + login : login;
     /* Sin etiqueta, el título ya es el correo, el usuario o la IP: no se repite debajo. */
     const line = (value, text, label) => (value && value !== title
       ? '<button type="button" class="cl-contact" data-user="' + esc(value) + '" translate="no" title="' + esc(t(label)) + '">' + highlight(text, opts.words) + '</button>' : '');
@@ -589,9 +673,9 @@
     const name = ': ' + esc(title);
     const color = Workhub.clientsEnabled === false ? '" style="' + colorStyle(hueFor(title)) + '"' : tint(v.cliente);
     return '<li class="cl-tile vault-card' + color + ' data-key="v-' + esc(v.id) + '"' + id + (opts.drag ? ' draggable="true"' : '') + '>' +
-      '<div class="vault-type">' + typeIcon(v) + (opts.who && v.cliente ? '<span translate="no">' + highlight(v.cliente, opts.words) + '</span>' : '<span>' + esc(t(opts.who ? 'Sin cliente' : VaultModel.typeLabel(tipo))) + '</span>') + '</div>' +
+      '<div class="vault-type">' + typeIcon(v) + (opts.who && v.cliente ? '<span translate="no">' + highlight(v.cliente, opts.words) + '</span>' : '<span>' + esc(t(opts.who ? 'Sin cliente' : VaultModel.typeLabel(v))) + '</span>') + '</div>' +
       '<button type="button" class="cl-tile-name" data-action="open"' + id + ' translate="no">' + highlight(title, opts.words) + '</button>' +
-      '<div class="cl-tile-info">' + line(user, user, 'Copiar usuario') + line(host, String(host || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), 'Copiar dirección') +
+      '<div class="cl-tile-info">' + line(user, user, 'Copiar usuario') + line(host, shortUrl(host), 'Copiar dirección') +
         '<span class="pass-value' + (visible ? ' is-shown" translate="no"' : '" aria-hidden="true"') + '>' + esc(vault.passwordText(v.id)) + '</span>' +
         (visible && data && data.notas ? '<div class="vault-notes" translate="no">' + esc(data.notas) + '</div>' : '') + '</div>' +
       '<div class="vault-actions">' +

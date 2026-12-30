@@ -110,10 +110,48 @@ const port = 28719, url = 'http://localhost:' + port + '/app/';
     await card.click({position:{x:120, y:12}});
     await page.locator('#dlgVaultView').waitFor();
     assert.equal(await page.locator('#vvTitle').innerText(), 'Archivos');
-    await page.locator('#btnVvClose').click();
+    await page.locator('#dlgVaultView .dlg-close').click();
     await grid.locator('.cl-hero [data-action="new"]').click();
     assert.equal(await page.locator('#vCliente').inputValue(), 'Zeta');
     await page.locator('#btnCancelVault').click();
+
+    /* Crear: al cambiar de tipo no se pierde lo escrito. Una «Correo / Web» de antes se edita como página
+       web y se guarda ya así, con el mismo correo, la misma dirección y la misma contraseña. */
+    await page.evaluate(() => Workhub.app.controllers.vault.openNew('Vacío'));
+    await page.locator('#v-usuario').fill('raíz');
+    await page.locator('#vTypes [data-type="bd"]').click();
+    assert.equal(await page.locator('#v-usuario').inputValue(), 'raíz');
+    await page.locator('#v-ip').fill('db.local');
+    await page.locator('#v-dominio').fill('tienda');
+    await page.locator('#vPass').fill('clave-bd');
+    await page.locator('#btnSaveVault').click();
+    await page.locator('#dlgVault').waitFor({state:'hidden'});
+    const saved = (find) => page.evaluate((x) => { const v = Workhub.app.models.vault, e = v.items.find((i) => i.ip === x || i.label === x); return v.reveal(e.id).then((s) => [e.tipo, e.correo, e.usuario, e.web, e.ip, e.dominio, s.password]); }, find);
+    assert.deepEqual(await saved('db.local'), ['bd', '', 'raíz', 'mysql', 'db.local', 'tienda', 'clave-bd']);
+    /* Base de datos: el enlace pegado se reparte y se borra; al ver, se copia montado y con su contraseña. */
+    await page.evaluate(() => Workhub.app.controllers.vault.openNew('Vacío', 'bd'));
+    await page.locator('#vLink').fill('postgresql://ana:cl%40ve@pg.local:5433/erp?sslmode=require');
+    assert.deepEqual(await page.evaluate(() => ['vLink', 'v-motor', 'v-ip', 'v-puerto', 'v-dominio', 'v-usuario', 'vPass'].map((x) => document.getElementById(x).value)), ['', 'postgresql', 'pg.local', '5433', 'erp', 'ana', 'cl@ve']);
+    await page.locator('#btnSaveVault').click();
+    await page.locator('#dlgVault').waitFor({state:'hidden'});
+    assert.deepEqual(await saved('pg.local'), ['bd', '', 'ana', 'postgresql?sslmode=require', 'pg.local', 'erp', 'cl@ve'], 'la contraseña, solo cifrada');
+    await page.evaluate(() => { const c = Workhub.app.controllers.vault, id = c.vault.items.find((i) => i.ip === 'pg.local').id; c.vault.forget(id); c.openDetail(id); });
+    assert.equal(await page.locator('#vvLink').innerText(), 'postgresql://ana:••••••••@pg.local:5433/erp?sslmode=require');
+    await page.locator('#btnVvLink').click();
+    await clip('postgresql://ana:cl%40ve@pg.local:5433/erp?sslmode=require');
+    await page.locator('#dlgVaultView .dlg-close').click();
+    await page.evaluate(() => { const v = Workhub.app.models.vault; return v.saveEntry('', {tipo:'correo', cliente:'Vacío', label:'De antes', correo:'a@b.es', web:'b.es', ip:'', usuario:'', puerto:'', dominio:''}, {password:'clave-vieja', notas:''}); });
+    await page.evaluate(() => { const c = Workhub.app.controllers.vault; c.openDetail(c.vault.items.find((i) => i.label === 'De antes').id); });
+    assert.equal(await page.locator('#vvTipo').innerText(), 'Página web');
+    assert.equal(await page.locator('#vvFields a').getAttribute('href'), 'https://b.es');
+    await page.locator('#btnVvEdit').click();
+    await page.locator('#dlgVault').waitFor();
+    assert.equal(await page.locator('#vTypes').isVisible(), false, 'al editar, el tipo solo si se pide');
+    await page.locator('#btnSaveVault').click();
+    await page.locator('#dlgVault').waitFor({state:'hidden'});
+    await until(() => Workhub.app.models.vault.items.find((i) => i.label === 'De antes').tipo === 'usuario');
+    assert.deepEqual(await saved('De antes'), ['usuario', '', 'a@b.es', 'b.es', '', '', 'clave-vieja']);
+    await page.evaluate(async () => { const v = Workhub.app.models.vault; for(const e of v.items.filter((i) => i.cliente === 'Vacío')) await v.removeEntry(e.id); });
 
     /* Ordenar arrastrando. */
     await grid.locator('.vault-card').nth(1).dragTo(grid.locator('.vault-card').nth(0), {sourcePosition:{x:120, y:12}, targetPosition:{x:120, y:12}});

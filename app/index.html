@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="../assets/css/components/panels.css">
   <link rel="stylesheet" href="../assets/css/views/task-sheet.css">
   <link rel="stylesheet" href="../assets/css/views/project-sheet.css">
+  <link rel="stylesheet" href="../assets/css/views/vault-sheet.css">
 
   <!-- Arranque: se decide ANTES de pintar nada. Si Kanlane está publicado con
        Firebase, la app queda oculta desde el primer fotograma y solo se ve la
@@ -1915,99 +1916,51 @@
   </form>
 </dialog>
 
-<dialog id="dlgVault">
+<dialog id="dlgVault" class="is-sheet" aria-labelledby="dlgVaultTitle">
   <form class="dlg-inner" id="formVault" method="dialog">
-    <h2 id="dlgVaultTitle">Nueva credencial</h2>
     <input type="hidden" id="vId">
-    <div class="field">
-      <label for="vTipo">Tipo</label>
-      <select id="vTipo">
-        <option value="correo">Correo / Web</option>
-        <option value="usuario">Usuario / Web</option>
-        <option value="servidor">Servidor</option>
-        <option value="rdp">RDP (escritorio remoto)</option>
-        <option value="vpn">VPN</option>
-      </select>
-    </div>
-    <div class="row2">
-      <div class="field needs-clients">
-        <label for="vCliente">Cliente</label>
-        <select id="vCliente" required></select>
-        <div class="new-client-inline" id="vClienteNewWrap" hidden>
-          <input id="vClienteNewInput" maxlength="60" aria-label="Nombre del cliente nuevo" placeholder="Nombre del cliente nuevo">
-          <button type="button" class="btn btn-ghost" id="vClienteNewBtn">Crear</button>
+    <input type="hidden" id="vTipo">
+    <div class="vs-scroll">
+      <header class="ft-hero cl-hero">
+        <div class="ft-top">
+          <h2 id="dlgVaultTitle">Nueva credencial</h2>
+          <div class="field needs-clients">
+            <label for="vCliente">Cliente</label>
+            <select id="vCliente" required></select>
+            <div class="new-client-inline" id="vClienteNewWrap" hidden>
+              <input id="vClienteNewInput" maxlength="60" aria-label="Nombre del cliente nuevo" placeholder="Nombre del cliente nuevo">
+              <button type="button" class="btn btn-ghost" id="vClienteNewBtn">Crear</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="vLabel">Etiqueta (opcional)</label>
-        <input id="vLabel" maxlength="60" placeholder="p. ej. Cuenta admin">
-      </div>
-    </div>
-    <div class="row2" id="camposCorreo">
-      <div class="field">
-        <label for="vCorreo">Correo</label>
-        <input id="vCorreo" type="email" maxlength="120" placeholder="usuario@cliente.com">
-      </div>
-      <div class="field">
-        <label for="vWeb">Web</label>
-        <input id="vWeb" maxlength="160" placeholder="https://…">
-      </div>
-    </div>
-    <div class="row2" id="camposUsuario" hidden>
-      <div class="field">
-        <label for="vUserUsuario">Usuario</label>
-        <input id="vUserUsuario" maxlength="80" placeholder="nombre de usuario">
-      </div>
-      <div class="field">
-        <label for="vUserWeb">Web (opcional)</label>
-        <input id="vUserWeb" maxlength="160" placeholder="https://…">
-      </div>
-    </div>
-    <div class="row2" id="camposServidor" hidden>
-      <div class="field">
-        <label for="vIp">IP / host del servidor</label>
-        <input id="vIp" maxlength="120" placeholder="p. ej. 192.168.1.10">
-      </div>
-      <div class="field">
-        <label for="vUsuario">Usuario (opcional)</label>
-        <input id="vUsuario" maxlength="80" placeholder="root, admin…">
-      </div>
-    </div>
-    <div id="camposRdp" hidden>
-      <div class="row2">
+        <div class="vs-name">
+          <span class="vs-mark" id="vMark" aria-hidden="true"></span>
+          <input id="vLabel" maxlength="60" autocomplete="off" aria-label="Nombre (opcional)" placeholder="Nombre (opcional)">
+          <button type="button" class="ps-color-btn vs-type-btn" id="vTypeBtn" aria-expanded="false" aria-controls="vTypes" title="Cambiar el tipo"><span></span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+      </header>
+      <section class="ft-panel vs-data">
+        <div class="ps-pills" id="vTypes" role="radiogroup" aria-label="Tipo de credencial"></div>
+        <p class="vs-hint" id="vTypeHint"></p>
+        <div class="field" id="vLinkField">
+          <label for="vLink">Enlace de conexión <small>pégalo y se rellena solo</small></label>
+          <input id="vLink" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" translate="no" placeholder="postgresql://…" aria-describedby="vLinkNote">
+          <p class="vs-link-note" id="vLinkNote" role="status" hidden></p>
+        </div>
+        <div class="vs-fields" id="vFields"></div>
         <div class="field">
-          <label for="vRdpHost">IP / host</label>
-          <input id="vRdpHost" maxlength="120" placeholder="p. ej. 192.168.1.20">
+          <label for="vPass">Contraseña</label>
+          <input id="vPass" type="password" autocomplete="new-password" maxlength="300">
         </div>
+      </section>
+      <section class="ft-panel vs-notes">
         <div class="field">
-          <label for="vRdpPuerto">Puerto (opcional)</label>
-          <input id="vRdpPuerto" maxlength="10" placeholder="3389">
+          <label for="vNotas">Notas</label>
+          <textarea id="vNotas" maxlength="500" rows="2" placeholder="Se cifran junto a la contraseña"></textarea>
         </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="vRdpUsuario">Usuario</label>
-          <input id="vRdpUsuario" maxlength="80" placeholder="usuario">
-        </div>
-        <div class="field">
-          <label for="vRdpDominio">Dominio (opcional)</label>
-          <input id="vRdpDominio" maxlength="80" placeholder="p. ej. OFICINA">
-        </div>
-      </div>
+      </section>
+      <p class="lock-error ft-panel" id="vaultFormError" role="alert" hidden></p>
     </div>
-    <div class="field" id="camposVpn" hidden>
-      <label for="vVpnUsuario">Usuario</label>
-      <input id="vVpnUsuario" maxlength="80" placeholder="nombre de usuario">
-    </div>
-    <div class="field">
-      <label for="vPass">Contraseña</label>
-      <input id="vPass" type="password" autocomplete="new-password" maxlength="300" placeholder="Introduce la contraseña">
-    </div>
-    <div class="field">
-      <label for="vNotas">Notas (se cifran junto a la contraseña)</label>
-      <textarea id="vNotas" maxlength="500" placeholder="Detalles, puerto, VPN necesaria…"></textarea>
-    </div>
-    <p class="lock-error" id="vaultFormError" hidden></p>
     <div class="dlg-actions">
       <button type="button" class="btn btn-danger" id="btnDeleteVault" hidden>Eliminar</button>
       <div class="right">
@@ -2169,31 +2122,34 @@
   </form>
 </dialog>
 
-<dialog id="dlgVaultView">
+<dialog id="dlgVaultView" class="is-sheet" aria-labelledby="vvTitle">
   <div class="dlg-inner">
-    <div class="cat"><span id="vvCliente" translate="no"></span><span class="type-badge" id="vvTipo"></span></div>
-    <h2 id="vvTitle" translate="no"></h2>
-    <div class="view-rows" id="vvFields"></div>
-    <div class="field">
-      <label>Contraseña</label>
-      <div class="pass-row">
+    <div class="vs-scroll">
+      <header class="ft-hero cl-hero">
+        <div class="ft-top"><span class="vs-crumb"><b id="vvCliente" translate="no"></b><span id="vvTipo"></span></span>
+          <button type="button" class="ps-color-btn" id="btnVvEdit">Editar</button>
+        </div>
+        <div class="vs-name"><span class="vs-mark" id="vvMark" aria-hidden="true"></span><h2 id="vvTitle" translate="no"></h2></div>
+        <div class="vs-facts" id="vvFields"></div>
+      </header>
+      <section class="ft-panel vs-pass">
+        <span class="field-label">Contraseña</span>
         <span class="pass-value" id="vvPassValue" translate="no">••••••••</span>
-        <button type="button" class="icon-btn" id="btnVvToggle">Mostrar</button>
-        <button type="button" class="icon-btn" id="btnVvCopy">Copiar</button>
-      </div>
+        <button type="button" class="icon-only" id="btnVvToggle"></button>
+        <button type="button" class="btn btn-primary" id="btnVvCopy">Copiar</button>
+      </section>
+      <section class="ft-panel vs-pass vs-link" id="vvLinkWrap" hidden>
+        <span class="field-label">Enlace de conexión</span>
+        <span class="vs-link-value" id="vvLink" translate="no"></span>
+        <button type="button" class="btn btn-ghost" id="btnVvLink">Copiar enlace</button>
+      </section>
+      <section class="ft-panel vs-view-notes" id="vvNotasWrap" hidden>
+        <span class="field-label">Notas</span>
+        <button type="button" class="icon-only" id="btnVvCopyNotas" aria-label="Copiar notas" title="Copiar notas"></button>
+        <div class="view-notas" id="vvNotas"></div>
+      </section>
     </div>
-    <div class="field" id="vvNotasWrap" hidden>
-      <label>Notas</label>
-      <div class="view-notas" id="vvNotas"></div>
-      <button type="button" class="icon-btn view-notas-copy" id="btnVvCopyNotas">Copiar notas</button>
-    </div>
-    <div class="dlg-actions">
-      <div></div>
-      <div class="right">
-        <button type="button" class="btn btn-ghost" id="btnVvClose" data-dismiss>Cerrar</button>
-        <button type="button" class="btn btn-primary" id="btnVvEdit">Editar</button>
-      </div>
-    </div>
+    <button type="button" id="btnVvClose" data-dismiss hidden>Cerrar</button>
   </div>
 </dialog>
 
@@ -2239,6 +2195,7 @@
 <script src="../src/models/contact-model.js"></script>
 <script src="../src/models/meeting-model.js"></script>
 <script src="../src/models/team-vault.js"></script>
+<script src="../src/models/db-link.js"></script>
 <script src="../src/models/vault-model.js"></script>
 <script src="../src/models/settings-model.js"></script>
 <script src="../src/models/backup-model.js"></script>

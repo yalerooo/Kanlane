@@ -685,7 +685,7 @@
     return '<div class="tv-link">' +
       '<span class="avatar is-sm is-lock" aria-hidden="true">' + LOCK_ICON + '</span>' +
       '<div class="tv-link-main"><div class="tv-link-title" translate="no">' + esc(VaultModel.titleFor(v)) + '</div>' +
-      '<div class="tv-link-meta">' + esc(VaultModel.typeLabel(v.tipo)) + (v.cliente ? ' · ' + esc(v.cliente) : '') + '</div></div>' +
+      '<div class="tv-link-meta">' + esc(VaultModel.typeLabel(v)) + (v.cliente ? ' · ' + esc(v.cliente) : '') + '</div></div>' +
       '<div class="tv-link-actions">' + actions + '</div>' +
       '</div>';
   }

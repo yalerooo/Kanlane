@@ -21,7 +21,27 @@
   const BACKUP_CODES = 10;
   const BACKUP_BYTES = 10;
 
-  const TYPE_LABELS = {correo:'Correo / Web', usuario:'Usuario / Web', servidor:'Servidor', rdp:'RDP', vpn:'VPN'};
+  /* Tipos de credencial, en el orden en que se eligen. fields: [campo, nombre, ejemplo, opcional], en
+     el orden en que se piden y se enseñan. alias: otras palabras con las que se busca. Todos usan los
+     campos que admiten las reglas; las claves «usuario» (página web) y «rdp» son las de siempre. */
+  const TYPES = {
+    usuario: {label:'Página web', hint:'Un panel, una tienda, una red social o cualquier sitio en el que se inicia sesión.', icon:'globe', alias:'usuario web',
+      fields:[['web', 'Web', 'https://…'], ['usuario', 'Usuario o correo', '']]},
+    correo: {label:'Correo', hint:'Un buzón de correo.', icon:'mail', alias:'email',
+      fields:[['correo', 'Correo', 'usuario@cliente.com'], ['ip', 'Webmail o servidor', 'mail.cliente.com', true]]},
+    servidor: {label:'Servidor', hint:'Se entra por SSH, FTP o su panel de administración.', icon:'server', alias:'ssh ftp',
+      fields:[['ip', 'Dirección o IP', '192.168.1.10'], ['usuario', 'Usuario', 'root, admin…', true], ['puerto', 'Puerto', '22', true]]},
+    rdp: {label:'Escritorio remoto', hint:'Un equipo con Windows que se maneja a distancia (RDP).', icon:'monitor', alias:'rdp windows',
+      fields:[['ip', 'Equipo o IP', '192.168.1.20'], ['usuario', 'Usuario', ''], ['dominio', 'Dominio', 'OFICINA', true], ['puerto', 'Puerto', '3389', true]]},
+    vpn: {label:'VPN', hint:'La conexión segura a la red de una empresa.', icon:'shield', alias:'',
+      fields:[['usuario', 'Usuario', ''], ['ip', 'Servidor', 'vpn.cliente.com', true]]},
+    wifi: {label:'Wifi', hint:'El nombre de la red y su clave.', icon:'wifi', alias:'wi-fi red',
+      fields:[['usuario', 'Nombre de la red', '']]},
+    bd: {label:'Base de datos', hint:'MySQL, PostgreSQL, SQL Server…', icon:'database', alias:'bbdd sql',
+      fields:[['ip', 'Servidor', 'localhost'], ['puerto', 'Puerto', '', true], ['dominio', 'Base de datos', '', true], ['usuario', 'Usuario', '']]},
+    otro: {label:'Otro', hint:'Una licencia, un PIN, una alarma…', icon:'key', alias:'',
+      fields:[['usuario', 'Usuario o referencia', '', true]]}
+  };
 
   class VaultModel extends Workhub.models.CollectionModel {
     constructor(){
@@ -43,14 +63,38 @@
       this.visible = {};
     }
 
-    static typeLabel(tipo){
-      return TYPE_LABELS[tipo] || tipo;
+    /* Tipo con el que se trata una credencial. Las antiguas «Correo / Web» con una web son páginas
+       web en las que se entra con un correo; se guardan ya como tales la próxima vez que se editan. */
+    static kindOf(v){
+      const tipo = v.tipo || 'correo';
+      if(tipo === 'correo' && v.web) return 'usuario';
+      return TYPES[tipo] ? tipo : 'otro';
+    }
+
+    static typeOf(v){ return TYPES[VaultModel.kindOf(v)]; }
+
+    static typeLabel(v){ return VaultModel.typeOf(v).label; }
+
+    /* Con qué se entra: el correo o el usuario. */
+    static loginOf(v){ return (VaultModel.kindOf(v) === 'correo' ? v.correo : v.usuario || v.correo) || ''; }
+
+    /* Dónde se entra: la web, o el equipo con su puerto. */
+    static addressOf(v){
+      if(VaultModel.kindOf(v) === 'usuario') return v.web || '';
+      return v.ip && v.puerto ? v.ip + ':' + v.puerto : v.ip || '';
+    }
+
+    /* Datos que tiene una credencial, en el orden de su tipo: [{key, label, value}]. */
+    static factsOf(v){
+      return VaultModel.typeOf(v).fields
+        .map(([key, label]) => ({key:key, label:label, value:key === 'usuario' || key === 'correo' ? VaultModel.loginOf(v) : v[key] || ''}))
+        .filter((x) => x.value);
     }
 
     static titleFor(v){
-      const tipo = v.tipo || 'correo';
-      const fallback = tipo === 'correo' ? v.correo : (tipo === 'servidor' || tipo === 'rdp') ? v.ip : v.usuario;
-      return v.label || fallback || 'Sin título';
+      const host = ['servidor', 'rdp', 'bd'].indexOf(VaultModel.kindOf(v)) !== -1;
+      const login = VaultModel.loginOf(v);
+      return v.label || (host ? v.ip || login : login || v.web || v.ip) || 'Sin título';
     }
 
     static orderOf(v){
@@ -605,9 +649,9 @@
         if(!words.length) return true;
         const name = fold((v.cliente || '') + ' ' + VaultModel.titleFor(v));
         const data = name + ' ' + fold([v.correo, v.web, v.ip, v.usuario].filter(Boolean).join(' '));
-        const label = VaultModel.typeLabel(v.tipo || 'correo');
+        const type = VaultModel.typeOf(v);
         rank[v.id] = has(name) ? 0 : has(data) ? 1 : 2;
-        return rank[v.id] < 2 || has(data + ' ' + fold(label + ' ' + Workhub.t(label)));
+        return rank[v.id] < 2 || has(data + ' ' + fold(type.label + ' ' + Workhub.t(type.label) + ' ' + type.alias));
       }).sort((a, b) => (rank[a.id] || 0) - (rank[b.id] || 0) || VaultModel.orderOf(a) - VaultModel.orderOf(b));
     }
 
@@ -658,6 +702,6 @@
     }
   }
 
-  VaultModel.TYPE_LABELS = TYPE_LABELS;
+  VaultModel.TYPES = TYPES;
   Workhub.models.VaultModel = VaultModel;
 })();

@@ -134,6 +134,9 @@ jobs:
       - name: Smart GP, horas por subtarea
         if: ${{ !cancelled() }}
         run: node tests/e2e/smartgp.js
+      - name: Temporizador e Informe de trabajo
+        if: ${{ !cancelled() }}
+        run: node tests/e2e/temporizador-informe.js
       - name: Apariencia, el editor (Chromium)
         if: ${{ !cancelled() }}
         run: node tests/e2e/apariencia.js

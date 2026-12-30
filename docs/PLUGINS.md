@@ -233,7 +233,8 @@ Si falta una traducción se muestra el texto original. El nombre y la descripci�
 
 ```js
 await wh.tasks.list()
-// [{id, title, desc, cliente, status, dueDate, contacto, checklist, createdAt, updatedAt}]
+// [{id, title, desc, cliente, clienteColor, status, statusAt, dueDate, priority, contacto, checklist, createdAt, updatedAt}]
+// clienteColor: el color del cliente en Kanlane, '#RRGGBB' ('' sin cliente); statusAt: cuándo llegó a su etapa
 // checklist: las subtareas, [{id, text, done, mine}]; `mine` es false si la completó otra persona del equipo
 
 await wh.tasks.create({title:'Llamar a Ana', desc:'', cliente:'Acme', status:'pendiente', dueDate:'2026-10-15', contacto:''})
@@ -437,6 +438,13 @@ Incluye `workhub-plugin.css`. El SDK aplica al conectar los colores del usuario 
   - campos `wh-input` y `wh-select`;
   - tarjetas `wh-card`, tablas `wh-table`, etiquetas `wh-badge`;
   - `wh-row`, `wh-grid`, `wh-muted`, `wh-empty`.
+- **Pantalla en paneles**, como las secciones de Kanlane. Ponle `wh-app` al elemento que lo contiene todo y usa dentro:
+  - `wh-head` (cabecera con el título y las acciones), `wh-panel` (panel blanco; su `<header>` lleva el título);
+  - `wh-tiles` y `wh-tile` (fichas teñidas con el color de `--c`), `wh-list` con `wh-what` y `wh-num` (filas), `wh-sq` (cuadrito de color);
+  - `wh-seg` (varias opciones; la elegida, con `aria-pressed="true"`), `wh-icon` (botón de solo icono);
+  - `wh-cols` y `wh-col` (columnas de bloques), `wh-big` (cifra grande), `wh-none` (texto para cuando no hay nada).
+
+  Mira [`plugins/informe`](../plugins/informe) o [`plugins/temporizador`](../plugins/temporizador): están hechos con estas piezas.
 
 El atributo `data-theme` de `<html>` vale `light` o `dark` por si quieres ajustar algo a mano.
 
@@ -474,8 +482,8 @@ Están en la carpeta [`plugins/`](../plugins) de este repositorio y se publican 
 
 | Plugin | Carpeta | Permisos |
 |---|---|---|
-| **Informe de trabajo** (icono `chart`): resumen por cliente y estado, vencidas, copiar resumen, descargar CSV. Añade el botón **Informe** a la barra de Tareas y una acción a `Ctrl K`. | [`plugins/informe`](../plugins/informe) | `tasks:read`, `ui:extend` |
-| **Temporizador** (icono `timer`): cronómetro por tarea y totales. Añade **Iniciar cronómetro** a la ficha de cada tarea, **Detener** a la barra de Tareas y a `Ctrl K` mientras cuenta, y una **etiqueta con el tiempo** en cada tarjeta. | [`plugins/temporizador`](../plugins/temporizador) | `tasks:read`, `storage`, `ui:extend` |
+| **Informe de trabajo** (icono `chart`): cifras y reparto por etapa, una ficha por cliente que filtra todo el informe, tareas que requieren atención y lo terminado en 7, 30 o 90 días. Se copia como texto o se descarga en CSV. Añade el botón **Informe** a la barra de Tareas y una acción a `Ctrl K`. | [`plugins/informe`](../plugins/informe) | `tasks:read`, `ui:extend` |
+| **Temporizador** (icono `timer`): cronómetro por tarea, semana en columnas, tiempos de cada día (se añaden y corrigen a mano), totales por cliente y CSV. Añade **Iniciar cronómetro** a la ficha de cada tarea, **Detener** a la barra de Tareas y a `Ctrl K` mientras cuenta, y una **etiqueta con el tiempo** en cada tarjeta. | [`plugins/temporizador`](../plugins/temporizador) | `tasks:read`, `storage`, `ui:extend` |
 | **Smart GP** (icono `clock`): al pasar una tarea a una etapa final abre un formulario (`wh.ui.form`) para anotar las horas, los días y el proyecto; una hoja mensual enseña las horas por día y proyecto. Permite definir una **jornada** (máximo de horas por día de la semana y mes, y días concretos con su propio máximo, sueltos o de cada año) y no deja registrar horas por encima. Admite **incidencias** (vacaciones, bajas, permisos… y las que cada cual añada) con horas por día, que cuentan para el máximo del día y se ven aparte de las horas de trabajo. Sus datos se guardan por proyecto de Kanlane; los registros globales anteriores se copian al proyecto principal la primera vez que se abre allí, sin borrar el origen. Los colores de sus proyectos se pueden elegir libremente y sus nombres admiten 160 caracteres. | [`plugins/smartgp`](../plugins/smartgp) | `tasks:read`, `storage`, `ui:extend` |
 | **Apariencia** (icono `sparkles`): tema, paleta de interfaz, color de acento libre, fuente, tamaño del texto, esquinas y densidad propios de cada proyecto de Kanlane. | [`plugins/apariencia`](../plugins/apariencia) | `appearance`, `storage` |
 

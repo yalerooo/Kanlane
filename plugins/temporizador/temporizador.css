@@ -1,15 +1,65 @@
-.timer{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px;margin:14px 0 22px;background:var(--surface);border-radius:var(--rp);}
-.clock{font-family:var(--mono);font-size:48px;font-weight:500;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
-.clock.is-running{color:var(--accent);}
-.timer .wh-select{width:min(460px,100%);}
-.timer .wh-btn{min-width:150px;height:40px;font-size:14px;}
-.running-on{font-size:13px;color:var(--ink-soft);text-align:center;}
-.section{margin-top:20px;}
-.section h2{font-size:13px;color:var(--ink-soft);font-weight:600;}
-.table-wrap{padding:6px 14px;background:var(--surface);border-radius:var(--rp);overflow-x:auto;}
-.wh-table td.num,.wh-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.wh-table tr:last-child td{border-bottom:none;}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
-@media (max-width:600px){ .clock{font-size:40px;} }
-/* Los títulos, alineados con el contenido de sus paneles. */
-h1,h1 + p,.section > h2{padding-left:8px;}
+/* Temporizador: la esfera de marcas de su icono, las tareas para empezar de un clic, la semana en
+   columnas y una ficha por cliente. Las piezas comunes (wh-*) son del SDK. */
+.tp-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.tp-top{display:grid;grid-template-columns:minmax(0, 5fr) minmax(0, 7fr);gap:var(--sep);}
+.tp-mid{display:grid;grid-template-columns:minmax(0, 7fr) minmax(0, 5fr);gap:var(--sep);align-items:stretch;}
+
+/* ---------- La esfera ---------- */
+.tp-clock{--c:var(--ink-faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:420px;text-align:center;transition:background .25s ease;}
+.tp-clock.is-running{background:color-mix(in srgb, var(--c) var(--tint-on, 17%), var(--surface));}
+.tp-dial{position:relative;width:min(100%, 232px);aspect-ratio:1;}
+.tp-dial svg{display:block;width:100%;height:100%;}
+.tp-dial path{fill:none;stroke:color-mix(in srgb, var(--ink) 13%, transparent);stroke-width:3.6;stroke-linecap:round;transition:stroke .3s ease;}
+.tp-dial path.is-on{stroke:var(--c);}
+.tp-dial > div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.tp-dial strong{font-size:calc(33px * var(--ts, 1));font-weight:660;letter-spacing:-.05em;line-height:1.1;}
+.tp-dial span{color:var(--ink-soft);}
+.tp-now p{margin-top:3px !important;color:var(--ink-soft);}
+.tp-now h2{font-size:calc(19px * var(--ts, 1));line-height:1.25;overflow-wrap:anywhere;text-wrap:balance;}
+.tp-open{padding:0;font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+.tp-open:hover{text-decoration:underline;text-underline-offset:3px;}
+.tp-long{max-width:40ch;color:var(--ink);}
+.tp-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;}
+.wh-app .is-running .wh-btn:not(.is-primary){background:color-mix(in srgb, var(--surface) 65%, transparent);}
+.wh-app .is-running .wh-btn:not(.is-primary):hover{background:var(--surface);}
+
+/* ---------- Tareas para empezar ---------- */
+.tp-pick{display:flex;flex-direction:column;min-height:0;}
+.tp-pick > header{flex-wrap:nowrap;}
+.tp-pick h2{flex:none;}
+.tp-pick .wh-input{max-width:280px;margin-left:auto;}
+#picks{flex:1 1 0;min-height:300px;margin:0 -8px -8px;padding:2px 8px 8px;overflow-y:auto;scrollbar-width:thin;}
+.wh-app .tp-tasks{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr));gap:7px;}
+.tp-task{display:flex;align-items:center;gap:12px;width:100%;height:100%;min-height:62px;padding:10px 15px 10px 11px;color:var(--ink);background:color-mix(in srgb, var(--c) var(--tint, 10%), var(--surface));border:0;border-radius:var(--r-lg);cursor:pointer;transition:background .15s ease;}
+.tp-task:hover{background:color-mix(in srgb, var(--c) var(--tint-on, 17%), var(--surface));}
+.tp-task i{display:grid;place-items:center;flex:none;width:34px;height:34px;color:var(--c);background:var(--surface);border-radius:50%;transition:color .15s ease,background .15s ease;}
+.tp-task:hover i{color:#FFF;background:var(--c);}
+.tp-task strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(13.5px * var(--ts, 1));}
+.tp-task .wh-num{font-size:calc(12.5px * var(--ts, 1));font-weight:560;color:var(--ink-soft);}
+
+/* ---------- La semana y el día ---------- */
+.tp-week > header{align-items:flex-start;}
+.tp-step{display:flex;align-items:center;gap:2px;margin-left:auto;}
+.tp-ops{display:flex;align-items:center;gap:2px;}
+.tp-day > header .wh-btn{margin-left:auto;}
+.tp-day .wh-list{max-height:290px;margin:0 -8px;padding:0 8px;overflow-y:auto;scrollbar-width:thin;}
+
+/* ---------- Totales ---------- */
+.wh-app .tp-title{margin:10px 0 -2px 8px;font-size:calc(15px * var(--ts, 1));font-weight:600;}
+.tp-client h3{font-size:calc(13.5px * var(--ts, 1));font-weight:550;letter-spacing:-.01em;}
+.tp-client .wh-big{margin:6px 0 14px;font-size:calc(27px * var(--ts, 1));}
+.tp-client li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--ink-soft);}
+.tp-client li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tp-client li b{font-weight:560;white-space:nowrap;color:var(--ink);}
+.tp-more{align-self:flex-start;padding:5px 0 0;font-size:calc(12.5px * var(--ts, 1));font-weight:550;color:var(--ink);background:none;border:0;cursor:pointer;}
+.tp-more:hover{text-decoration:underline;text-underline-offset:3px;}
+.tp-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+
+@media (max-width:900px){.tp-top,.tp-mid{grid-template-columns:minmax(0, 1fr);}.tp-clock{min-height:0;padding-block:26px;}}
+@media (max-width:640px){
+  .tp-pick > header{flex-wrap:wrap;}
+  .tp-pick .wh-input{max-width:none;height:42px;}
+  #picks{flex:none;min-height:0;max-height:330px;}
+  .tp-day .wh-list{max-height:none;}
+  .tp-acts .is-primary{flex:1 1 100%;height:44px;}
+}

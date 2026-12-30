@@ -96,7 +96,7 @@ const port = 28717, url = 'http://localhost:' + port + '/app/';
     assert.match(await zeta.innerText(), /\+1/, 'cuatro personas y las que faltan');
     assert.doesNotMatch(await zeta.innerText(), /Tarea|Atrasada/);
     assert.equal(await zeta.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
-    assert.match(await page.locator('.cl-tile').last().innerText(), /Sin cliente[\s\S]*Suelto/);
+    assert.match(await page.locator('#clientsList .cl-tile').last().innerText(), /Sin cliente[\s\S]*Suelto/);
 
     /* Basta con escribir (también la «n», que en otras secciones crea una tarea). */
     await page.evaluate(() => document.activeElement.blur());

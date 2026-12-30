@@ -28,12 +28,12 @@
   box-shadow:none;
 }
 #viewVault .lock-card::before{content:none;}
-#viewVault .lock-card h2{font-size:28px;font-weight:640;line-height:1.1;letter-spacing:-0.045em;text-wrap:balance;}
-#viewVault .lock-card .lock-desc{margin:10px 0 22px;font-size:14px;text-wrap:pretty;}
+#viewVault .lock-card h2{font-size:calc(28px * var(--ts));font-weight:640;line-height:1.1;letter-spacing:-0.045em;text-wrap:balance;}
+#viewVault .lock-card .lock-desc{margin:10px 0 22px;font-size:calc(14px * var(--ts));text-wrap:pretty;}
 #viewVault .lock-card :is(.field,.recovery-confirm,.recovery-warning){text-align:left;}
-#viewVault .lock-card .field > label{font-size:13.5px;font-weight:550;color:var(--ink);}
-#viewVault .lock-card .field input{height:50px;padding-left:16px;font-size:16px;background:var(--surface-solid);border-color:color-mix(in srgb, var(--ink) 48%, var(--bg));border-radius:16px;}
-#viewVault .lock-card .btn-primary{height:50px;font-size:15px;border-radius:16px;}
+#viewVault .lock-card .field > label{font-size:calc(13.5px * var(--ts));font-weight:550;color:var(--ink);}
+#viewVault .lock-card .field input{height:50px;padding-left:16px;font-size:calc(16px * var(--ts));background:var(--surface-solid);border-color:color-mix(in srgb, var(--ink) 48%, var(--bg));border-radius:calc(var(--r-lg) * 1.07);}
+#viewVault .lock-card .btn-primary{height:50px;font-size:calc(15px * var(--ts));border-radius:calc(var(--r-lg) * 1.07);}
 /* La trama de puntos de detrás (halftone.js): un panel más, con el acento como tinta. */
 #viewVault{position:relative;}
 .lock-dots{position:absolute;inset:0;overflow:hidden;background:var(--surface-solid);border-radius:var(--r-panel, var(--r-sheet));pointer-events:none;}
@@ -63,10 +63,10 @@
   border-radius:11px;
   background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E97' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E") no-repeat center/19px;
 }
-.lock-card h2{font-size:17px;font-weight:600;margin:0 0 6px;}
-.lock-desc{font-size:13px;color:var(--ink-soft);line-height:1.55;margin:0 0 18px;}
+.lock-card h2{font-size:calc(17px * var(--ts));font-weight:600;margin:0 0 6px;}
+.lock-desc{font-size:calc(13px * var(--ts));color:var(--ink-soft);line-height:1.55;margin:0 0 18px;}
 .lock-forgot{text-align:center;margin:14px 0 0;}
-.lock-forgot a{font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
+.lock-forgot a{font-size:calc(12.5px * var(--ts));font-weight:500;color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
 .lock-forgot a:hover{color:var(--ink);}
 /* Contraseñas con el botón de ver/ocultar (el de la pantalla de acceso, auth.css) y, al crear
    una nueva, el medidor con «Generar una segura» y «Copiar». */
@@ -76,12 +76,12 @@
 .pass-gen{display:flex;gap:8px;margin-top:10px;}
 #totpForm{margin-top:4px;}
 /* Caben las 6 cifras de la aplicación o un código de respaldo (XXXX-XXXX-XXXX-XXXX). */
-#totpCode,#vtCode,#recoverCode,#recoveryCheck{font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-align:center;}
+#totpCode,#vtCode,#recoverCode,#recoveryCheck{font-family:var(--mono);font-size:calc(14px * var(--ts));letter-spacing:.12em;text-align:center;}
 /* Pantalla de la clave: códigos de respaldo, aviso de que no hay vuelta atrás y comprobación. */
-.recovery-sub{font-size:14px;font-weight:600;margin:18px 0 4px;}
+.recovery-sub{font-size:calc(14px * var(--ts));font-weight:600;margin:18px 0 4px;}
 .recovery-sub + .lock-desc{margin-bottom:8px;}
-.backup-codes{columns:2;column-gap:12px;white-space:pre-line;text-align:center;font-size:13px;line-height:1.9;-webkit-user-select:text;user-select:text;}
-.recovery-warning{margin:16px 0 14px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink-soft);background:var(--danger-bg);border-radius:var(--r-lg);}
+.backup-codes{columns:2;column-gap:12px;white-space:pre-line;text-align:center;font-size:calc(13px * var(--ts));line-height:1.9;-webkit-user-select:text;user-select:text;}
+.recovery-warning{margin:16px 0 14px;padding:10px 12px;font-size:calc(12.5px * var(--ts));line-height:1.5;color:var(--ink-soft);background:var(--danger-bg);border-radius:var(--r-lg);}
 .recovery-warning b{color:var(--danger);font-weight:600;}
 #recoveryCheckWrap label b{color:var(--ink);font-weight:650;}
 #recoveryReveal .recovery-confirm{margin-top:4px;}
@@ -92,14 +92,14 @@
 .totp-qr{width:184px;margin:0 auto 12px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);line-height:0;}
 .totp-qr svg{display:block;width:100%;height:auto;}
 .totp-manual{text-align:center;margin:0 0 6px;}
-#dlgVaultTotp .recovery-key-box{font-size:13px;}
+#dlgVaultTotp .recovery-key-box{font-size:calc(13px * var(--ts));}
 #dlgVaultTotp .recovery-actions{margin-bottom:14px;}
 #dlgVaultTotp .recovery-actions a.btn{text-decoration:none;justify-content:center;}
 #recoverForm{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);}
-#recoverForm textarea{font-family:var(--mono);font-size:12.5px;width:100%;}
+#recoverForm textarea{font-family:var(--mono);font-size:calc(12.5px * var(--ts));width:100%;}
 .recovery-key-box{
   font-family:var(--mono);
-  font-size:14px;
+  font-size:calc(14px * var(--ts));
   letter-spacing:0.02em;
   text-align:center;
   word-break:break-all;
@@ -113,14 +113,14 @@
 }
 .recovery-actions{display:flex;gap:8px;}
 .recovery-actions .btn{flex:1;}
-.recovery-confirm{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin-top:18px;cursor:pointer;}
+.recovery-confirm{display:flex;gap:9px;align-items:flex-start;font-size:calc(13px * var(--ts));color:var(--ink-soft);margin-top:18px;cursor:pointer;}
 .recovery-confirm input{margin-top:1px;}
 
 /* ---------- Contraseñas: mosaico ----------
    Las fichas, la cabecera del cliente y el buscador son los de Clientes (views/clients.css); aquí,
    solo lo propio de las credenciales. */
 /* Aviso de contraseña maestra débil: bloque plano, sin raya lateral. */
-.vault-note{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:14px 14px 14px 20px;border-radius:var(--r-panel, var(--r-lg));border:1px solid var(--line);color:var(--ink-soft);font-size:12.5px;line-height:1.5;}
+.vault-note{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:14px 14px 14px 20px;border-radius:var(--r-panel, var(--r-lg));border:1px solid var(--line);color:var(--ink-soft);font-size:calc(12.5px * var(--ts));line-height:1.5;}
 .vault-note[hidden]{display:none;}
 .vault-note .btn{margin-left:auto;flex:none;}
 #vaultWrap{padding-bottom:28px;}
@@ -130,23 +130,23 @@
 .vault-client{min-height:186px;}
 .vault-names{margin:8px 0 0;overflow-wrap:anywhere;}
 .vault-types{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:16px;}
-.vault-types i{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;font-size:13px;font-style:normal;color:var(--ink);background:var(--pill);border-radius:12px;}
+.vault-types i{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;font-size:calc(13px * var(--ts));font-style:normal;color:var(--ink);background:var(--pill);border-radius:calc(var(--r-md) * 1.1);}
 .vault-types .icon,.vault-type .icon{margin:0;color:inherit;}
 /* Cómo se protege, al pie del menú «…» (la contraseña maestra y los dos pasos se cambian ahí). */
-.vault-menu-note{margin:5px 0 0;padding:9px 10px 6px;font-size:12px;line-height:1.5;color:var(--ink-soft);border-top:1px solid var(--line);}
+.vault-menu-note{margin:5px 0 0;padding:9px 10px 6px;font-size:calc(12px * var(--ts));line-height:1.5;color:var(--ink-soft);border-top:1px solid var(--line);}
 /* Sin nada guardado: el panel grande a la izquierda y uno por tipo a la derecha, a todo el alto. */
 .vault-start{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(3, minmax(150px, 1fr));gap:var(--gap);min-height:calc(100dvh - 60px - var(--gap));}
 .vault-start .cl-empty{grid-row:1 / -1;justify-content:center;padding:40px 24px;background:var(--surface);border-radius:var(--r-panel);}
-.vault-start .cl-empty h2{font-size:28px;font-weight:640;letter-spacing:-.045em;}
-.vault-start .cl-empty p{font-size:14px;text-wrap:pretty;}
+.vault-start .cl-empty h2{font-size:calc(28px * var(--ts));font-weight:640;letter-spacing:-.045em;}
+.vault-start .cl-empty p{font-size:calc(14px * var(--ts));text-wrap:pretty;}
 .vault-starter{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:20px;font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:0;border-radius:var(--r-panel);cursor:pointer;transition:background .15s ease;}
 .vault-starter:first-of-type{grid-column:span 2;}
 .vault-starter:hover{background:var(--inset-2);}
 .vault-starter i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:auto;background:var(--inset-2);border-radius:var(--r-lg);}
 .vault-starter i .icon{margin:0;color:inherit;}
 .vault-starter i svg{width:20px;height:20px;}
-.vault-starter b{margin-top:18px;font-size:16.5px;font-weight:620;letter-spacing:-.025em;}
-.vault-starter span{font-size:13px;color:var(--ink-soft);}
+.vault-starter b{margin-top:18px;font-size:calc(16.5px * var(--ts));font-weight:620;letter-spacing:-.025em;}
+.vault-starter span{font-size:calc(13px * var(--ts));color:var(--ink-soft);}
 @media (max-width:900px){
   .vault-start{grid-template-columns:1fr 1fr;grid-template-rows:none;min-height:0;}
   .vault-start .cl-empty{grid-row:auto;grid-column:1 / -1;}
@@ -159,23 +159,23 @@
 .vault-card .cl-tile-name::after{content:none;}
 .vault-card.dragging{opacity:.4;cursor:grabbing;}
 .vault-card.drag-over{outline:2px solid var(--accent-solid);outline-offset:2px;}
-.vault-type{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:10px;font-size:13px;}
+.vault-type{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:10px;font-size:calc(13px * var(--ts));}
 .vault-type > span:last-child{min-width:0;overflow-wrap:anywhere;}
 .vault-card .cl-tile-info{margin-top:6px;}
 .vault-card button.cl-contact{font:inherit;text-align:left;background:none;border:0;cursor:pointer;}
 .pass-value{min-width:0;letter-spacing:.14em;color:var(--ink-soft);}
 .vault-card .pass-value{color:inherit;}
 /* La contraseña a la vista se lee entera, aunque ocupe varias líneas. */
-.pass-value.is-shown,#vvPassValue{letter-spacing:0;font-family:var(--mono);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);cursor:text;-webkit-user-select:text;user-select:text;}
-.vault-card .pass-value.is-shown{font-size:14px;color:var(--ink);}
-.vault-card .vault-notes{width:100%;margin-top:8px;padding:8px 11px;white-space:pre-wrap;color:var(--ink);background:var(--pill);border-radius:12px;cursor:text;-webkit-user-select:text;user-select:text;}
+.pass-value.is-shown,#vvPassValue{letter-spacing:0;font-family:var(--mono);font-size:calc(13px * var(--ts));white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);cursor:text;-webkit-user-select:text;user-select:text;}
+.vault-card .pass-value.is-shown{font-size:calc(14px * var(--ts));color:var(--ink);}
+.vault-card .vault-notes{width:100%;margin-top:8px;padding:8px 11px;white-space:pre-wrap;color:var(--ink);background:var(--pill);border-radius:calc(var(--r-md) * 1.1);cursor:text;-webkit-user-select:text;user-select:text;}
 .vault-actions{display:flex;gap:7px;margin-top:auto;padding-top:14px;}
-.vault-actions button{min-height:36px;padding:0 13px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--pill);border:0;border-radius:12px;cursor:pointer;transition:background .12s ease, color .12s ease;}
+.vault-actions button{min-height:36px;padding:0 13px;font:inherit;font-size:calc(13.5px * var(--ts));font-weight:600;color:var(--ink);background:var(--pill);border:0;border-radius:calc(var(--r-md) * 1.1);cursor:pointer;transition:background .12s ease, color .12s ease;}
 .vault-copy{flex:1;}
 .vault-eye{display:grid;place-items:center;flex:none;width:38px;padding:0 !important;}
 .vault-actions button:hover{color:var(--bg);background:var(--ink);}
 .vault-actions button:focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
-.vault-hint{flex:none;font-size:13px;white-space:nowrap;}
+.vault-hint{flex:none;font-size:calc(13px * var(--ts));white-space:nowrap;}
 .vault-hint[hidden]{display:none;}
 .type-badge{background:var(--surface-2);color:var(--ink-soft);border-radius:var(--r-sm);}
 body.is-readonly #viewVault :is([data-action="new"],[data-action="new-type"]){display:none !important;}
@@ -197,7 +197,7 @@ body.is-readonly .vault-start .cl-empty{grid-column:1 / -1;}
    Mismo patrón que Ajustes: grupos con título y explicación, y dentro paneles sólidos
    con borde fino. Arriba, exportar e importar en dos paneles; debajo, las versiones. */
 .backup{max-width:860px;padding-top:4px;}
-.backup .settings-group h2{font-size:16px;letter-spacing:-0.015em;}
+.backup .settings-group h2{font-size:calc(16px * var(--ts));letter-spacing:-0.015em;}
 .data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
 .backup-tiles{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;}
 .backup-tile{
@@ -210,16 +210,16 @@ body.is-readonly .vault-start .cl-empty{grid-column:1 / -1;}
   border-radius:var(--r-xl);
   box-shadow:var(--shadow-sm);
 }
-.backup-tile h3{font-size:13.5px;font-weight:600;letter-spacing:-0.01em;margin:0 0 2px;}
-.backup-tile p{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 16px;}
+.backup-tile h3{font-size:calc(13.5px * var(--ts));font-weight:600;letter-spacing:-0.01em;margin:0 0 2px;}
+.backup-tile p{flex:1;font-size:calc(12.5px * var(--ts));line-height:1.5;color:var(--ink-soft);margin:0 0 16px;}
 .backup-tile-actions{display:flex;flex-wrap:wrap;gap:8px;}
 /* Resultado de exportar, importar o guardar una versión. */
-.backup-msg{margin:12px 0 0;padding:10px 14px;font-size:12.5px;line-height:1.5;border:1px solid var(--line);border-radius:var(--r-lg);}
+.backup-msg{margin:12px 0 0;padding:10px 14px;font-size:calc(12.5px * var(--ts));line-height:1.5;border:1px solid var(--line);border-radius:var(--r-lg);}
 .backup-status{color:var(--st-done);background:var(--st-done-bg);border-color:transparent;}
 .backup .lock-error.backup-msg{color:var(--danger);background:var(--danger-bg);border-color:transparent;}
 .backup .hint{margin:12px 0 0;}
 /* Letra pequeña del archivo: plegada, para no llenar la pantalla de avisos. */
-.backup-more{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
+.backup-more{margin-top:12px;font-size:calc(12.5px * var(--ts));line-height:1.5;color:var(--ink-soft);}
 .backup-more summary{
   display:inline-flex;
   align-items:center;
@@ -257,15 +257,15 @@ body.is-readonly .vault-start .cl-empty{grid-column:1 / -1;}
 .backup-version:first-child{border-top:0;}
 .backup-version-ic{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:var(--r-md);color:var(--ink-soft);background:var(--surface-2);}
 .backup-version-info{flex:1;min-width:0;}
-.backup-version strong{font-size:13px;font-weight:550;display:block;font-variant-numeric:tabular-nums;}
-.backup-version-info span{font-size:12.5px;color:var(--ink-soft);}
+.backup-version strong{font-size:calc(13px * var(--ts));font-weight:550;display:block;font-variant-numeric:tabular-nums;}
+.backup-version-info span{font-size:calc(12.5px * var(--ts));color:var(--ink-soft);}
 .backup-version-actions{display:flex;gap:6px;flex-wrap:wrap;}
-.backup-history > p{margin:0;padding:22px 16px;font-size:12.5px;color:var(--ink-faint);text-align:center;}
+.backup-history > p{margin:0;padding:22px 16px;font-size:calc(12.5px * var(--ts));color:var(--ink-faint);text-align:center;}
 .cloud-backup-setup,.cloud-backup-key{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);margin-bottom:12px;}
-.cloud-backup-setup label,.cloud-backup-key label{display:block;font-size:12.5px;color:var(--ink-soft);margin:12px 0 8px;}
+.cloud-backup-setup label,.cloud-backup-key label{display:block;font-size:calc(12.5px * var(--ts));color:var(--ink-soft);margin:12px 0 8px;}
 .cloud-backup-key label{margin-top:0;}
 .cloud-backup-setup .data-actions,.cloud-backup-key .data-actions{margin-bottom:0;}
-.cloud-backup-setup input,.cloud-backup-key input{flex:1;min-width:180px;font-family:var(--mono);font-size:12px;}
+.cloud-backup-setup input,.cloud-backup-key input{flex:1;min-width:180px;font-family:var(--mono);font-size:calc(12px * var(--ts));}
 .backup-forget{margin-top:10px;}
 @media(max-width:640px){
   .backup-tiles{grid-template-columns:minmax(0, 1fr);}

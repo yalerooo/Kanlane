@@ -35,7 +35,7 @@
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .project-switch{justify-content:center;padding:5px;border-color:transparent;background:transparent;}
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .project-switch-text,
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .project-switch-chevron{display:none;}
-  :root:not([data-nav="top"]):not([data-sidebar="full"]) .project-switch > .project-mark{width:30px;height:30px;font-size:11.5px;border-radius:9px;}
+  :root:not([data-nav="top"]):not([data-sidebar="full"]) .project-switch > .project-mark{width:30px;height:30px;font-size:calc(11.5px * var(--ts));border-radius:9px;}
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .search-trigger{width:40px;height:36px;padding:0;justify-content:center;margin-bottom:10px;}
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .search-trigger span,
   :root:not([data-nav="top"]):not([data-sidebar="full"]) .search-trigger .kbd{display:none;}
@@ -58,7 +58,7 @@
     height:15px;
     padding:0 3px;
     border-radius:8px;
-    font-size:9.5px;
+    font-size:calc(9.5px * var(--ts));
     line-height:15px;
     text-align:center;
     color:var(--ink-soft);
@@ -152,7 +152,7 @@
     height:48px;
     padding:0 2px;
     border-radius:var(--r-md);
-    font-size:10.5px;
+    font-size:calc(10.5px * var(--ts));
     font-weight:500;
     color:var(--ink-faint);
     -webkit-tap-highlight-color:transparent;
@@ -165,12 +165,9 @@
   .plugin-nav-toggle{top:0;right:0;width:18px;height:18px;z-index:1;}
   .plugin-nav-toggle svg{width:12px;height:12px;}
   .plugin-nav-list{position:fixed;right:12px;bottom:calc(var(--nav-h) + 8px);z-index:55;width:min(340px, calc(100vw - 24px));max-height:50vh;margin:0;padding:6px;overflow-y:auto;background:var(--surface-solid);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);}
-  .plugin-nav-item{height:auto;min-height:44px;padding:8px;font-size:13px;}
+  .plugin-nav-item{height:auto;min-height:44px;padding:8px;font-size:calc(13px * var(--ts));}
   .plugin-nav-name{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;}
-  .plugin-card-title h3{align-items:flex-start;}
-  .plugin-card-title h3 span,.plugin-card-title p{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;}
   .plugin-bar-text strong,.plugin-bar-text span{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;}
-  .plugin-hero-text h3 span{overflow-wrap:anywhere;}
   .tab:hover{background:transparent;}
   /* Sección activa: fondo suave de acento, con el icono y el texto en el color del texto. */
   .tab{transition:background .16s ease, color .16s ease;}
@@ -183,7 +180,7 @@
     height:16px;
     padding:0 4px;
     border-radius:8px;
-    font-size:10px;
+    font-size:calc(10px * var(--ts));
     line-height:16px;
     text-align:center;
     color:var(--ink-soft);
@@ -225,7 +222,7 @@
     height:30px;
     padding:0 11px;
     font-family:inherit;
-    font-size:12.5px;
+    font-size:calc(12.5px * var(--ts));
     font-weight:500;
     color:var(--ink-soft);
     background:transparent;
@@ -234,7 +231,7 @@
     cursor:pointer;
     -webkit-tap-highlight-color:transparent;
   }
-  .board-tab .count{font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+  .board-tab .count{font-size:calc(12px * var(--ts));color:var(--ink-faint);font-variant-numeric:tabular-nums;}
   .board-tab.is-active{color:var(--ink);background:var(--surface-2);border-color:transparent;}
   .board{
     grid-template-columns:none;
@@ -264,8 +261,6 @@
 }
 
 @media (max-width:600px){
-  .plugins-head{flex-wrap:wrap;row-gap:2px;}
-  .plugins-head .plugins-sub{flex-basis:100%;margin-left:0;}
   /* Una columna del tablero cada vez. */
   .board{grid-auto-columns:100%;gap:14px;}
 
@@ -292,7 +287,7 @@
   /* Controles un poco más grandes para el dedo. */
   .bar-tools input.bar-search,.dd-trigger{min-height:38px;}
   .btn{min-height:36px;}
-  input,select,textarea{font-size:16px;}
+  input,select,textarea{font-size:max(16px, calc(16px * var(--ts)));}
   #btnNewClient,#btnNew,#calNewMeeting,#btnNewVault,#btnLock{font-size:0;gap:0;width:38px;padding:0;justify-content:center;flex:none;}
   #btnNewClient svg,#btnNew svg,#calNewMeeting svg,#btnNewVault svg,#btnLock svg{width:18px;height:18px;}
   /* En móvil, «Nuevo contacto» se añade desde la ficha de su cliente. */
@@ -314,7 +309,7 @@
     backdrop-filter:none;
   }
   .page-head .titles{order:0;flex:1 1 0;min-width:0;min-height:38px;}
-  .page-head h1{font-size:20px;letter-spacing:-0.02em;overflow:hidden;text-overflow:ellipsis;}
+  .page-head h1{font-size:calc(20px * var(--ts));letter-spacing:-0.02em;overflow:hidden;text-overflow:ellipsis;}
   .bar-tools:not([hidden]):not(.is-locked){display:contents;}
   .bar-sep,.bar-push,.bar-meta{display:none;}
   /* Saltos de línea de la cabecera. */
@@ -334,7 +329,7 @@
   .bar-tools[data-bar="tasks"] .gh-sync,.bar-tools[data-bar="tasks"] .ext-slot{order:7;}
   /* Calendario: mes con flechas y «Hoy»; debajo, la vista y el filtro de cliente. */
   .bar-tools[data-bar="calendar"] .cal-nav{order:4;flex:1 1 0;min-width:0;}
-  .bar-tools[data-bar="calendar"] .cal-month{flex:1;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;}
+  .bar-tools[data-bar="calendar"] .cal-month{flex:1;font-size:calc(14px * var(--ts));text-align:center;overflow:hidden;text-overflow:ellipsis;}
   .bar-tools[data-bar="calendar"] #calToday{order:4;}
   .bar-tools[data-bar="calendar"] .segmented{order:7;flex:1 1 0;}
   .bar-tools[data-bar="calendar"] .segmented button{flex:1;padding:0 6px;}
@@ -351,15 +346,13 @@
 @keyframes sheet-in{from{transform:translateY(24px);opacity:.4;}to{transform:none;opacity:1;}}
 
 @media (max-width:600px){
-  .plugin-add .btn{flex:none;}
-  .plugin-grid{grid-template-columns:minmax(0,1fr);}
   .plugin-frame-wrap{min-height:300px;}
 }
 
 @media (max-width:380px){
   .main{padding-left:8px;padding-right:8px;}
   .board-tabs{margin:0 -8px 10px;padding:0 10px 2px;}
-  .tab{font-size:9.5px;}
+  .tab{font-size:calc(9.5px * var(--ts));}
 }
 
 /* Dedos: botones pequeños un poco más grandes (mínimo ~36 px de alto). */

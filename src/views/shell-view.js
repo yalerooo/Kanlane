@@ -119,7 +119,7 @@
         const name = m.name || p.id;
         const hue = typeof m.color === 'number' ? m.color : hueFor(p.id);
         return '<button type="button" class="plugin-nav-item' + (p.id === activeId ? ' is-active' : '') + '" data-plugin-id="' + esc(p.id) + '" title="' + esc(name) + '"' + (p.id === activeId ? ' aria-current="page"' : '') + '>' +
-          '<span class="plugin-nav-icon" style="--h:' + hue + '" aria-hidden="true">' + icons.svg(m.icon, 13) + '</span><span class="plugin-nav-name" translate="no">' + esc(name) + '</span></button>';
+          '<span class="plugin-nav-icon" style="--h:' + hue + '" aria-hidden="true">' + icons.ofPlugin(m, 12) + '</span><span class="plugin-nav-name" translate="no">' + esc(name) + '</span></button>';
       }).join('');
       if(!this.pluginNavHasItems) this.setPluginNavExpanded(false);
     }

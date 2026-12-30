@@ -43,7 +43,7 @@
 .att-file{
   display:inline-flex;align-items:center;gap:8px;max-width:100%;
   padding:7px 11px;border:1px solid var(--line-strong);border-radius:var(--r-md);
-  background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:calc(12.5px * var(--ts));cursor:pointer;text-align:left;
   transition:background .12s ease, border-color .12s ease;
 }
 .att-file:hover{background:var(--hover);border-color:var(--ink-faint);}
@@ -61,7 +61,7 @@
 .att-chip{
   display:inline-flex;align-items:center;gap:7px;max-width:240px;
   padding:4px 4px 4px 8px;border:1px solid var(--line-strong);border-radius:var(--r-md);
-  background:var(--surface);font-size:12px;color:var(--ink);
+  background:var(--surface);font-size:calc(12px * var(--ts));color:var(--ink);
 }
 .att-chip img{flex:none;width:28px;height:28px;margin-left:-4px;border-radius:6px;object-fit:cover;}
 .att-chip-remove{
@@ -93,7 +93,7 @@ dialog.lightbox::backdrop{background:rgba(8,8,10,0.88);-webkit-backdrop-filter:b
 .lightbox-close{top:12px;right:12px;}
 .lightbox-prev{left:12px;top:50%;transform:translateY(-50%);}
 .lightbox-next{right:12px;top:50%;transform:translateY(-50%);}
-.lightbox-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);margin:0;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-variant-numeric:tabular-nums;}
+.lightbox-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);margin:0;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.12);color:#fff;font-size:calc(12px * var(--ts));font-variant-numeric:tabular-nums;}
 .lightbox-count[hidden]{display:none;}
 @media (max-width: 760px){
   dialog.lightbox{padding:56px 12px 48px;}

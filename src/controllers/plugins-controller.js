@@ -12,12 +12,12 @@
   const THEME_VARS = ['--bg', '--surface', '--surface-2', '--hover', '--ink', '--ink-soft', '--ink-faint',
     '--line', '--line-strong', '--accent', '--accent-solid', '--accent-ink', '--accent-soft',
     '--danger', '--danger-bg', '--st-pend', '--st-proc', '--st-wait', '--st-done', '--meet',
-    '--r-sm', '--r-md', '--r-lg', '--r-xl', '--font', '--mono'];
+    '--r-sm', '--r-md', '--r-lg', '--r-xl', '--font', '--mono', '--ts', '--tint', '--gap'];
   const EVENT_DELAY_MS = 250;
-  const RADII = {sharp:{sm:2, md:3, lg:4, xl:6}, round:{sm:7, md:10, lg:14, xl:18}};
+  const RADII = {sharp:{sm:2, md:3, lg:4, xl:6}, round:{sm:10, md:15, lg:21, xl:27}};
   const DENSITIES = ['compact', 'normal', 'comfortable'];
   const THEMES = ['system', 'light', 'dark'];
-  const PALETTES = ['default', 'warm', 'cool', 'slate'];
+  const PALETTES = ['default', 'warm', 'cool', 'slate', 'sage', 'rose'];
   const FONTS = ['default', 'system', 'serif', 'mono'];
   const TEXT_SIZES = ['small', 'normal', 'large'];
   const NAVS = ['side', 'top'];
@@ -25,6 +25,8 @@
   const GLASSES = ['solid', 'soft', 'normal', 'strong'];
   const WASHES = ['none', 'soft', 'normal', 'strong'];
   const MOTIONS = ['normal', 'reduced'];
+  /* Cuánto se tiñen las fichas con el color de su cliente. */
+  const TINTS = ['none', 'normal', 'strong'];
 
   const {fail, str, sameSet, cleanTask, cleanClient, cleanContact, cleanMeeting, cleanForm, YMD, HM, HEX} = Workhub.pluginClean;
 
@@ -93,14 +95,20 @@
       return host.validateManifest(p.manifest || {}, !!p.official).manifest || p.manifest || {};
     }
 
+    /* La frase corta de la tienda; los de terceros no la tienen. */
+    taglineOf(p){
+      const o = p.official && Workhub.services.officialPlugins.find((x) => x.manifest.id === p.id);
+      return o ? o.tagline : '';
+    }
+
     installedList(){
-      return this.plugins.list().map((p) => ({id:p.id, url:p.url, manifest:this.manifestOf(p), official:!!p.official, granted:p.granted || [], installedAt:p.installedAt}));
+      return this.plugins.list().map((p) => ({id:p.id, url:p.url, manifest:this.manifestOf(p), tagline:this.taglineOf(p), official:!!p.official, granted:p.granted || [], installedAt:p.installedAt}));
     }
 
     render(){
       const installed = this.installedList();
       const official = Workhub.services.officialPlugins.map((o) => ({
-        url: o.url, manifest: o.manifest, installed: !!this.plugins.find(o.manifest.id)
+        url: o.url, manifest: o.manifest, tagline: o.tagline, installed: !!this.plugins.find(o.manifest.id)
       }));
       this.view.render(installed, official, this.canManage());
       this.app.shell.renderPluginNav(installed, this.active && this.active.id);
@@ -201,7 +209,7 @@
         v.theme = params.theme;
       }
       if(params.palette != null){
-        if(PALETTES.indexOf(params.palette) === -1) throw fail('bad-params', 'palette: "default", "warm", "cool" o "slate".');
+        if(PALETTES.indexOf(params.palette) === -1) throw fail('bad-params', 'palette: "default", "warm", "cool", "slate", "sage" o "rose".');
         v.palette = params.palette;
       }
       if(params.font != null){
@@ -223,6 +231,10 @@
       if(params.wash != null){
         if(WASHES.indexOf(params.wash) === -1) throw fail('bad-params', 'wash: "none", "soft", "normal" o "strong".');
         v.wash = params.wash;
+      }
+      if(params.tint != null){
+        if(TINTS.indexOf(params.tint) === -1) throw fail('bad-params', 'tint: "none", "normal" o "strong".');
+        v.tint = params.tint;
       }
       if(params.veil != null){
         if(!Array.isArray(params.veil) || params.veil.length !== 2 || !params.veil.every((c) => HEX.test(String(c)))) throw fail('bad-params', 'veil: dos colores #RRGGBB.');
@@ -281,11 +293,13 @@
         root.style.setProperty('--hue-b', v.veil[1]);
       }
       /* De serie no hay cristal ni velo, así que «normal» también se marca; las animaciones, solo si cambian. */
-      [['data-glass', v.glass], ['data-wash', v.wash], ['data-motion', v.motion === 'normal' ? null : v.motion]].forEach(([attr, value]) => {
+      [['data-glass', v.glass], ['data-wash', v.wash], ['data-motion', v.motion === 'normal' ? null : v.motion], ['data-tint', v.tint === 'normal' ? null : v.tint]].forEach(([attr, value]) => {
         if(value) root.setAttribute(attr, value);
         else root.removeAttribute(attr);
       });
       this.schedule('theme', () => this.theme());
+      /* Con el menú en otro sitio, el plugin abierto dispone de otro alto. */
+      this.view.fitStage();
     }
 
     /* ---------- Instalar ---------- */

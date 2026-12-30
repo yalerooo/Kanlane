@@ -12,6 +12,7 @@ Puedes publicarlo donde quieras (GitHub Pages, Cloudflare Pages, tu propio servi
 - [Cómo funciona](#cómo-funciona)
 - [Tu primer plugin en 5 minutos](#tu-primer-plugin-en-5-minutos)
 - [El manifiesto](#el-manifiesto)
+- [Tu dibujo en la tienda](#tu-dibujo-en-la-tienda)
 - [Permisos](#permisos)
 - [Referencia de la API](#referencia-de-la-api)
 - [Integrarse en Kanlane: botones, etiquetas y apariencia](#integrarse-en-workhub-botones-etiquetas-y-apariencia)
@@ -64,7 +65,7 @@ Las dos instancias comparten el almacenamiento. Cuando una guarda algo, la otra 
 1. Copia la carpeta [`plugins/plantilla`](../plugins/plantilla) de este repositorio. Tiene `index.html` y `plantilla.js`.
 2. En `plantilla.js`, cambia el **manifiesto**: sobre todo `id` y `name`.
 3. Publica la carpeta en una web con **https**, por ejemplo con GitHub Pages: crea un repositorio, sube los archivos y activa *Settings → Pages*.
-4. En Kanlane: **Plugins** → pega la dirección de tu `index.html` → **Añadir** → revisa los permisos → **Instalar**.
+4. En Kanlane: **Plugins** → **Añadir con un enlace** → pega la dirección de tu `index.html` → **Añadir** → revisa los permisos → **Instalar**.
 
 El esqueleto mínimo es este:
 
@@ -112,8 +113,9 @@ Es el objeto que pasas a `WorkhubPlugin.connect(manifiesto)`. Kanlane lo muestra
 | `description` | No | Una o dos frases (hasta 200 caracteres). |
 | `author` | No | Tu nombre o el de tu empresa. |
 | `homepage` | No | Web o repositorio del plugin (https). |
-| `icon` | No | Nombre de un icono de Kanlane (lista abajo), por ejemplo `chart`. Se dibuja en blanco sobre el color del plugin. Si no existe, se usa `puzzle`. **No se admiten emojis ni imágenes**: así todos los plugins se ven coherentes y ninguno puede inyectar contenido en Kanlane. |
+| `icon` | No | Nombre de un icono de Kanlane (lista abajo), por ejemplo `chart`. Se dibuja en el color del plugin. Si no existe, se usa `puzzle`. **No se admiten emojis ni imágenes**: así todos los plugins se ven coherentes y ninguno puede inyectar contenido en Kanlane. |
 | `color` | No | Tono del color del icono, de `0` a `359` (rueda de color HSL: `0` rojo, `24` naranja, `145` verde, `214` azul, `262` violeta, `328` rosa). Si no lo indicas, sale uno a partir del `id`. |
+| `scene` | No | Tu dibujo animado en la tienda ([más abajo](#tu-dibujo-en-la-tienda)). Si no lo pones, Kanlane te da uno hecho con tu icono. |
 | `permissions` | No | Lista de permisos (siguiente apartado). Pide **solo** los que uses. |
 
 ### Iconos disponibles
@@ -135,6 +137,40 @@ Es el objeto que pasas a `WorkhubPlugin.connect(manifiesto)`. Kanlane lo muestra
 | `target` | objetivos | `bolt` | automatizaciones |
 | `sparkles` | IA, extras | `code` | desarrollo |
 | `shield` | seguridad | `star` | favoritos |
+
+## Tu dibujo en la tienda
+
+Cada plugin se presenta con un dibujo animado que cuenta qué hace. **La plantilla ya trae uno: cámbialo por el tuyo.** Si no pones ninguno, Kanlane dibuja tu icono con unas piezas alrededor, distintas para cada plugin y también animadas.
+
+No es una imagen: es una **lista de piezas** que dibuja y mueve Kanlane. Por eso todos los plugins se ven parte de la app, en claro y en oscuro, y ninguno puede romperla.
+
+```js
+scene: {
+  shapes: [
+    {type:'block', x:90,  y:70, w:30, h:82,  r:9, color:'soft', move:'grow'},
+    {type:'block', x:130, y:44, w:30, h:108, r:9, color:'mid',  move:'grow'},
+    {type:'block', x:170, y:20, w:30, h:132, r:9, color:'full', move:'grow'},
+    {type:'icon',  x:240, y:60, size:40, name:'trending', move:'draw'}
+  ]
+}
+```
+
+El lienzo mide **320 × 152**, con el origen arriba a la izquierda. En `circle`, `ring`, `text` e `icon`, `x` e `y` son el centro. Las piezas se pintan y se animan en el orden de la lista.
+
+| `type` | Campos |
+|---|---|
+| `block` | `x`, `y`, `w`, `h` y `r` (esquinas, 0–40) |
+| `circle` | `x`, `y`, `r` |
+| `ring` | `x`, `y`, `r`, `width` (2–20) y `value` (de 0,02 a 1: qué parte del aro se llena) |
+| `line` | `points`, los puntos seguidos (`[x1, y1, x2, y2…]`, de 2 a 12), y `width` (2–14) |
+| `text` | `x`, `y`, `size` (10–44) y `text` (hasta 6 caracteres) |
+| `icon` | `x`, `y`, `size` (14–72) y `name` (uno de los iconos de arriba) |
+
+- **`color`:** `card` (el blanco de las tarjetas), `soft`, `mid` y `full` (el color de tu plugin, de menos a más) o `ink` (el del texto).
+- **`move`:** `grow` (crece desde abajo), `pop` (aparece con un rebote), `slide` (entra desde `from`: `left`, `right`, `up` o `down`), `draw` (se traza; en `ring`, `line` e `icon`), `float`, `pulse`, `spin` o `none`.
+- **Entre 2 y 24 piezas**, y alguna tiene que moverse. Si algo no cuadra, al instalar el plugin Kanlane dice qué pieza y qué campo es.
+- **Para verlo:** instala tu plugin desde `http://localhost`; el dibujo sale en la ventana de instalar. Al cambiarlo, los proyectos que ya lo tienen lo reciben la próxima vez que alguien con permiso abra el plugin.
+- El dibujo quieto es siempre el final de la animación: es lo que ve quien tiene el movimiento reducido.
 
 ## Permisos
 
@@ -354,11 +390,12 @@ await wh.ui.setTaskBadges({});   // quitarlas todas
 await wh.ui.setAppearance({
   accent: '#16A36A',     // color de acento (#RRGGBB) o null para el de Ajustes
   theme: 'dark',         // 'system', 'light', 'dark' o null para seguir Ajustes
-  palette: 'warm',       // 'default', 'warm', 'cool' o 'slate'
+  palette: 'warm',       // 'default', 'warm', 'cool', 'slate', 'sage' o 'rose'
   font: 'serif',         // 'default', 'system', 'serif' o 'mono'
   textSize: 'large',     // 'small', 'normal' o 'large'
   radius: 'round',       // 'sharp' (rectas), 'normal' o 'round' (redondeadas)
-  density: 'compact',    // 'compact', 'normal' o 'comfortable'
+  density: 'compact',    // 'compact', 'normal' o 'comfortable': separación entre paneles y aire de dentro
+  tint: 'strong',        // color de las fichas de clientes, contraseñas y plugins: 'none', 'normal' o 'strong'
   nav: 'top',            // 'side' (lateral), 'top' (barra arriba) o null para seguir Ajustes
   glass: 'strong',       // cristal de las barras y lo superpuesto: 'solid' (opaco, lo de serie), 'soft', 'normal' o 'strong'
   wash: 'soft',          // velo de color del fondo: 'none' (lo de serie), 'soft', 'normal' o 'strong'
@@ -394,7 +431,7 @@ off(); // dejar de escuchar
 
 Incluye `workhub-plugin.css`. El SDK aplica al conectar los colores del usuario (tema claro u oscuro y color de acento) como variables CSS, y los actualiza si cambian.
 
-- **Variables:** `--bg`, `--surface`, `--surface-2`, `--ink`, `--ink-soft`, `--ink-faint`, `--line`, `--accent`, `--accent-solid`, `--accent-ink`, `--accent-soft`, `--danger`, `--st-pend`, `--st-proc`, `--st-wait`, `--st-done`, `--r-md`, `--r-lg`, `--font`, `--mono`…
+- **Variables:** `--bg`, `--surface`, `--surface-2`, `--ink`, `--ink-soft`, `--ink-faint`, `--line`, `--accent`, `--accent-solid`, `--accent-ink`, `--accent-soft`, `--danger`, `--st-pend`, `--st-proc`, `--st-wait`, `--st-done`, `--r-md`, `--ts` (escala del texto), `--gap` (separación entre paneles), `--tint` (tinte de las fichas), `--r-lg`, `--font`, `--mono`…
 - **Clases listas:**
   - botones `wh-btn` (y `is-primary`, `is-danger`);
   - campos `wh-input` y `wh-select`;

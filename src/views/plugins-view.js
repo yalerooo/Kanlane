@@ -5,12 +5,10 @@
   const {esc, closest, hueFor} = Workhub.utils.html;
   const pluginHost = Workhub.services.pluginHost;
   const icons = Workhub.views.pluginIcons;
+  const scenes = Workhub.views.pluginScenes;
   const $ = (id) => document.getElementById(id);
-  const svg = (d, size) => '<svg viewBox="0 0 24 24" width="' + (size || 14) + '" height="' + (size || 14) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const MORE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
   const VERIFIED = '<svg class="plugin-verified" viewBox="0 0 24 24" width="15" height="15" aria-label="Oficial" role="img"><path fill="currentColor" d="M12 1.5l2.4 1.8 3-.1 1 2.8 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-1 2.8-3-.1L12 20.5l-2.4-1.8-3 .1-1-2.8L3.1 14.3l.9-2.9-.9-2.9L5.6 6.8l1-2.8 3 .1Z"/><path d="M8.5 11.8l2.3 2.3 4.7-4.7" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const SHIELD = svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 12l2 2 4-4"/>', 16);
-  const EXTERNAL = svg('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>', 13);
-  const LINK = svg('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', 16);
 
   function hostOf(url){
     try{
@@ -23,9 +21,9 @@
     return typeof m.color === 'number' ? m.color : hueFor(m.id || m.name || '');
   }
 
-  /* Icono del plugin sobre un degradado de su color. */
+  /* Icono del plugin sobre su color. */
   function tileHtml(m, cls, size){
-    return '<span class="plugin-tile' + (cls ? ' ' + cls : '') + '" style="--h:' + hueOf(m) + '" aria-hidden="true">' + icons.svg(m.icon, size) + '</span>';
+    return '<span class="plugin-tile' + (cls ? ' ' + cls : '') + '" style="--h:' + hueOf(m) + '" aria-hidden="true">' + icons.ofPlugin(m, size) + '</span>';
   }
 
   function sourceText(url, official){
@@ -43,15 +41,14 @@
       this.home = $('pluginsHome');
       this.installed = $('pluginsInstalled');
       this.official = $('pluginsOfficial');
-      /* «Añadir con un enlace» enseña el campo. */
+      /* «Añadir con un enlace»: la pieza se convierte en el campo, y vuelve. */
+      this.linkTile = $('pluginLinkTile');
       this.byLink = $('btnPluginByLink');
-      this.byLink.addEventListener('click', () => {
-        const on = $('pluginsHome').classList.toggle('with-link');
-        this.byLink.setAttribute('aria-expanded', String(on));
-        if(on) $('pluginUrl').focus();
+      this.byLink.addEventListener('click', () => this.showLink(true));
+      $('btnPluginLinkCancel').addEventListener('click', () => this.showLink(false));
+      this.linkTile.addEventListener('keydown', (ev) => {
+        if(ev.key === 'Escape' && this.home.classList.contains('with-link')) this.showLink(false);
       });
-      this.installedEmpty = $('pluginsInstalledEmpty');
-      this.installedCount = $('pluginsInstalledCount');
       this.form = $('formPluginUrl');
       this.readonlyNotice = $('pluginsReadonlyNotice');
       this.urlInput = $('pluginUrl');
@@ -67,6 +64,7 @@
 
       this.dlg = $('dlgPlugin');
       this.dlgBody = $('pluginDlgBody');
+      this.dlgHead = $('pluginDlgHead');
       this.dlgTitle = $('pluginDlgTitle');
       this.dlgConfirm = $('btnPluginConfirm');
       this.dlgRemove = $('btnPluginRemove');
@@ -96,16 +94,27 @@
       });
     }
 
-    /* handlers: {open(id), details(id), install(officialIndex), officialDetails(officialIndex)} */
+    showLink(on){
+      this.home.classList.toggle('with-link', on);
+      this.byLink.setAttribute('aria-expanded', String(on));
+      if(on) this.urlInput.focus();
+      else {
+        this.clearUrl();
+        this.formMsg.hidden = true;
+        this.byLink.focus();
+      }
+    }
+
+    /* handlers: {open(id), details(id), install(officialIndex), officialDetails(officialIndex)}.
+       Toda la pieza hace lo de su nombre; «…» e «Instalar», lo suyo. */
     bindCards(handlers){
       const onClick = (ev) => {
         const btn = closest(ev.target, '[data-plugin-action]');
-        const card = closest(ev.target, '.plugin-card');
-        if(!btn && !card) return;
-        const el = btn || card;
-        const id = el.getAttribute('data-id');
-        const index = +el.getAttribute('data-index');
-        switch(el.getAttribute('data-plugin-action')){
+        if(!btn) return;
+        const tile = closest(btn, '.pg-tile');
+        const id = tile.getAttribute('data-id');
+        const index = +tile.getAttribute('data-index');
+        switch(btn.getAttribute('data-plugin-action')){
           case 'open': handlers.open(id); break;
           case 'details': handlers.details(id); break;
           case 'install': handlers.install(index); break;
@@ -114,12 +123,6 @@
       };
       this.installed.addEventListener('click', onClick);
       this.official.addEventListener('click', onClick);
-      const onKey = (ev) => {
-        const card = ev.target.classList && ev.target.classList.contains('plugin-card') ? ev.target : null;
-        if(card && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); onClick({target:card}); }
-      };
-      this.installed.addEventListener('keydown', onKey);
-      this.official.addEventListener('keydown', onKey);
     }
 
     /* handlers: {back(), details(), review()} */
@@ -157,53 +160,54 @@
 
     clearUrl(){ this.urlInput.value = ''; }
 
-    _card(m, opts){
-      const official = opts.official;
-      const perms = (m.permissions || []).map((p) => (pluginHost.PERMISSION_INFO[p] || {short:p}).short);
-      const meta = [m.author || 'Autor desconocido', 'v' + (m.version || '1.0.0'), official ? '' : sourceText(opts.url, false)].filter(Boolean).join(' · ');
-      return '<article class="plugin-card" tabindex="' + (opts.cardAction ? '0' : '-1') + '" style="--h:' + hueOf(m) + '" data-plugin-action="' + opts.cardAction + '" ' + opts.dataAttr + (opts.cardAction ? ' aria-label="' + esc(m.name) + ': ver detalles"' : '') + '>' +
-        '<div class="plugin-card-head">' + tileHtml(m, '', 19) +
-          '<div class="plugin-card-title"><h3><span>' + esc(m.name) + '</span>' + (official ? VERIFIED : '') + '</h3>' +
-          '<p>' + esc(meta) + '</p></div>' +
-        '</div>' +
-        '<p class="plugin-desc">' + esc(m.description || 'Sin descripción.') + '</p>' +
-        /* Permisos como etiquetas; en el pie, el estado y la acción. */
-        (perms.length ? '<div class="plugin-perm-line">' + perms.map((p) => '<span class="pill">' + esc(p) + '</span>').join('') + '</div>' : '') +
-        '<div class="plugin-card-foot"><span>' + (perms.length ? (opts.state || '') : 'Sin acceso a tus datos') + '</span>' +
-          (opts.actions ? '<div class="plugin-card-actions">' + opts.actions + '</div>' : '') +
-        '</div>' +
-        '</article>';
+    /* opts: {official, tagline, action (lo que hace la pieza), data, button} */
+    _tile(m, opts){
+      const name = esc(m.name || '');
+      return '<article class="pg-tile cl-tile' + (opts.action ? '' : ' is-off') + '" style="--h:' + hueOf(m) + '" ' + opts.data + '>' +
+        scenes.html(m, opts.official) +
+        '<div class="pg-info"><h3>' + (opts.action ? '<button type="button" class="pg-name" data-plugin-action="' + opts.action + '" translate="no">' + name + '</button>' : '<span class="pg-name" translate="no">' + name + '</span>') + '</h3>' +
+          (opts.tagline || m.description ? '<p class="pg-tag">' + esc(opts.tagline || m.description) + '</p>' : '') +
+          /* De quién es, solo si no es de Kanlane. */
+          (opts.official ? '' : '<span class="pg-by">' + esc(Workhub.t('De {name}', {name:m.author || Workhub.t('autor desconocido')})) + '</span>') +
+          (opts.install || '') + '</div>' + (opts.more || '') + '</article>';
     }
 
-    /* installed: [{id, url, manifest, official}], official: [{url, manifest, installed}] */
+    /* installed: [{id, url, manifest, tagline, official}], official: [{url, manifest, tagline, installed}] */
     render(installed, official, canManage){
       const editable = canManage !== false;
-      this.form.hidden = !editable;
-      this.byLink.hidden = !editable;
+      this.linkTile.hidden = !editable;
       this.readonlyNotice.hidden = editable;
-      this.installedEmpty.hidden = installed.length > 0;
-      this.installed.hidden = !installed.length;
-      this.installedCount.textContent = installed.length ? String(installed.length) : '';
-      this.installed.innerHTML = installed.map((p) => this._card(p.manifest || {}, {
-        official: p.official,
-        url: p.url,
-        cardAction: 'details',
-        dataAttr: 'data-id="' + esc(p.id) + '"',
-        state: 'Instalado',
-        actions: this.fileMode ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-plugin-action="open" data-id="' + esc(p.id) + '">Abrir</button>'
-      })).join('');
+      $('pluginsInstalledHead').hidden = !installed.length;
+      this.home.classList.toggle('is-empty', !installed.length);
+      this._fill(this.installed, installed.map((p) => {
+        const label = esc(Workhub.t('Detalles de {name}', {name:(p.manifest || {}).name || ''}));
+        return this._tile(p.manifest || {}, {
+          official: p.official,
+          tagline: p.tagline,
+          action: this.fileMode ? 'details' : 'open',
+          data: 'data-id="' + esc(p.id) + '"',
+          more: '<button type="button" class="pg-details" data-plugin-action="details" aria-label="' + label + '" title="' + esc(Workhub.t('Detalles')) + '">' + MORE + '</button>'
+        });
+      }).join(''));
 
       /* Los oficiales ya instalados salen arriba: aquí, solo los que faltan (con su número de siempre). */
-      document.getElementById('pluginsOfficialHead').hidden = this.official.hidden = official.every((o) => o.installed);
-      this.official.innerHTML = official.map((o, i) => (o.installed ? '' : this._card(o.manifest, {
+      $('pluginsOfficialHead').hidden = this.official.hidden = official.every((o) => o.installed);
+      this._fill(this.official, official.map((o, i) => (o.installed ? '' : this._tile(o.manifest, {
         official: true,
-        url: o.url,
-        cardAction: editable ? 'official-details' : '',
-        dataAttr: 'data-index="' + i + '"',
-        state: '',
-        actions: this.fileMode || !editable ? ''
-          : '<button type="button" class="btn btn-primary btn-sm" data-plugin-action="install" data-index="' + i + '">Instalar</button>'
-      }))).join('');
+        tagline: o.tagline,
+        action: editable ? 'official-details' : '',
+        data: 'data-index="' + i + '"',
+        install: this.fileMode || !editable ? ''
+          : '<button type="button" class="btn btn-primary btn-sm" data-plugin-action="install">Instalar</button>'
+      }))).join(''));
+    }
+
+    /* Solo se vuelve a pintar si algo ha cambiado: si no, los dibujos empezarían otra vez. */
+    _fill(box, html){
+      if(box._html === html) return;
+      box._html = html;
+      box.innerHTML = html;
+      scenes.watch(box);
     }
 
     /* ---------- Plugin abierto ---------- */
@@ -224,10 +228,10 @@
       this.home.hidden = true;
       this.stage.hidden = false;
       this.syncOpenClass();
-      this.stageTile.outerHTML = tileHtml(m, 'is-sm', 16).replace('<span class="plugin-tile', '<span id="pluginStageTile" class="plugin-tile');
+      this.stageTile.outerHTML = tileHtml(m, '', 20).replace('<span class="plugin-tile', '<span id="pluginStageTile" class="plugin-tile');
       this.stageTile = $('pluginStageTile');
       this.stageName.innerHTML = esc(m.name) + (plugin.official ? VERIFIED : '');
-      this.stageMeta.textContent = (m.author ? m.author + ' · ' : '') + sourceText(plugin.url, plugin.official);
+      this.stageMeta.textContent = (m.author && !plugin.official ? m.author + ' · ' : '') + sourceText(plugin.url, plugin.official);
       this.setNotice(null);
       this.fitStage();
     }
@@ -260,39 +264,33 @@
       this.dlg.style.setProperty('--h', hueOf(m));
       this.dlgTitle.textContent = mode === 'install' ? 'Instalar plugin' : mode === 'review' ? 'Permisos nuevos' : 'Detalles del plugin';
 
-      const facts = [
-        ['Versión', esc(m.version || '1.0.0')],
-        ['Autor', esc(m.author || 'Desconocido')],
-        ['Origen', info.official ? 'Oficial de Kanlane' : '<span class="plugin-mono">' + esc(host || info.url) + '</span>']
-      ];
+      const facts = [['Versión', esc(m.version || '1.0.0')]];
       if(mode === 'details' && info.installedAt) facts.push(['Instalado', esc(dateText(info.installedAt))]);
-      facts.push(['Identificador', '<span class="plugin-mono">' + esc(m.id) + '</span>']);
+      if(!info.official) facts.push(['Origen', esc(info.url)]);
+      facts.push(['Identificador', esc(m.id)]);
 
-      const permTitle = mode === 'install' ? 'Qué podrá hacer' : mode === 'review' ? 'Esta versión pide además' : 'Permisos concedidos';
+      /* De quién es: en los de terceros, también de qué sitio viene. */
+      const by = info.official ? esc(Workhub.t('Oficial de Kanlane'))
+        : esc(m.author || Workhub.t('Autor desconocido')) + ' · ' + (homepage ? '<a href="' + esc(homepage) + '" target="_blank" rel="noopener noreferrer">' + esc(host || homepage) + '</a>' : esc(host || info.url));
+      this.dlgHead.innerHTML =
+        '<div class="vs-name"><span class="vs-mark" aria-hidden="true">' + icons.ofPlugin(m, 24) + '</span><div><h3 id="pluginDlgName"><span translate="no">' + esc(m.name) + '</span>' + (info.official ? VERIFIED : '') + '</h3><p>' + by + '</p></div></div>' +
+        (m.description ? '<p class="pg-lead">' + esc(m.description) + '</p>' : '') +
+        '<div class="pg-sheet-scene">' + (mode === 'install' ? scenes.html(m, info.official, 'b') : '') + '</div>';
+
+      const permTitle = mode === 'install' ? 'Qué podrá hacer' : mode === 'review' ? 'Esta versión pide además' : 'Qué puede hacer';
       this.dlgBody.innerHTML =
-        '<div class="plugin-hero">' + tileHtml(m, 'is-lg', 28) +
-          '<div class="plugin-hero-text"><h3><span>' + esc(m.name) + '</span>' + (info.official ? VERIFIED : '') + '</h3>' +
-          '<p>' + esc(m.author || 'Autor desconocido') + ' · v' + esc(m.version || '1.0.0') + '</p>' +
-          (homepage ? '<a class="plugin-home" href="' + esc(homepage) + '" target="_blank" rel="noopener noreferrer">' + EXTERNAL + 'Web del plugin</a>' : '') +
-          '</div></div>' +
-        (m.description ? '<p class="plugin-lead">' + esc(m.description) + '</p>' : '') +
-        '<section class="plugin-section"><h4>' + permTitle + '</h4>' +
+        '<section class="ft-panel"><h4>' + permTitle + '</h4>' +
           (perms.length
-            ? '<ul class="plugin-perms">' + perms.map((p) => {
-                const info2 = pluginHost.PERMISSION_INFO[p] || {short:p, icon:'puzzle'};
-                return '<li><span class="plugin-perm-icon">' + icons.svg(info2.icon, 15) + '</span><div><strong>' + esc(info2.short) + '</strong><span>' + esc(pluginHost.PERMISSIONS[p] || p) + '</span></div></li>';
-              }).join('') + '</ul>'
-            : '<p class="plugin-none">Ningún permiso: no puede leer ni cambiar tus datos.</p>') +
+            ? '<ul class="pg-perms">' + perms.map((p) => '<li><i>' + icons.svg((pluginHost.PERMISSION_INFO[p] || {icon:'puzzle'}).icon, 16) + '</i><span>' + esc(pluginHost.PERMISSIONS[p] || p) + '</span></li>').join('') + '</ul>'
+            : '<p class="pg-none">Ningún permiso: no puede leer ni cambiar tus datos.</p>') +
+          '<p class="pg-safe">Se ejecuta aislado: nunca puede ver tus contraseñas guardadas ni tu sesión.</p>' +
+          '<details class="pg-facts"><summary>Más información</summary><dl>' + facts.map((f) => '<div><dt>' + f[0] + '</dt><dd translate="no">' + f[1] + '</dd></div>').join('') + '</dl></details>' +
         '</section>' +
-        '<section class="plugin-section"><h4>Información</h4><dl class="plugin-facts">' +
-          facts.map((f) => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') +
-        '</dl></section>' +
-        '<div class="plugin-safe' + (info.official ? '' : ' is-third') + '">' + SHIELD +
-          '<p>Se ejecuta aislado: nunca puede ver tus contraseñas guardadas ni tu sesión, y solo accede a lo que le permitas.' +
-          (info.official ? '' : ' <strong>Instala solo plugins de personas en las que confíes.</strong>') + '</p></div>' +
+        (info.official || mode === 'details' ? '' : '<section class="ft-panel pg-warn"><p>Instala solo plugins de personas en las que confíes.</p></section>') +
+        /* A quien lo está programando, que puede tener su dibujo. */
+        (mode === 'install' && !info.official && !m.scene && /^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? '<section class="ft-panel pg-warn"><p>Este plugin no trae dibujo propio y lleva uno hecho con su icono. Puedes diseñarlo con el campo «scene» del manifiesto.</p></section>' : '') +
         /* Proyecto con cifrado total: el plugin trabaja con los datos ya descifrados. */
-        (info.encrypted ? '<div class="plugin-safe is-third" id="pluginEncNote">' + SHIELD +
-          '<p>Este proyecto tiene cifrado total. El plugin recibirá sin cifrar los datos a los que le des permiso, y lo que guarde en el almacenamiento de tu cuenta no se cifra.</p></div>' : '');
+        (info.encrypted ? '<section class="ft-panel pg-warn" id="pluginEncNote"><p>Este proyecto tiene cifrado total. El plugin recibirá sin cifrar los datos a los que le des permiso, y lo que guarde en el almacenamiento de tu cuenta no se cifra.</p></section>' : '');
 
       this.mode = mode;
       this.dlgConfirm.hidden = this.fileMode && mode === 'details';
@@ -304,6 +302,8 @@
       this.dlgRemove.textContent = 'Quitar plugin';
       this.dlgCancel.textContent = mode === 'details' ? 'Cerrar' : 'Cancelar';
       this.dlg.showModal();
+      this.dlg.querySelector('.vs-scroll').scrollTop = 0;
+      scenes.watch(this.dlgHead);
     }
 
     setDialogBusy(busy){
@@ -317,6 +317,5 @@
   }
 
   PluginsView.tileHtml = tileHtml;
-  PluginsView.LINK_ICON = LINK;
   Workhub.views.PluginsView = PluginsView;
 })();

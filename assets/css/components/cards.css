@@ -16,7 +16,7 @@
 }
 .contact-card{cursor:pointer;}
 .contact-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow);}
-.contact-card h3{font-size:14px;font-weight:600;margin:0 0 8px;letter-spacing:-0.01em;}
+.contact-card h3{font-size:calc(14px * var(--ts));font-weight:600;margin:0 0 8px;letter-spacing:-0.01em;}
 
 /* Etiqueta de cliente: punto con su color + nombre */
 .client-chip{
@@ -24,7 +24,7 @@
   align-items:center;
   gap:6px;
   max-width:100%;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:450;
   line-height:22px;
   height:22px;
@@ -54,7 +54,7 @@
   border-radius:50%;
   display:grid;
   place-items:center;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-weight:600;
   letter-spacing:.01em;
   /* Iniciales oscuras sobre un pastel del tono de la persona. */
@@ -62,15 +62,15 @@
   background:hsl(var(--h) var(--av-s) var(--av-l));
 }
 /* Cuadrado con iniciales (clientes): el color del cliente al 16 %. */
-.avatar.is-square{border-radius:var(--r-md);width:32px;height:32px;font-size:11.5px;font-weight:650;color:var(--cf, hsl(var(--h) 62% var(--chip-dot-l)));background:var(--cb, hsl(var(--h) 62% var(--chip-dot-l) / .16));}
-.avatar.is-sm{width:30px;height:30px;font-size:11.5px;}
+.avatar.is-square{border-radius:var(--r-md);width:32px;height:32px;font-size:calc(11.5px * var(--ts));font-weight:650;color:var(--cf, hsl(var(--h) 62% var(--chip-dot-l)));background:var(--cb, hsl(var(--h) 62% var(--chip-dot-l) / .16));}
+.avatar.is-sm{width:30px;height:30px;font-size:calc(11.5px * var(--ts));}
 .avatar.is-lock{color:var(--ink-soft);background:var(--surface-2);}
 .card-head{display:flex;align-items:center;gap:11px;margin-bottom:12px;min-width:0;}
 .card-head-text{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
 .card-head-text h3{margin:0 !important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 .line{
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-soft);
   margin:0 0 4px;
   word-break:break-word;
@@ -79,7 +79,7 @@
   gap:2px;
 }
 .notes{
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-soft);
   margin-top:10px;
   padding-top:10px;
@@ -105,7 +105,7 @@ dialog .dlg-inner > .cat{
 }
 .type-badge{
   flex:none;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:450;
   padding:0 8px;
   height:22px;
@@ -123,7 +123,7 @@ dialog .pass-value{
   height:28px;
   line-height:28px;
   font-family:var(--mono);
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   letter-spacing:0;
   background:var(--surface-2);
   border-radius:var(--r-sm);
@@ -141,8 +141,8 @@ dialog .pass-value{
 .avatar-btn{border:none;padding:0;font-family:inherit;cursor:pointer;transition:box-shadow .12s ease;}
 .avatar-btn:hover{box-shadow:0 0 0 2px var(--surface-solid), 0 0 0 4px color-mix(in srgb, var(--cc, hsl(var(--h) 62% var(--chip-dot-l))) 50%, transparent);}
 .client-main{flex:1;min-width:0;}
-.client-card h3{font-size:14px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.client-card .meta{font-size:12.5px;color:var(--ink-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.client-card h3{font-size:calc(14px * var(--ts));font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.client-card .meta{font-size:calc(12.5px * var(--ts));color:var(--ink-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .client-card-actions{display:flex;gap:2px;flex:none;opacity:0;transition:opacity .12s ease;}
 .client-card:hover .client-card-actions,
 .client-card:focus-within .client-card-actions,
@@ -206,7 +206,7 @@ dialog .pass-value{
   height:24px;
   border-radius:var(--r-sm);
   font-family:inherit;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:500;
   color:var(--ink-soft);
   background:var(--surface-2);
@@ -225,7 +225,7 @@ dialog .pass-value{
   height:26px;
   margin:0;
   padding:0 9px 0 7px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:500;
   white-space:nowrap;
   color:var(--ink-soft);

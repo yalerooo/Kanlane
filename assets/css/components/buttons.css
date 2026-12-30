@@ -3,7 +3,7 @@
    Sin degradados ni brillos. */
 .btn{
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-weight:500;
   line-height:1;
   height:32px;
@@ -29,11 +29,11 @@
 .btn-ghost:hover:not(:disabled){background:var(--hover);}
 .btn-danger{background:var(--surface);color:var(--danger);border-color:var(--line-strong);}
 .btn-danger:hover:not(:disabled){background:var(--danger-bg);border-color:var(--danger);border-color:color-mix(in srgb, var(--danger) 35%, transparent);}
-.btn-sm{font-size:12.5px;height:28px;padding:0 10px;gap:5px;border-radius:calc(var(--r-md) - 1px);}
+.btn-sm{font-size:calc(12.5px * var(--ts));height:28px;padding:0 10px;gap:5px;border-radius:calc(var(--r-md) - 1px);}
 .btn-sm svg{width:14px;height:14px;}
 .icon-btn{
   font-family:inherit;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:500;
   line-height:1;
   height:26px;
@@ -71,7 +71,7 @@
   height:28px;
   padding:0 11px;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-weight:500;
   color:var(--ink-soft);
   background:transparent;

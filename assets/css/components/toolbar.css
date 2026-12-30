@@ -18,7 +18,7 @@
   gap:12px;
   margin-left:auto;
   flex:none;
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-faint);
   font-variant-numeric:tabular-nums;
 }
@@ -34,7 +34,7 @@
   gap:5px;
   height:22px;
   padding:0 8px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   color:var(--ink-soft);
   background:var(--surface-2);
   border-radius:var(--r-sm);
@@ -49,7 +49,7 @@
 /* Aviso informativo: bloque plano con borde fino (sin raya lateral). */
 .hint{
   position:relative;
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   line-height:1.5;
   color:var(--ink-soft);
   background:transparent;
@@ -72,7 +72,7 @@
 .state-msg{
   text-align:center;
   color:var(--ink-faint);
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   padding:56px 20px;
   border:1px dashed var(--line-strong);
   border-radius:var(--r-xl);

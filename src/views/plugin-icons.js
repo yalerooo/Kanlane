@@ -46,5 +46,23 @@
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   }
 
-  Workhub.views.pluginIcons = {names: Object.keys(PATHS), has, svg};
+  /* Icono de cada plugin oficial: su dibujo de la tienda (plugin-scenes.js) en pequeño, macizo y con
+     dos tonos del mismo color. Va siempre sobre el color del plugin (.plugin-tile). */
+  const LOW = ' opacity=".48"';
+  const block = (x, y, w, h, r, extra) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"' + (extra || '') + '/>';
+  const MARKS = {
+    'workhub.informe': block(3, 4.5, 11, 5.6, 1.8) + block(15.2, 4.5, 5.8, 5.6, 1.8, LOW) + block(3, 12.6, 18, 2.6, 1.3) + block(3, 17.2, 11, 2.6, 1.3, LOW),
+    'workhub.temporizador': Array.from({length:12}, (_, i) => '<rect x="10.9" y="1.6" width="2.2" height="4.6" rx="1.1" transform="rotate(' + i * 30 + ' 12 12)"' + (i > 8 ? LOW : '') + '/>').join('') + block(9.3, 9, 1.9, 6, .8) + block(12.8, 9, 1.9, 6, .8),
+    'workhub.apariencia': '<path d="M9.7 4.2H7a4 4 0 0 0-4 4v7.6a4 4 0 0 0 4 4h2.7Z"/><path d="M14.3 4.2H17a4 4 0 0 1 4 4v7.6a4 4 0 0 1-4 4h-2.7Z"' + LOW + '/>' + block(11.1, 2, 1.8, 20, .9),
+    'workhub.smartgp': block(3, 4, 5, 6.6, 1.7, LOW) + block(3, 12, 5, 8, 1.7) + block(9.5, 4, 5, 10, 1.7) + block(9.5, 15.4, 5, 4.6, 1.7, LOW) + block(16, 4, 5, 4.2, 1.7) + block(16, 9.6, 5, 10.4, 1.7, LOW)
+  };
+
+  /* El icono de un plugin: el suyo si es oficial (nadie más puede usar «workhub.») o el que eligió. */
+  function ofPlugin(m, size){
+    if(!Object.prototype.hasOwnProperty.call(MARKS, m.id)) return svg(m.icon, size);
+    const s = Math.round((size || 16) * 1.12);
+    return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="currentColor" stroke="none" aria-hidden="true">' + MARKS[m.id] + '</svg>';
+  }
+
+  Workhub.views.pluginIcons = {ofPlugin, names: Object.keys(PATHS), has, svg};
 })();

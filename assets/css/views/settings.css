@@ -20,7 +20,7 @@
   height:34px;
   padding:0 11px;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   color:var(--ink-soft);
   background:transparent;
   border:0;
@@ -38,8 +38,8 @@
 .settings-group:not([hidden]){animation:set-in .18s ease;}
 @keyframes set-in{from{opacity:0;transform:translateY(4px);}}
 @media (prefers-reduced-motion:reduce){.settings-group:not([hidden]){animation:none;}}
-.settings-group h2{font-size:20px;font-weight:650;letter-spacing:-0.022em;line-height:1.25;margin:0;}
-.settings-lead{margin:4px 0 20px;font-size:13px;line-height:1.5;color:var(--ink-soft);max-width:60ch;}
+.settings-group h2{font-size:calc(20px * var(--ts));font-weight:650;letter-spacing:-0.022em;line-height:1.25;margin:0;}
+.settings-lead{margin:4px 0 20px;font-size:calc(13px * var(--ts));line-height:1.5;color:var(--ink-soft);max-width:60ch;}
 .settings-card{
   background:var(--surface);
   border:1px solid var(--line);
@@ -62,11 +62,11 @@
 .settings-row > div:last-child:not(:first-child){flex:none;max-width:60%;display:flex;justify-content:flex-end;}
 .settings-row.is-stack{flex-direction:column;align-items:stretch;gap:14px;}
 .settings-row.is-stack > div:last-child:not(:first-child){max-width:none;justify-content:flex-start;}
-.settings-row h3{font-size:13.5px;font-weight:550;margin:0;letter-spacing:0;line-height:1.35;}
-.settings-row p{font-size:12.5px;color:var(--ink-soft);margin:2px 0 0;line-height:1.5;max-width:52ch;}
+.settings-row h3{font-size:calc(13.5px * var(--ts));font-weight:550;margin:0;letter-spacing:0;line-height:1.35;}
+.settings-row p{font-size:calc(12.5px * var(--ts));color:var(--ink-soft);margin:2px 0 0;line-height:1.5;max-width:52ch;}
 .settings-row p:empty{display:none;}
 /* Controles: mismo alto en todos, y los botones con el mismo ancho mínimo y a la derecha. */
-.settings-body .btn{height:var(--set-ctl);font-size:13px;padding:0 14px;border-radius:var(--r-md);}
+.settings-body .btn{height:var(--set-ctl);font-size:calc(13px * var(--ts));padding:0 14px;border-radius:var(--r-md);}
 .settings-row > div:last-child:not(:first-child) > .btn,
 .settings-row .remind-notify > .btn,
 .account-line > .btn,
@@ -95,7 +95,7 @@
   width:96px;
   padding:5px 5px 8px;
   font-family:inherit;
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   line-height:1.2;
   text-align:center;
   color:var(--ink-soft);
@@ -129,14 +129,14 @@
   height:var(--set-ctl);
   padding:0 12px 0 9px;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   color:var(--ink);
   background:transparent;
   border:1px solid var(--line-strong);
   border-radius:8px;
   cursor:pointer;
 }
-.swatches .color-any{height:var(--set-ctl);padding:0 12px 0 9px;font-size:13px;font-weight:400;color:var(--ink);border-radius:8px;}
+.swatches .color-any{height:var(--set-ctl);padding:0 12px 0 9px;font-size:calc(13px * var(--ts));font-weight:400;color:var(--ink);border-radius:8px;}
 .swatches .color-any.is-selected{box-shadow:inset 0 0 0 1px var(--ink);font-weight:550;}
 .swatch:hover{background:var(--hover);}
 .swatch-dot{width:14px;height:14px;border-radius:50%;background:var(--sw);flex:none;}
@@ -149,10 +149,10 @@
 /* Almacenamiento: el estado (punto, título y explicación) y, debajo, con quién se ha entrado
    y el botón de salir, como una fila más de la tarjeta. */
 .settings-row.is-stack:has(> .storage-block){gap:10px;}
-.storage-line{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:550;color:var(--ink);}
+.storage-line{display:flex;align-items:center;gap:9px;font-size:calc(13.5px * var(--ts));font-weight:550;color:var(--ink);}
 .storage-line .status-dot{width:8px;height:8px;}
 .storage-block{display:flex;flex-direction:column;gap:0;}
-.storage-desc{margin:3px 0 0 17px !important;font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
+.storage-desc{margin:3px 0 0 17px !important;font-size:calc(12.5px * var(--ts));line-height:1.5;color:var(--ink-soft);}
 .settings-account,
 .account-line,
 .settings-upgrade{
@@ -166,7 +166,7 @@
 }
 /* Dentro de una fila apilada ya hay separación entre bloques: no se suma a la de la línea. */
 .settings-row.is-stack > .account-line{margin-top:2px;}
-.settings-account{font-size:13px;color:var(--ink-soft);}
+.settings-account{font-size:calc(13px * var(--ts));color:var(--ink-soft);}
 .settings-account[hidden]{display:none;}
 /* «Tu cuenta»: la foto a la izquierda; a su lado el nombre con su botón y, debajo, lo de la foto. */
 .account-profile{
@@ -176,21 +176,21 @@
   align-items:end;
   gap:10px 16px;
 }
-.account-photo{grid-area:photo;align-self:start;width:64px;height:64px;margin-top:4px;font-size:20px;overflow:hidden;}
+.account-photo{grid-area:photo;align-self:start;width:64px;height:64px;margin-top:4px;font-size:calc(20px * var(--ts));overflow:hidden;}
 .account-photo img{width:100%;height:100%;object-fit:cover;display:block;}
 .account-photo-actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:8px;}
-.settings-body .account-photo-actions .btn{height:28px;padding:0 10px;font-size:12.5px;}
+.settings-body .account-photo-actions .btn{height:28px;padding:0 10px;font-size:calc(12.5px * var(--ts));}
 .account-profile .account-name{grid-area:name;margin:0;min-width:0;}
 .account-profile .account-name input{width:100%;height:var(--set-ctl);}
 .account-profile #btnAccountName{grid-area:save;min-width:var(--set-btn);}
-.account-msg{grid-column:1 / -1;margin:0;font-size:12.5px;color:var(--st-done);}
+.account-msg{grid-column:1 / -1;margin:0;font-size:calc(12.5px * var(--ts));color:var(--st-done);}
 .account-msg.is-error{color:var(--danger);}
 .account-msg[hidden]{display:none;}
 .account-line > div{flex:1;min-width:0;}
 .account-line .btn{flex:none;}
-.account-delete-list{margin:0 0 14px;padding-left:18px;display:grid;gap:6px;font-size:13px;line-height:1.5;color:var(--ink-soft);}
+.account-delete-list{margin:0 0 14px;padding-left:18px;display:grid;gap:6px;font-size:calc(13px * var(--ts));line-height:1.5;color:var(--ink-soft);}
 .account-delete-list strong{color:var(--ink);font-weight:600;}
-.account-progress{margin:0 0 10px;font-size:12.5px;color:var(--ink-soft);}
+.account-progress{margin:0 0 10px;font-size:calc(12.5px * var(--ts));color:var(--ink-soft);}
 .account-progress[hidden]{display:none;}
 #dlgAccountDelete.is-busy .field{opacity:.6;}
 @media (max-width:560px){
@@ -199,13 +199,13 @@
   .account-line,.settings-account,.settings-upgrade{flex-direction:column;align-items:stretch;gap:12px;}
 }
 /* Invitado: «Crear cuenta y llevarme mis datos». */
-.settings-upgrade{font-size:13px;line-height:1.45;color:var(--ink-soft);}
+.settings-upgrade{font-size:calc(13px * var(--ts));line-height:1.45;color:var(--ink-soft);}
 .settings-upgrade[hidden]{display:none;}
 .settings-upgrade p{flex:1;margin:0;}
 .settings-upgrade .btn{flex:none;}
 .settings-account-who{display:flex;flex-direction:column;min-width:0;line-height:1.35;}
-.settings-account-label{font-size:12px;color:var(--ink-faint);}
-.settings-account-mail{font-size:13px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.settings-account-label{font-size:calc(12px * var(--ts));color:var(--ink-faint);}
+.settings-account-mail{font-size:calc(13px * var(--ts));font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* Antelaciones de los avisos de una reunión (Ajustes y formulario de la reunión). */
 .lead-picker{display:flex;flex-wrap:wrap;gap:6px;}
@@ -216,11 +216,11 @@
 .remind-notify{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
 .remind-notify:not(:has(> .btn:not([hidden]))){display:none;}
 
-.install-hint{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+.install-hint{margin:0;font-size:calc(12.5px * var(--ts));color:var(--ink-soft);line-height:1.5;}
 
 /* Privacidad */
 .privacy-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
-.privacy-note{margin:0 !important;font-size:12.5px;line-height:1.55;color:var(--ink-faint) !important;max-width:none !important;}
+.privacy-note{margin:0 !important;font-size:calc(12.5px * var(--ts));line-height:1.55;color:var(--ink-faint) !important;max-width:none !important;}
 .privacy-note a{color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
 .privacy-note a:hover{color:var(--ink);}
 

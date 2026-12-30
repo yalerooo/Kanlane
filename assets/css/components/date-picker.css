@@ -21,7 +21,7 @@ input.dp-native{
   width:100%;
   min-width:0;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   line-height:1.4;
   text-align:left;
   color:var(--ink);
@@ -46,7 +46,7 @@ input.dp-native{
 .dp-placeholder{color:var(--ink-soft);}
 .dp-text{display:flex;align-items:center;gap:7px;min-width:0;font-variant-numeric:tabular-nums;}
 .dp-text > span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.dp-at{flex:none;padding:1px 6px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink-soft);font-size:12px;font-weight:500;}
+.dp-at{flex:none;padding:1px 6px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink-soft);font-size:calc(12px * var(--ts));font-weight:500;}
 .dp [hidden]{display:none;}
 .dp-clear{
   position:absolute;
@@ -93,13 +93,13 @@ input.dp-native{
 .dp-menu button{font-family:inherit;cursor:pointer;}
 
 .dp-head{display:flex;align-items:center;gap:4px;margin-bottom:6px;}
-.dp-month{flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+.dp-month{flex:1;text-align:center;font-size:calc(13px * var(--ts));font-weight:600;letter-spacing:-0.01em;}
 .dp-nav{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-md);background:none;color:var(--ink-soft);}
 .dp-nav:hover{background:var(--hover);color:var(--ink);}
 
 .dp-week,.dp-grid{display:grid;grid-template-columns:repeat(7, 1fr);gap:2px;}
 .dp-week{margin-bottom:2px;}
-.dp-week span{height:24px;display:grid;place-items:center;font-size:11px;font-weight:500;color:var(--ink-faint);}
+.dp-week span{height:24px;display:grid;place-items:center;font-size:calc(11px * var(--ts));font-weight:500;color:var(--ink-faint);}
 .dp-day{
   height:34px;
   padding:0;
@@ -107,7 +107,7 @@ input.dp-native{
   border-radius:var(--r-md);
   background:none;
   color:var(--ink);
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-variant-numeric:tabular-nums;
   transition:background .1s ease;
 }
@@ -126,27 +126,27 @@ input.dp-native{
   border-radius:var(--r-md);
   background:var(--surface);
   color:var(--ink-soft);
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   white-space:nowrap;
 }
 .dp-quick button:hover,.dp-presets button:hover{background:var(--hover);color:var(--ink);}
 
 .dp-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
-.dp-time label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.dp-time label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:calc(12.5px * var(--ts));font-weight:500;color:var(--ink-soft);}
 .dp-time label svg{color:var(--ink-faint);}
 .dp-time input{width:92px;min-height:30px !important;padding:4px 8px !important;font-variant-numeric:tabular-nums;}
 /* El reloj nativo sobra: la hora se escribe o se elige de las de abajo. */
 .dp-time input::-webkit-calendar-picker-indicator{display:none;}
-.dp-notime{margin-left:auto;padding:0;border:0;background:none;color:var(--ink-faint);font-size:12px;}
+.dp-notime{margin-left:auto;padding:0;border:0;background:none;color:var(--ink-faint);font-size:calc(12px * var(--ts));}
 .dp-notime:hover{color:var(--ink);text-decoration:underline;}
 .dp-presets{display:flex;gap:6px;flex:1 1 100%;font-variant-numeric:tabular-nums;}
 .dp-presets button.is-selected{border-color:var(--accent-solid);color:var(--ink);font-weight:550;}
 
 .dp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
-.dp-remove{padding:0 4px;height:30px;border:0;background:none;color:var(--ink-soft);font-size:12.5px;}
+.dp-remove{padding:0 4px;height:30px;border:0;background:none;color:var(--ink-soft);font-size:calc(12.5px * var(--ts));}
 .dp-remove:hover{color:var(--late);}
 .dp-remove:disabled{visibility:hidden;}
-.dp-done{height:30px;padding:0 14px;border:0;border-radius:var(--r-md);background:var(--accent-solid);color:var(--accent-ink);font-size:12.5px;font-weight:550;}
+.dp-done{height:30px;padding:0 14px;border:0;border-radius:var(--r-md);background:var(--accent-solid);color:var(--accent-ink);font-size:calc(12.5px * var(--ts));font-weight:550;}
 .dp-done:hover{opacity:.88;}
 
 /* Hora de la fecha límite en las etiquetas de tarea. */

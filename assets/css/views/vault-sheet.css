@@ -1,0 +1,131 @@
+/* ---------- Credencial: ver, crear y editar ----------
+   La misma hoja que la ficha de una tarea (task-sheet.css) y la de un proyecto (project-sheet.css):
+   arriba, la credencial con el tono de su cliente; debajo, un panel por cosa. */
+:root .is-sheet{--ft:clamp(16px,8vh,76px);width:min(720px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - var(--ft) - 20px);margin:var(--ft) auto auto;padding:0;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+:root .is-sheet[open]{display:flex;animation:none;}
+.is-sheet.is-tinted{--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));}
+.is-sheet.is-plain{--cl:var(--ink-faint);}
+.is-sheet .dlg-inner{display:flex;flex-direction:column;flex:1;gap:12px;min-width:0;min-height:0;padding:0;}
+.vs-scroll{display:flex;flex-direction:column;flex:0 1 auto;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:var(--r-panel);scrollbar-width:none;}
+.vs-scroll > *{flex:none;}
+.is-sheet[open] .ft-hero{animation:ft-rise .36s cubic-bezier(.2,.85,.2,1);}
+.is-sheet[open] :is(.ft-panel,.dlg-actions){animation:ft-rise .42s cubic-bezier(.2,.85,.2,1) .06s backwards;}
+.is-sheet.is-plain .ft-hero.cl-hero{--k:var(--surface-solid);--cl:var(--ink-faint);--pill:var(--inset);}
+.is-sheet .dlg-close{top:18px;right:20px;width:34px;height:34px;color:var(--ink);background:var(--pill,var(--inset));}
+
+/* ---- Cabecera ---- */
+.is-sheet .ft-top > h2{flex:none;margin:0;font-size:13.5px;font-weight:550;letter-spacing:0;line-height:1.3;color:inherit;}
+.is-sheet .ft-top .dd-trigger{margin-left:0;padding:0 10px;background:var(--pill);}
+.vs-crumb{display:flex;flex-wrap:wrap;gap:0 7px;min-width:0;margin-right:auto;font-size:13.5px;}
+.vs-crumb b{font-weight:600;color:var(--ink);}
+.vs-crumb b:not(:empty) + span::before{content:"·";margin-right:7px;}
+.vs-name{display:flex;align-items:center;gap:16px;margin-top:14px;}
+.vs-mark{display:grid;place-items:center;flex:none;width:52px;height:52px;color:color-mix(in srgb,var(--cl) 38%,var(--ink));background:var(--pill);border-radius:17px;}
+.vs-mark .icon{margin:0;color:inherit;}
+.vs-mark svg{width:22px;height:22px;stroke-width:1.8;}
+:root .is-sheet :is(#vLabel,#vvTitle){flex:1;min-width:0;height:auto;margin:0;padding:0;font-size:30px;font-weight:640;line-height:1.2;letter-spacing:-.045em;color:var(--ink);background:none;border:0;border-radius:0;box-shadow:none;outline:none;overflow-wrap:anywhere;}
+#vLabel::placeholder{color:color-mix(in srgb,var(--ink) 34%,transparent);opacity:1;}
+.is-sheet .ps-color-btn{padding:0 13px;}
+.is-sheet .ps-color-btn[hidden]{display:none;}
+.vs-type-btn svg{transition:transform .16s ease;}
+.vs-type-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+
+/* Los datos: se copian al pulsarlos. */
+.vs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 20px;margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--cl) 26%,transparent);}
+.vs-facts:empty{display:none;}
+.vs-fact{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;margin:0 -10px;padding:7px 6px 8px 10px;border-radius:var(--r-md);cursor:pointer;transition:background .15s ease;}
+.vs-fact:hover{background:var(--pill);}
+.vs-fact .view-label{grid-column:1;font-size:12px;opacity:.72;}
+.vs-fact .view-value{grid-column:1;font-size:14.5px;font-weight:550;overflow-wrap:anywhere;color:var(--ink);-webkit-user-select:text;user-select:text;}
+.vs-fact-acts{display:flex;grid-column:2;grid-row:1 / 3;}
+.is-sheet .vs-fact-acts .icon-only{width:32px;height:32px;color:inherit;background:none;border-color:transparent;}
+.is-sheet .vs-fact-acts .icon-only:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);}
+
+/* ---- Paneles ---- */
+.is-sheet .ft-panel{margin:0;padding:20px 24px 24px;border:0;}
+.is-sheet .ft-panel[hidden]{display:none;}
+.is-sheet .lock-error.ft-panel{padding:14px 24px;}
+.is-sheet .field-label{font-size:12px;font-weight:450;color:var(--ink-soft);}
+.vs-pass{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 8px;}
+.is-sheet .vs-pass.ft-panel{padding:16px 16px 18px 24px;}
+.vs-pass .field-label{grid-column:1;}
+.is-sheet #vvPassValue{grid-column:1;height:auto;padding:0;font-family:inherit;font-size:20px;line-height:1.4;letter-spacing:.12em;background:none;border-radius:0;}
+.is-sheet #vvPassValue.is-shown{font-family:var(--mono);font-size:17px;font-weight:500;letter-spacing:0;}
+.vs-pass > button{grid-row:1 / 3;}
+.vs-pass > #btnVvToggle{grid-column:2;width:38px;height:38px;color:var(--ink-soft);background:var(--inset);border-color:transparent;}
+.vs-pass > #btnVvToggle:hover{color:var(--ink);background:var(--inset-2);}
+.vs-pass > #btnVvCopy{grid-column:3;min-width:92px;height:38px;}
+.vs-view-notes{position:relative;}
+.is-sheet .vs-view-notes > .icon-only{position:absolute;top:12px;right:16px;width:32px;height:32px;color:var(--ink-soft);background:none;border-color:transparent;}
+.is-sheet .vs-view-notes > .icon-only:hover{color:var(--ink);background:var(--inset);}
+.is-sheet .view-notas{margin:6px 0 0;padding:0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:none;border:0;}
+
+/* ---- Crear y editar ---- */
+.vs-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.vs-data > *{grid-column:1/-1;}
+.vs-data > [hidden]{display:none!important;}
+#vTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+#vTypes .ps-pill{gap:9px;height:44px;padding:0 13px;background:var(--inset);}
+#vTypes .ps-pill:hover{background:var(--inset-2);}
+#vTypes .ps-pill.is-selected{color:var(--ink);background:color-mix(in srgb,var(--cl) 20%,var(--surface-solid));}
+#vTypes .icon{margin:0;color:inherit;}
+#vTypes .icon svg{display:block;width:15px;height:15px;}
+.vs-hint{margin:-4px 0 0;font-size:13px;color:var(--ink-soft);}
+/* Los campos y la contraseña comparten rejilla: si queda un hueco, lo ocupa ella. */
+.vs-fields{display:contents;}
+.vs-fields:has(> :last-child:nth-child(odd)) + .field{grid-column:auto;}
+.is-sheet .ft-panel .field{gap:6px;margin:0;}
+.is-sheet .ft-panel .field > label{font-size:12px;font-weight:450;color:var(--ink-soft);}
+.vs-fields label small{font-size:12px;color:var(--ink-faint);}
+.vs-fields label small::before{content:"· ";}
+:root .is-sheet .ft-panel :is(input,textarea){width:100%;background:var(--inset);border-color:transparent;box-shadow:none;}
+:root .is-sheet .ft-panel :is(input,textarea):focus{background:var(--surface-solid);border-color:var(--accent-solid);}
+.is-sheet .auth-pass input{padding-right:44px;}
+.is-sheet .vs-notes textarea{min-height:64px;}
+.is-sheet .vs-notes.ft-panel{padding:16px 24px 24px;}
+.is-sheet :is(.ps-pill,.ps-color-btn,.vs-fact-acts > *):focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px;}
+
+#vLinkField label small{font-size:12px;color:var(--ink-faint);}
+#vLinkField label small::before{content:"· ";}
+.vs-link-note{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft);}
+.vs-fields .dd{width:100%;}
+:root .is-sheet .ft-panel .dd-trigger{width:100%;background:var(--inset);border-color:transparent;box-shadow:none;}
+.vs-link-value{grid-column:1;font-family:var(--mono);font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--ink);-webkit-user-select:text;user-select:text;}
+.is-sheet .vs-link > .btn{grid-column:3;height:38px;background:var(--inset);border-color:transparent;}
+.is-sheet .vs-link > .btn:hover{background:var(--inset-2);}
+
+/* ---- Barra flotante ---- */
+:root .is-sheet .dlg-actions{position:static;flex:none;min-height:56px;margin:0;padding:8px 10px 8px 22px;background:color-mix(in srgb,var(--surface-solid) 92%,transparent);border:1px solid transparent;border-radius:22px;box-shadow:0 14px 34px -18px rgba(0,0,0,.35);}
+.is-sheet .dlg-actions .right{margin-left:auto;}
+.is-sheet .dlg-actions .btn{height:38px;padding:0 16px;}
+.is-sheet .dlg-actions .btn-ghost{background:none;border-color:transparent;}
+.is-sheet .dlg-actions .btn-ghost:hover{background:var(--hover);}
+.is-sheet .dlg-actions .btn-danger{margin-left:-14px;background:none;border-color:transparent;}
+body:has(#dlgVault[open]) .toasts{bottom:104px;}
+
+@media (max-width:760px){
+  :root .is-sheet{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:8px;}
+  .is-sheet .dlg-inner,.vs-scroll{gap:8px;}
+  .is-sheet .dlg-close{top:12px;right:12px;}
+  .is-sheet .ft-top{flex-wrap:wrap;}
+  .vs-name{gap:12px;margin-top:12px;}
+  .vs-mark{width:42px;height:42px;border-radius:14px;}
+  .vs-mark svg{width:19px;height:19px;}
+  :root .is-sheet :is(#vLabel,#vvTitle){font-size:23px;}
+  :root .is-sheet :is(.ft-panel,.vs-notes.ft-panel){padding:16px;}
+  :root .is-sheet .vs-pass.ft-panel{padding:12px 12px 14px 16px;}
+  .is-sheet .vs-view-notes > .icon-only{top:9px;right:9px;}
+  .is-sheet .ps-color-btn{width:auto;}
+  .is-sheet .vs-type-btn span{position:static;width:auto;height:auto;clip-path:none;}
+  .vs-name:has(.vs-type-btn:not([hidden])){flex-wrap:wrap;}
+  .vs-name:has(.vs-type-btn:not([hidden])) #vLabel{flex-basis:calc(100% - 60px);}
+  #vTypes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  #vTypes .ps-pill{height:42px;padding:0 11px;}
+  :root .is-sheet .ft-panel :is(input,textarea){font-size:16px;}
+  .vs-data{gap:14px 10px;}
+  .vs-fields > :last-child:nth-child(odd),.vs-fields:has(> *) + .field{grid-column:1/-1;}
+  .vs-fields > :nth-child(-n+2):not(:has(+ :nth-child(4))){grid-column:1/-1;}
+  :root .is-sheet .dlg-actions{margin-top:auto;margin-bottom:env(safe-area-inset-bottom,0px);}
+  body:has(#dlgVault[open]) .toasts{bottom:84px !important;}
+}
+@media (prefers-reduced-motion:reduce){.is-sheet[open] *{animation:none!important;}}

@@ -170,6 +170,7 @@
         },
         copy: (id, btn) => this.copyPassword(id, btn),
         copyNotes: (id, btn) => this.copyNotes(id, btn),
+        copyLink: (id, btn) => this.copyLink(id, btn),
         edit: (id) => this.openEdit(id)
       });
 
@@ -602,9 +603,23 @@
       this.vault.reveal(id).then((data) => this.view.copy(btn, data.notas || '')).catch(() => {});
     }
 
+    /* El enlace de conexión lleva la contraseña dentro: se monta al copiarlo y se borra igual que ella. */
+    copyLink(id, btn){
+      const entry = this.vault.find(id);
+      if(!entry) return;
+      this.vault.reveal(id).then((data) => this.view.copy(btn, Workhub.models.DbLink.build(entry, data.password))).catch(() => {
+        toast.error('No se pudo descifrar esta credencial.');
+      });
+    }
+
     openDetail(id){
       const entry = this.vault.find(id);
-      if(entry) this.view.openDetail(entry, this.vault);
+      if(!entry) return;
+      this.view.openDetail(entry, this.vault);
+      /* Las notas van cifradas con la contraseña: con el cofre abierto se leen ya; ella sigue tapada. */
+      this.vault.reveal(id).then(() => { if(this.view.detailId() === id) this.view.renderDetailSecret(id, this.vault); }).catch(() => {
+        toast.error('No se pudo descifrar esta credencial.');
+      });
     }
 
     openNew(presetCliente, tipo){
@@ -636,7 +651,8 @@
         this.view.showFormError('El correo no tiene un formato válido.', 'correo');
         return;
       }
-      if(!VaultModel.validWeb(values.meta.web)){
+      /* En una base de datos, `web` es el motor (db-link.js). */
+      if(values.meta.tipo !== 'bd' && !VaultModel.validWeb(values.meta.web)){
         this.view.showFormError('La web tiene que ser una dirección http(s) o un dominio, por ejemplo https://cliente.com.', 'web');
         return;
       }

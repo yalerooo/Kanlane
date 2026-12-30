@@ -61,7 +61,7 @@
        además un bloque .pass-tools (data-for: el campo; data-repeat: el de repetirla) con el
        medidor, «Generar una segura» y «Copiar». */
     _bindPasswordFields(){
-      this.passFields = [this.masterPass, this.masterPass2, this.newPass1, this.newPass2, this.vtPass, this.vpCurrent, this.vpNew, this.vpNew2];
+      this.passFields = [this.masterPass, this.masterPass2, this.newPass1, this.newPass2, this.vtPass, this.vpCurrent, this.vpNew, this.vpNew2, this.f.vPass];
       this.passFields.forEach((input) => {
         const wrap = document.createElement('div');
         wrap.className = 'auth-pass';

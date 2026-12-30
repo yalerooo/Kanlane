@@ -300,7 +300,7 @@
         .slice(0, MAX_PER_GROUP)
         .map((v) => ({
           title: VaultModel.titleFor(v),
-          meta: [VaultModel.typeLabel(v.tipo), v.cliente].filter(Boolean).join(' · '),
+          meta: [VaultModel.typeLabel(v), v.cliente].filter(Boolean).join(' · '),
           icon: ICONS.key,
           run: () => { this.app.navigate('vault'); this.app.controllers.vault.openDetail(v.id); }
         }));

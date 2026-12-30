@@ -26,6 +26,7 @@ jobs:
           node tests/settings/settings.test.js
           node tests/i18n/stages.test.js
           node tests/vault/vault.test.js
+          node tests/vault/db-link.test.js
           node tests/vault/team-vault.test.js
           node tests/vault/vault-totp.test.js
           node tests/vault/qr.test.js

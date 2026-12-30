@@ -3,7 +3,7 @@
    .recovery-key-box. Sin rayas laterales ni degradados. */
 
 /* Pasos 2–4 del asistente «Nuevo proyecto». */
-.privacy-title{font-size:14px;font-weight:600;letter-spacing:-0.01em;margin:0 0 6px;}
+.privacy-title{font-size:calc(14px * var(--ts));font-weight:600;letter-spacing:-0.01em;margin:0 0 6px;}
 .privacy-step .dlg-lead{margin-bottom:14px;}
 .privacy-step .recovery-confirm{margin-top:12px;}
 .privacy-step .type-note,#plKeyCard .type-note,#ekKeyPanel .type-note{margin-top:12px;}
@@ -24,7 +24,7 @@
 .pw-meter-bars i.is-on{background:var(--accent-solid);}
 .pw-meter[data-level="short"] .pw-meter-bars i.is-on,
 .pw-meter[data-level="weak"] .pw-meter-bars i.is-on{background:var(--danger);}
-.pw-meter-text{font-size:12px;color:var(--ink-soft);line-height:1.35;}
+.pw-meter-text{font-size:calc(12px * var(--ts));color:var(--ink-soft);line-height:1.35;}
 
 /* Candado junto al nombre del proyecto y en el menú. */
 .project-switch-line{display:flex;align-items:center;gap:5px;min-width:0;}
@@ -32,7 +32,7 @@
 .project-lock[hidden]{display:none;}
 .project-enc{
   display:inline-flex;align-items:center;gap:4px;flex:none;margin-left:6px;padding:1px 6px;
-  font-size:11px;font-weight:500;color:var(--ink-soft);
+  font-size:calc(11px * var(--ts));font-weight:500;color:var(--ink-soft);
   border:1px solid var(--line);border-radius:var(--r-sm);
 }
 
@@ -52,7 +52,7 @@
 }
 #projectLockScreen > .lock-card:not([hidden]){margin-top:auto;margin-bottom:auto;}
 /* La casilla de confianza es una opción suelta, no una fila de lista: sin caja alrededor. */
-#projectLockScreen .check-row{margin:4px 0 0;padding:0;gap:8px;border:0;font-size:13px;color:var(--ink);cursor:pointer;}
+#projectLockScreen .check-row{margin:4px 0 0;padding:0;gap:8px;border:0;font-size:calc(13px * var(--ts));color:var(--ink);cursor:pointer;}
 #projectLockScreen .check-row input[type="checkbox"]{margin:0;}
 #projectLockScreen .field-help{margin:6px 0 16px;}
 #projectLockScreen .btn-primary{height:36px;}
@@ -62,24 +62,24 @@
 }
 .lock-card-wide{width:min(480px, 100%);}
 .lock-recover{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);}
-.lock-recover textarea{font-family:var(--mono);font-size:12.5px;width:100%;}
+.lock-recover textarea{font-family:var(--mono);font-size:calc(12.5px * var(--ts));width:100%;}
 #dlgEncKey .recovery-confirm{margin-top:12px;}
 /* Compartir un proyecto con cifrado total: clave de recuperación del equipo, código de acceso y unirse. */
 #shKeyPanel .type-note,#jnKeyPanel .type-note{margin-top:12px;}
 #shKeyPanel .recovery-confirm,#jnKeyPanel .recovery-confirm{margin-top:12px;margin-bottom:14px;}
-#shCodePanel .recovery-key-box{font-size:17px;letter-spacing:.06em;}
+#shCodePanel .recovery-key-box{font-size:calc(17px * var(--ts));letter-spacing:.06em;}
 .invite-pass{margin-top:10px;}
 /* Cambiar la clave del proyecto: quién recibe la nueva, y el aviso tras quitar a alguien del equipo. */
 .rotate-members{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);}
-.rotate-members li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:13px;}
+.rotate-members li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:calc(13px * var(--ts));}
 .rotate-members li + li{border-top:1px solid var(--line);}
-.rotate-state{font-size:12px;color:var(--ink-soft);line-height:1.4;}
+.rotate-state{font-size:calc(12px * var(--ts));color:var(--ink-soft);line-height:1.4;}
 .rotate-members li.is-out .rotate-state{color:var(--danger);}
 #ekProgress,#ekWarn{margin:0 0 12px;}
 .share-hint{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-lg);}
-.share-hint p{margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
-.member-fp{font-size:11.5px;}
-.enc-badge{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:999px;font-size:11px;line-height:17px;font-weight:500;color:var(--ink-soft);vertical-align:1px;}
+.share-hint p{margin:0 0 8px;font-size:calc(12.5px * var(--ts));color:var(--ink-soft);line-height:1.45;}
+.member-fp{font-size:calc(11.5px * var(--ts));}
+.enc-badge{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:999px;font-size:calc(11px * var(--ts));line-height:17px;font-weight:500;color:var(--ink-soft);vertical-align:1px;}
 
 @media (max-width:600px){
   .privacy-actions .btn{width:100%;justify-content:center;}

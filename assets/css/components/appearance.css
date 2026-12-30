@@ -2,17 +2,23 @@
    Solo se aceptan nombres de paleta validados en PluginsController.
    Una paleta tiñe el fondo y las superficies sólidas; los rellenos, las líneas y el cristal
    son translúcidos y se adaptan solos. */
-:root[data-palette="warm"]{--bg:#F6F2EC;--surface:#FFFDFA;--surface-solid:#FFFDFA;--seg-on:#FFFDFA;}
-:root[data-palette="cool"]{--bg:#EEF3F8;--surface:#FFFFFF;--surface-solid:#FFFFFF;}
-:root[data-palette="slate"]{--bg:#ECEEF2;--surface:#FFFFFF;--surface-solid:#FFFFFF;}
+:root[data-palette="warm"]{--bg:#ECE6DC;--surface:#FFFDFA;--surface-solid:#FFFDFA;--seg-on:#FFFDFA;}
+:root[data-palette="cool"]{--bg:#E2E9F1;--surface:#FFFFFF;--surface-solid:#FFFFFF;--seg-on:#FFFFFF;}
+:root[data-palette="slate"]{--bg:#DFE2EA;--surface:#FFFFFF;--surface-solid:#FFFFFF;--seg-on:#FFFFFF;}
+:root[data-palette="sage"]{--bg:#E3EAE2;--surface:#FDFFFC;--surface-solid:#FDFFFC;--seg-on:#FDFFFC;}
+:root[data-palette="rose"]{--bg:#F0E3E6;--surface:#FFFDFD;--surface-solid:#FFFDFD;--seg-on:#FFFDFD;}
 @media (prefers-color-scheme:dark){
-  :root[data-palette="warm"]:not([data-theme="light"]){--bg:#0F0C0A;--surface:rgba(255,244,232,0.05);--surface-solid:#1C1815;}
-  :root[data-palette="cool"]:not([data-theme="light"]){--bg:#080B10;--surface:rgba(226,238,255,0.05);--surface-solid:#141920;}
-  :root[data-palette="slate"]:not([data-theme="light"]){--bg:#0D0E12;--surface:rgba(236,240,255,0.05);--surface-solid:#181A20;}
+  :root[data-palette="warm"]:not([data-theme="light"]){--bg:#0F0C0A;--surface:rgba(255,244,232,0.05);--surface-solid:#1C1815;--seg-on:rgba(255,255,255,.12);}
+  :root[data-palette="cool"]:not([data-theme="light"]){--bg:#080B10;--surface:rgba(226,238,255,0.05);--surface-solid:#141920;--seg-on:rgba(255,255,255,.12);}
+  :root[data-palette="slate"]:not([data-theme="light"]){--bg:#0D0E12;--surface:rgba(236,240,255,0.05);--surface-solid:#181A20;--seg-on:rgba(255,255,255,.12);}
+  :root[data-palette="sage"]:not([data-theme="light"]){--bg:#080C09;--surface:rgba(232,255,238,0.05);--surface-solid:#141A16;--seg-on:rgba(255,255,255,.12);}
+  :root[data-palette="rose"]:not([data-theme="light"]){--bg:#0F090B;--surface:rgba(255,232,238,0.05);--surface-solid:#1D1518;--seg-on:rgba(255,255,255,.12);}
 }
-:root[data-theme="dark"][data-palette="warm"]{--bg:#0F0C0A;--surface:rgba(255,244,232,0.05);--surface-solid:#1C1815;}
-:root[data-theme="dark"][data-palette="cool"]{--bg:#080B10;--surface:rgba(226,238,255,0.05);--surface-solid:#141920;}
-:root[data-theme="dark"][data-palette="slate"]{--bg:#0D0E12;--surface:rgba(236,240,255,0.05);--surface-solid:#181A20;}
+:root[data-theme="dark"][data-palette="warm"]{--bg:#0F0C0A;--surface:rgba(255,244,232,0.05);--surface-solid:#1C1815;--seg-on:rgba(255,255,255,.12);}
+:root[data-theme="dark"][data-palette="cool"]{--bg:#080B10;--surface:rgba(226,238,255,0.05);--surface-solid:#141920;--seg-on:rgba(255,255,255,.12);}
+:root[data-theme="dark"][data-palette="slate"]{--bg:#0D0E12;--surface:rgba(236,240,255,0.05);--surface-solid:#181A20;--seg-on:rgba(255,255,255,.12);}
+:root[data-theme="dark"][data-palette="sage"]{--bg:#080C09;--surface:rgba(232,255,238,0.05);--surface-solid:#141A16;--seg-on:rgba(255,255,255,.12);}
+:root[data-theme="dark"][data-palette="rose"]{--bg:#0F090B;--surface:rgba(255,232,238,0.05);--surface-solid:#1D1518;--seg-on:rgba(255,255,255,.12);}
 
 /* De serie no hay cristal ni velo (tokens.css). Cristal: cuánto dejan ver la barra lateral, la barra de vista y lo que se superpone.
    Sale de la superficie sólida del tema y de la paleta, así vale en claro y en oscuro. */
@@ -50,41 +56,9 @@
 /* Animaciones reducidas (además de lo que pida el sistema). */
 :root[data-motion="reduced"] *,:root[data-motion="reduced"] *::before,:root[data-motion="reduced"] *::after{transition:none !important;animation:none !important;}
 
-:root[data-text-size="small"]{--ui-text-scale:.93;}
-:root[data-text-size="large"]{--ui-text-scale:1.1;}
-:root[data-text-size] body{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .page-head h1{font-size:calc(19px * var(--ui-text-scale));}
-:root[data-text-size] .btn{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .btn-sm{font-size:calc(12.5px * var(--ui-text-scale));}
-:root[data-text-size] .field > label{font-size:calc(12.5px * var(--ui-text-scale));}
-:root[data-text-size] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
-:root[data-text-size] select,
-:root[data-text-size] textarea,
-:root[data-text-size] .dd-trigger,
-:root[data-text-size] .dd-option{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .card h3{font-size:calc(13.5px * var(--ui-text-scale));}
-:root[data-text-size] .card p{font-size:calc(12.5px * var(--ui-text-scale));}
-:root[data-text-size] .card-top,
-:root[data-text-size] .card-foot{font-size:calc(12px * var(--ui-text-scale));}
-:root[data-text-size] .tl-title{font-size:calc(13.5px * var(--ui-text-scale));}
-:root[data-text-size] .task-view h2#tvTitle{font-size:calc(21px * var(--ui-text-scale));}
-:root[data-text-size] .tv-desc{font-size:calc(14px * var(--ui-text-scale));}
-:root[data-text-size] .tv-note-text{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .tv-checks label{font-size:calc(13.5px * var(--ui-text-scale));}
-:root[data-text-size] .cl-tile-info{font-size:calc(13.5px * var(--ui-text-scale));}
-:root[data-text-size] .person-main strong{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .agenda-title{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .cal-chip{font-size:calc(11.5px * var(--ui-text-scale));}
-:root[data-text-size] .plugin-card-title h3{font-size:calc(14px * var(--ui-text-scale));}
-:root[data-text-size] .plugin-desc{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .settings-row h3{font-size:calc(13px * var(--ui-text-scale));}
-:root[data-text-size] .settings-row p{font-size:calc(12.5px * var(--ui-text-scale));}
-@media (min-width:901px){
-  :root[data-text-size] .tab{font-size:calc(13px * var(--ui-text-scale));}
-  :root[data-text-size] .plugin-nav-item{font-size:calc(12.5px * var(--ui-text-scale));}
-}
-@media (max-width:600px){
-  :root[data-text-size] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
-  :root[data-text-size] select,
-  :root[data-text-size] textarea{font-size:max(16px, calc(16px * var(--ui-text-scale)));}
-}
+:root[data-text-size="small"]{--ts:.93;}
+:root[data-text-size="large"]{--ts:1.1;}
+/* Cuánto se tiñen las fichas con el color de su cliente, proyecto o plugin (en reposo y al pasar). */
+:root{--tint:10%;--tint-on:17%;}
+:root[data-tint="none"]{--tint:0%;--tint-on:6%;}
+:root[data-tint="strong"]{--tint:25%;--tint-on:34%;}

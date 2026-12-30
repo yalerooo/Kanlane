@@ -18,11 +18,11 @@ body.is-readonly .tv-status-edit{display:none !important;}
 
 /* Avatares de miembros */
 /* Al apilarse llevan un anillo del color de la superficie. */
-.avatar.is-mini{width:20px;height:20px;font-size:8.5px;overflow:hidden;box-shadow:0 0 0 2px var(--surface-solid);}
+.avatar.is-mini{width:20px;height:20px;font-size:calc(8.5px * var(--ts));overflow:hidden;box-shadow:0 0 0 2px var(--surface-solid);}
 .avatar.is-mini img,.avatar.is-sm img,.avatar.is-xs img{width:100%;height:100%;object-fit:cover;display:block;}
 .avatar-stack{display:inline-flex;align-items:center;}
 .avatar-stack .avatar + .avatar{margin-left:-4px;}
-.avatar-more{background:var(--surface-2);color:var(--ink-soft);font-size:8px;}
+.avatar-more{background:var(--surface-2);color:var(--ink-soft);font-size:calc(8px * var(--ts));}
 
 /* Punto en el botón del proyecto cuando hay invitaciones */
 #btnProject{position:relative;}
@@ -49,31 +49,31 @@ body.is-readonly .tv-status-edit{display:none !important;}
   border-radius:var(--r-md);
   background:var(--surface);
 }
-.invite-text{display:grid;gap:1px;font-size:12.5px;line-height:1.35;color:var(--ink-soft);}
-.invite-text strong{font-size:13px;color:var(--ink);font-weight:600;}
+.invite-text{display:grid;gap:1px;font-size:calc(12.5px * var(--ts));line-height:1.35;color:var(--ink-soft);}
+.invite-text strong{font-size:calc(13px * var(--ts));color:var(--ink);font-weight:600;}
 .invite-btns{display:flex;gap:6px;}
 
 /* Invitaciones dentro del diálogo del primer proyecto */
 .invite-box{display:grid;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:var(--r-lg);}
-.invite-box-title{margin:0;font-size:12.5px;font-weight:600;color:var(--ink);}
-.invite-box-or{margin:2px 0 0;font-size:12.5px;color:var(--ink-faint);}
+.invite-box-title{margin:0;font-size:calc(12.5px * var(--ts));font-weight:600;color:var(--ink);}
+.invite-box-or{margin:2px 0 0;font-size:calc(12.5px * var(--ts));color:var(--ink-faint);}
 
 /* Diálogo de compartir */
-.share-points{margin:0 0 16px;padding-left:18px;display:grid;gap:6px;font-size:13px;line-height:1.5;color:var(--ink-soft);}
+.share-points{margin:0 0 16px;padding-left:18px;display:grid;gap:6px;font-size:calc(13px * var(--ts));line-height:1.5;color:var(--ink-soft);}
 .share-points strong{color:var(--ink);font-weight:600;}
 .member-list{list-style:none;margin:0;padding:0;display:grid;gap:2px;}
 .member-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);}
 .member-row:last-child{border-bottom:none;}
 .member-text{flex:1;min-width:0;display:grid;gap:1px;}
-.member-name{font-size:13.5px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.member-name{font-size:calc(13.5px * var(--ts));font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .member-name em{font-style:normal;color:var(--ink-faint);font-weight:400;}
-.member-mail{font-size:12px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.member-role-text{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;}
+.member-mail{font-size:calc(12px * var(--ts));color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.member-role-text{font-size:calc(12.5px * var(--ts));color:var(--ink-soft);white-space:nowrap;}
 .member-role{
   height:30px;
   padding:0 8px;
   font-family:inherit;
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink);
   background:var(--surface);
   border:1px solid var(--line-strong, var(--line));
@@ -98,7 +98,7 @@ body.is-readonly .tv-status-edit{display:none !important;}
   height:28px;
   padding:0 10px 0 4px;
   font-family:inherit;
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-soft);
   background:var(--surface);
   border:1px solid var(--line-strong, var(--line));
@@ -123,7 +123,7 @@ body.is-readonly .tv-status-edit{display:none !important;}
 .check-doer{position:relative;display:inline-flex;}
 .check-doer::after{
   content:'✓';position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;line-height:1;
+  display:flex;align-items:center;justify-content:center;font-size:calc(8px * var(--ts));font-weight:700;line-height:1;
   background:var(--accent-solid);color:var(--accent-ink);box-shadow:0 0 0 1.5px var(--surface-solid);pointer-events:none;
 }
 .check-assign.check-doer::after{right:0;bottom:0;}
@@ -136,7 +136,7 @@ body.is-readonly .tv-status-edit{display:none !important;}
   width:max-content;min-width:180px;max-width:min(260px, 80vw);max-height:240px;overflow:auto;padding:6px;
   background:var(--surface-solid);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);
 }
-.member-menu button{display:flex;align-items:center;gap:8px;min-height:32px;padding:3px 8px;border:0;border-radius:var(--r-sm);background:transparent;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;}
+.member-menu button{display:flex;align-items:center;gap:8px;min-height:32px;padding:3px 8px;border:0;border-radius:var(--r-sm);background:transparent;font:inherit;font-size:calc(13px * var(--ts));color:var(--ink);text-align:left;cursor:pointer;}
 .member-menu button:hover,.member-menu button:focus-visible{background:var(--hover);outline:none;}
 .member-menu button[aria-checked="true"]{font-weight:500;background:var(--surface-2);}
 .member-menu button > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -146,6 +146,6 @@ body.is-readonly .tv-status-edit{display:none !important;}
 
 /* En la ficha de la tarea */
 .tv-assignees{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:500;}
-.tv-assignee{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);}
+.tv-assignee{display:inline-flex;align-items:center;gap:6px;font-size:calc(13px * var(--ts));color:var(--ink);}
 .tv-assignee .avatar{box-shadow:none;}
 .tv-assign-me{margin-left:2px;}

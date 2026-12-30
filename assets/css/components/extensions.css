@@ -8,7 +8,7 @@
   height:32px;
   padding:0 10px;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-weight:500;
   color:var(--ink);
   background:var(--surface);
@@ -30,7 +30,7 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ext-btn:not(.is-primary) svg{color:hsl(var(--h) 80% 72%);} }
 
 /* Dentro de la ficha de una tarea: en su cabecera, junto a las acciones. */
-.tv-ext .ext-btn{height:28px;font-size:12.5px;}
+.tv-ext .ext-btn{height:28px;font-size:calc(12.5px * var(--ts));}
 
 /* Etiquetas en las tarjetas del tablero */
 .ext-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
@@ -40,7 +40,7 @@
   gap:4px;
   height:22px;
   padding:0 8px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   font-weight:450;
   border-radius:var(--r-sm);
   color:var(--ink-soft);
@@ -55,34 +55,20 @@
 .ext-badge.is-danger{color:var(--danger);background:var(--danger-bg);}
 
 /* ---------- Densidad (plugins con permiso "appearance") ---------- */
-:root[data-density="compact"] .card{padding:8px 10px;}
-:root[data-density="compact"] .card h3{font-size:13px;}
 :root[data-density="compact"] .card-top{margin-bottom:4px;}
 :root[data-density="compact"] .card-foot{margin-top:8px;}
-:root[data-density="compact"] .cards{gap:5px;}
-:root[data-density="compact"] .cl-tile{min-height:0;padding:15px;}
 :root[data-density="compact"] .person{padding:6px 0;}
-:root[data-density="compact"] .plugin-card{padding:12px;}
 :root[data-density="compact"] .field{margin-bottom:10px;gap:4px;}
 :root[data-density="compact"] .tv-section{margin-top:18px;}
 :root[data-density="compact"] .tv-notes{gap:9px;}
 :root[data-density="compact"] .agenda-item{padding:6px 8px;}
-:root[data-density="compact"] .settings-row{padding:10px 16px;}
-:root[data-density="comfortable"] .card{padding:15px;}
-:root[data-density="comfortable"] .card h3{font-size:14px;}
-:root[data-density="comfortable"] .cards{gap:11px;}
-:root[data-density="comfortable"] .cl-tile{padding:24px;}
 :root[data-density="comfortable"] .person{padding:14px 0;}
-:root[data-density="comfortable"] .plugin-card{padding:20px;}
 :root[data-density="comfortable"] .field{margin-bottom:18px;gap:8px;}
 :root[data-density="comfortable"] .tv-section{margin-top:32px;}
 :root[data-density="comfortable"] .tv-notes{gap:18px;}
 :root[data-density="comfortable"] .agenda-item{padding:13px 8px;}
-:root[data-density="comfortable"] .settings-row{padding:18px 16px;}
 /* La barra lateral solo en escritorio (en móvil es la navegación inferior). */
 @media (min-width:901px){
   :root[data-density="compact"] .cal-cell{min-height:84px;}
   :root[data-density="comfortable"] .cal-cell{min-height:124px;}
-  :root[data-density="compact"] .tab{height:28px;}
-  :root[data-density="comfortable"] .tab{height:36px;}
 }

@@ -101,7 +101,7 @@ Un plugin mínimo:
 
 1. Copia la carpeta [`plugins/plantilla`](plugins/plantilla) y cambia el manifiesto (`id` y `name`).
 2. Publícala en una web con **https** (por ejemplo, GitHub Pages).
-3. En Kanlane: **Plugins → pega el enlace → Añadir → revisa los permisos → Instalar**.
+3. En Kanlane: **Plugins → Añadir con un enlace → pega el enlace → Añadir → revisa los permisos → Instalar**.
 
 Permisos disponibles: `tasks:read`, `tasks:write`, `clients:read`, `contacts:read`, `calendar:read`, `calendar:write`, `storage`, `notifications`, `ui:extend` y `appearance`.
 
@@ -109,7 +109,7 @@ Permisos disponibles: `tasks:read`, `tasks:write`, `clients:read`, `contacts:rea
 
 ### Plugins de terceros
 
-Plugins publicados por otras personas. Se instalan con su enlace desde **Plugins → pega el enlace → Añadir**. Kanlane no los mantiene: revisa los permisos que piden antes de instalarlos.
+Plugins publicados por otras personas. Se instalan con su enlace desde **Plugins → Añadir con un enlace → pega el enlace → Añadir**. Kanlane no los mantiene: revisa los permisos que piden antes de instalarlos.
 
 | Plugin | Qué hace | Enlace para instalarlo |
 |---|---|---|

@@ -706,6 +706,13 @@ async function newProject(page, name){
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--hue-b')), '#0EA5A4', 'el velo usa los colores propios');
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--wash').trim()), '0');
     assert.equal(await page.evaluate(() => { try{ Workhub.app.controllers.plugins.setAppearance('prueba', {veil:['rojo', '#000000']}); return 'ok'; }catch(e){ return e.code || 'error'; } }), 'bad-params', 'el velo solo admite colores #RRGGBB');
+    /* Esquinas, espacio, letra y fichas: cada extremo se nota respecto a lo de serie. */
+    const looks = await page.evaluate(() => {
+      const c = Workhub.app.controllers.plugins, cs = getComputedStyle(document.documentElement);
+      const read = (v) => { c.setAppearance('prueba', v); return ['--r-xl', '--gap', '--ts', '--tint'].map((k) => parseFloat(cs.getPropertyValue(k))); };
+      return [read({radius:'sharp', density:'compact', textSize:'small', tint:'none'}), read({}), read({radius:'round', density:'comfortable', textSize:'large', tint:'strong'})];
+    });
+    looks[1].forEach((v, i) => assert.ok(looks[0][i] < v && v < looks[2][i], 'apariencia: cada extremo cambia algo (' + looks.map((l) => l[i]).join(' < ') + ')'));
     await page.evaluate(() => Workhub.app.controllers.plugins.resetAppearance('prueba'));
     assert.deepEqual(await page.evaluate(() => ['data-glass', 'data-wash', 'data-motion'].map((a) => document.documentElement.getAttribute(a))), [null, null, null], 'al retirarse el plugin no queda nada puesto');
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-nav')), 'top');
@@ -730,6 +737,43 @@ async function newProject(page, name){
     assert.equal(await small.evaluate(() => document.activeElement?.getAttribute('data-goto')), 'doing');
     await openTab(small, '#tabPlugins');
     await small.locator('#pluginsOfficial').waitFor({state:'visible'});
+    /* La tienda: el enlace es una pieza que se abre y se cierra; un oficial se instala desde su ficha,
+       pasa a los del proyecto, se abre al pulsarlo y se quita desde «…» en dos pasos. */
+    await small.evaluate(() => { const b = document.querySelector('.consent [data-act="reject"]'); if(b) b.click(); });
+    await small.locator('#btnPluginByLink').click();
+    assert.equal(await small.evaluate(() => document.activeElement.id), 'pluginUrl');
+    await small.locator('#pluginUrl').press('Escape');
+    assert.equal(await small.locator('#pluginUrl').isVisible(), false);
+    /* Los dibujos se animan con la copia propia de Motion, y se paran al salir de la tienda. */
+    const moving = () => document.getAnimations().filter((a) => a.effect.target.closest('.pg-scene')).length;
+    await small.waitForFunction(() => window.Motion && document.getAnimations().some((a) => a.effect.target.closest('.pg-scene')));
+    await openTab(small, '#tabTasks');
+    await small.waitForFunction(() => !document.getAnimations().some((a) => a.effect.target.closest('.pg-scene')));
+    await small.waitForTimeout(3500);
+    assert.equal(await small.evaluate(moving), 0, 'fuera de la tienda no se mueve nada');
+    await openTab(small, '#tabPlugins');
+    await small.waitForTimeout(700);
+    assert.equal(await small.evaluate(moving), 0, 'cada dibujo se anima una sola vez');
+    await small.locator('#pluginsOfficial .pg-tile').first().hover();
+    await small.waitForFunction(() => document.getAnimations().some((a) => a.effect.target.closest('.pg-scene')));
+    const officials = await small.locator('#pluginsOfficial .pg-tile').count();
+    await small.locator('#pluginsOfficial .pg-name', {hasText:'Temporizador'}).click();
+    await small.locator('#dlgPlugin .pg-perms li').first().waitFor({state:'visible'});
+    await small.locator('#btnPluginConfirm').click();
+    await small.locator('#pluginStage').waitFor({state:'visible'});
+    await small.locator('#btnPluginBack').click();
+    const mine = small.locator('#pluginsInstalled .pg-tile');
+    await mine.waitFor({state:'visible'});
+    assert.equal(await small.locator('#pluginsOfficial .pg-tile').count(), officials - 1, 'el instalado deja de estar en «Para añadir»');
+    await mine.locator('.pg-name').click();
+    await small.locator('#pluginStage').waitFor({state:'visible'});
+    await small.locator('#btnPluginBack').click();
+    await mine.locator('.pg-details').click();
+    await small.locator('#btnPluginRemove').click();
+    assert.equal(await small.locator('#dlgPlugin').isVisible(), true, 'quitar pide confirmación');
+    await small.locator('#btnPluginRemove').click();
+    await mine.waitFor({state:'detached'});
+    assert.equal(await small.locator('#pluginsOfficial .pg-tile').count(), officials);
     const overflows = await small.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     assert.equal(overflows, false, 'plugins sin desbordamiento horizontal en móvil');
     await small.setViewportSize({width:320,height:640});

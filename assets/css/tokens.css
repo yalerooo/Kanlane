@@ -16,6 +16,8 @@
   --bg:#FFFFFF;
   /* Intensidad del velo de color de las dos esquinas del fondo: apagado de serie. */
   --wash:0;
+  /* Escala del texto de la aplicación (Apariencia): todos los tamaños la multiplican. */
+  --ts:1;
   /* Barra lateral, barra de vista y carriles del tablero: salen del fondo, así que valen para
      cualquier tema y paleta. */
   --sidebar:color-mix(in srgb, var(--ink) 3.5%, var(--bg));

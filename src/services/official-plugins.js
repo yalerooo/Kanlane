@@ -1,10 +1,12 @@
 /* Plugins oficiales: viven en este mismo repositorio (carpeta plugins/) y se
    publican junto a la app. Su manifiesto se repite aquí para poder mostrarlos
    en el catálogo sin cargarlos; al abrirlos, el plugin envía el suyo y tienen
-   que coincidir el id y los permisos. */
+   que coincidir el id y los permisos. `tagline` es la frase de la tienda; la descripción entera
+   está en la ficha. */
 Workhub.services.officialPlugins = [
   {
     url: 'plugins/informe/index.html',
+    tagline: 'Cómo va el trabajo, por cliente y por estado.',
     manifest: {
       id: 'workhub.informe',
       name: 'Informe de trabajo',
@@ -18,6 +20,7 @@ Workhub.services.officialPlugins = [
   },
   {
     url: 'plugins/temporizador/index.html',
+    tagline: 'Cuánto tiempo lleva cada tarea.',
     manifest: {
       id: 'workhub.temporizador',
       name: 'Temporizador',
@@ -31,11 +34,12 @@ Workhub.services.officialPlugins = [
   },
   {
     url: 'plugins/apariencia/index.html',
+    tagline: 'Cambia los colores, la letra y el fondo.',
     manifest: {
       id: 'workhub.apariencia',
       name: 'Apariencia',
-      version: '2.1.0',
-      description: 'Temas listos y ajustes finos para cada proyecto: colores, cristal y velo del fondo, navegación, tipografía, esquinas, espaciado y animaciones.',
+      version: '3.0.0',
+      description: 'Temas listos y ajustes de cada proyecto: color, fondo, esquinas, espacio, fichas, letra y menú.',
       author: 'Kanlane',
       icon: 'sparkles',
       color: 328,
@@ -44,11 +48,12 @@ Workhub.services.officialPlugins = [
   },
   {
     url: 'plugins/smartgp/index.html',
+    tagline: 'Apunta tus horas y míralas en un calendario.',
     manifest: {
       id: 'workhub.smartgp',
       name: 'Smart GP',
-      version: '2.0.0',
-      description: 'Al terminar una tarea o una subtarea, anota las horas, los días y el proyecto. Después míralo todo en un calendario por día y proyecto.',
+      version: '3.0.0',
+      description: 'Anota las horas de cada tarea y mira el mes entero en columnas, por día y por proyecto.',
       author: 'Kanlane',
       icon: 'clock',
       color: 172,

@@ -17,28 +17,28 @@
 .ft-hero.cl-hero.is-plain{--k:var(--surface-solid);--cl:var(--ink-faint);--pill:var(--inset);}
 .ft-hero .tv-head,.ft-top{display:flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;color:inherit;}
 .ft-hero .tv-top{gap:10px;}
-:root #dlgTaskView .ft-hero .tv-crumb-client{height:auto;min-width:0;padding:0;font-size:13.5px;background:none;}
-.ft-hero .tv-top-labels .label-chip{height:auto;padding:0;font-size:12.5px;color:inherit;background:none;border:0;}
+:root #dlgTaskView .ft-hero .tv-crumb-client{height:auto;min-width:0;padding:0;font-size:calc(13.5px * var(--ts));background:none;}
+.ft-hero .tv-top-labels .label-chip{height:auto;padding:0;font-size:calc(12.5px * var(--ts));color:inherit;background:none;border:0;}
 :root #dlgTaskView .ft-hero :is(.btn-ghost,.icon-only){height:34px;color:var(--ink);background:var(--pill);border-color:transparent;}
 :root #dlgTaskView .ft-hero .icon-only{width:34px;}
 :root #dlgTaskView .ft-hero :is(.btn-ghost,.icon-only):hover{background:color-mix(in srgb,var(--ink) 9%,var(--pill));}
 .ft-hero .tv-cover{order:-1;margin:-16px -18px 14px -24px;border-radius:var(--r-panel) var(--r-panel) 0 0;}
 .ft-hero .tv-title-row{margin-top:16px;gap:14px;}
 :root .ft-hero .tv-done{width:26px;height:26px;margin-top:6px;}
-:root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:32px;font-weight:640;line-height:1.14;letter-spacing:-.045em;color:var(--ink);}
+:root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:calc(32px * var(--ts));font-weight:640;line-height:1.14;letter-spacing:-.045em;color:var(--ink);}
 .ft-hero h2#tvTitle:focus{outline:none;}
-.ft-hero .tv-desc{max-width:68ch;margin-top:10px;padding-left:40px;font-size:14.5px;color:inherit;}
+.ft-hero .tv-desc{max-width:68ch;margin-top:10px;padding-left:40px;font-size:calc(14.5px * var(--ts));color:inherit;}
 .ft-hero #tvDescWrap[hidden]{display:none;}
 .ft-hero .tv-auto{margin:14px 0 0 40px;}
 /* Los datos, en una fila bajo un filo del color del cliente: como en su página. */
 .ft-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:16px 22px;margin-top:20px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--cl) 26%,transparent);}
 .ft-facts .tv-facts{display:contents;}
 .ft-facts :is(.tv-prop,.field){gap:4px;margin:0;}
-.ft-facts :is(.tv-prop-label,.field > label,.field > .field-label){font-size:12px;font-weight:450;color:inherit;opacity:.72;}
+.ft-facts :is(.tv-prop-label,.field > label,.field > .field-label){font-size:calc(12px * var(--ts));font-weight:450;color:inherit;opacity:.72;}
 .ft-facts .tv-prop-label svg{display:none;}
-.ft-facts .tv-prop-value{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:30px;padding:4px 0 0;font-size:14px;font-weight:550;}
+.ft-facts .tv-prop-value{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:30px;padding:4px 0 0;font-size:calc(14px * var(--ts));font-weight:550;}
 .ft-facts .tv-prop-value small{color:inherit;opacity:.72;}
-.ft-facts .due-badge{height:auto;padding:0;font-size:14px;font-weight:550;background:none;color:var(--ink);}
+.ft-facts .due-badge{height:auto;padding:0;font-size:calc(14px * var(--ts));font-weight:550;background:none;color:var(--ink);}
 .ft-facts .due-badge.is-overdue{color:var(--alta);}.ft-facts .due-badge.is-today{color:var(--today);}
 .ft-facts .due-badge .icon{display:none;}
 /* Controles sobre el tono: una pastilla, sin borde. */
@@ -53,31 +53,31 @@
 /* El que se queda solo en su fila la ocupa entera. */
 .ft-panels > :nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])){grid-column:1/-1;}
 .ft-panels .tv-section{margin-top:0;}
-.ft-panels :is(.tv-section > h3,.tf-section > label,.field-label#fChecklistLabel),.ft-more > h3{margin:0 0 10px;font-size:14.5px;font-weight:620;letter-spacing:-.02em;color:var(--ink);}
+.ft-panels :is(.tv-section > h3,.tf-section > label,.field-label#fChecklistLabel),.ft-more > h3{margin:0 0 10px;font-size:calc(14.5px * var(--ts));font-weight:620;letter-spacing:-.02em;color:var(--ink);}
 :root .ft-panels .tv-checks,:root #dlg .check-edit{margin:0 -8px;padding:0;background:none;border:0;}
 :root .ft-panels .tv-checks label{padding:8px;}
 .ft-notes{display:flex;flex-direction:column;gap:12px;}
 .ft-notes .tv-note:not(.is-activity){background:var(--inset);}
-:root #dlgTaskView .tv-stamp{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:2px 12px 4px;font-size:12px;border:0;}
+:root #dlgTaskView .tv-stamp{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:2px 12px 4px;font-size:calc(12px * var(--ts));border:0;}
 
 /* ---------- Crear y editar ---------- */
 .ft-top{padding-right:44px;}
-:root #dlg .ft-top > h2{display:block;min-height:0;margin:0;padding:0;font-size:13.5px;font-weight:450;color:inherit;border:0;}
+:root #dlg .ft-top > h2{display:block;min-height:0;margin:0;padding:0;font-size:calc(13.5px * var(--ts));font-weight:450;color:inherit;border:0;}
 .ft-top .field{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin:0;}
 .ft-top .field > label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .ft-top .dd{width:auto;min-width:0;}
-:root .ft-top .dd-trigger{width:auto;font-size:13.5px;}
+:root .ft-top .dd-trigger{width:auto;font-size:calc(13.5px * var(--ts));}
 :root #dlg .dlg-close{top:16px;right:18px;z-index:3;width:34px;height:34px;color:var(--ink);background:none;}
 :root #dlg .ft-hero .tf-title{margin-top:14px;padding:0;border:0;}
 :root #dlg .ft-hero .tf-title textarea::placeholder{color:color-mix(in srgb,var(--ink) 34%,transparent);font-weight:640;}
 :root #dlg .ft-hero .tf-desc{margin-top:8px;padding:0;border:0;}
-:root #dlg .ft-hero .tf-desc textarea{min-height:46px;font-size:14.5px;color:inherit;}
+:root #dlg .ft-hero .tf-desc textarea{min-height:46px;font-size:calc(14.5px * var(--ts));color:inherit;}
 :root #dlg .ft-hero .tf-desc textarea::placeholder{color:color-mix(in srgb,var(--ink) 42%,transparent);}
 :root #dlg:not(.is-full) .ft-more{display:none;}
 :root #dlg .ft-more{grid-column:1/-1;}
 .ft-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;}
 .ft-fields .field{gap:6px;margin:0;}
-.ft-fields :is(.field > label,.field > .field-label){font-size:12px;font-weight:450;color:var(--ink-soft);}
+.ft-fields :is(.field > label,.field > .field-label){font-size:calc(12px * var(--ts));font-weight:450;color:var(--ink-soft);}
 .ft-fields :is(.dd,.dp,.dd-trigger,.dp-trigger,input:not([type="checkbox"]):not([type="radio"]):not([type="color"])){width:100%;}
 :root .ft-panels :is(.dd-trigger,.dp-trigger,input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),.note-add-box textarea){background:var(--inset);border-color:transparent;box-shadow:none;}
 :root .ft-panels :is(input:not([type="checkbox"]):not([type="radio"]),textarea):focus{background:var(--surface-solid);border-color:var(--accent-solid);}
@@ -89,7 +89,7 @@
 :root #dlg .dlg-actions .right{margin-left:auto;}
 :root #dlg .dlg-actions .btn{height:38px;padding:0 16px;}
 :root #dlg .dlg-actions .btn-ghost{background:var(--surface);border-color:transparent;}
-:root .tf-more{padding:6px 0;font:inherit;font-size:13px;color:var(--ink-soft);background:none;border:0;cursor:pointer;}
+:root .tf-more{padding:6px 0;font:inherit;font-size:calc(13px * var(--ts));color:var(--ink-soft);background:none;border:0;cursor:pointer;}
 :root .tf-more:hover{color:var(--ink);}
 :root #dlg.is-full .tf-more{display:none;}
 
@@ -99,7 +99,7 @@
   :root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{gap:8px;padding:8px;}
   .ft-hero.cl-hero{padding:12px 12px 16px 16px;}
   .ft-hero .tv-cover{margin:-12px -12px 12px -16px;}
-  :root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:25px;}
+  :root .ft-hero h2#tvTitle,:root #dlg .ft-hero .tf-title textarea{font-size:calc(25px * var(--ts));}
   :root .ft-hero .tv-done{width:24px;height:24px;margin-top:3px;}
   .ft-hero .tv-desc,.ft-hero .tv-auto{padding-left:0;margin-left:0;}
   .ft-hero .tv-top-labels{display:none;}
@@ -119,7 +119,7 @@
 /* Añadir una nota al editar: la misma caja que en la ficha. */
 :root #dlg .note-add-box{padding:6px;background:var(--inset);border-color:transparent;border-radius:var(--r-lg);}
 :root #dlg .note-add-box textarea{background:none!important;border:0!important;box-shadow:none!important;}
-:root #dlg .note-add-box .btn{height:30px;padding:0 10px;font-size:12.5px;background:var(--surface-solid);border-color:transparent;}
+:root #dlg .note-add-box .btn{height:30px;padding:0 10px;font-size:calc(12.5px * var(--ts));background:var(--surface-solid);border-color:transparent;}
 :root #dlg #taskNotesList:not(:has(.note,.note-item,[data-note],li,article)){display:none;}
 @media (max-width:760px){
   :root :is(#dlgTaskView,#dlg)[open]{height:100dvh;}
@@ -146,7 +146,7 @@
 @keyframes ft-rise{from{opacity:0;transform:translateY(18px);}}
 :root.sheet-swap :is(#dlgTaskView,#dlg)[open] :is(.ft-panels,.tv-comment-form,.dlg-actions){animation:none;}
 ::view-transition-group(sheet){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.85,.2,1);z-index:2;}
-::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:left top;overflow:clip;border-radius:24px;}
+::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:left top;overflow:clip;border-radius:var(--r-panel);}
 @media (prefers-reduced-motion:reduce){:root :is(#dlgTaskView,#dlg)[open] *{animation:none!important;}}
 
 /* La tarea: mismas medidas al ver y al editar. */
@@ -174,7 +174,7 @@
 :root #dlgTaskView.no-notes #tvChecklistWrap,:root #dlgTaskView .ft-panels > #tvChecklistWrap[hidden] ~ .ft-notes,:root #dlgTaskView .ft-panels > .ft-notes:first-child{grid-column:1/-1;}
 :root #dlgTaskView.no-notes .ft-panels:not(:has(> :not([hidden]):not(.ft-notes))){display:none;}
 /* La barra flotante, la misma en Clientes, Contraseñas, la ficha y el formulario. */
-:root .cl-dock,:root #dlgTaskView > .tv-comment-form,:root #dlg .dlg-actions{border:1px solid transparent;border-radius:22px;background:color-mix(in srgb,var(--surface-solid) 92%,transparent);box-shadow:0 14px 34px -18px rgba(0,0,0,.35);}
+:root .cl-dock,:root #dlgTaskView > .tv-comment-form,:root #dlg .dlg-actions{border:1px solid transparent;border-radius:calc(var(--r-xl) * 1.22);background:color-mix(in srgb,var(--surface-solid) 92%,transparent);box-shadow:0 14px 34px -18px rgba(0,0,0,.35);}
 :root #dlgTaskView > .tv-comment-form{flex:none;width:100%;margin:0;padding:0;}
 :root #dlgTaskView > .tv-comment-form .tv-comment-box{min-height:56px;align-items:center;padding:8px 10px 8px 22px;background:none;border:0;box-shadow:none;}
 :root #dlgTaskView > .tv-comment-form:focus-within{outline:2px solid var(--accent-solid);outline-offset:1px;}
@@ -203,19 +203,19 @@
 /* Las cards anuncian lo que serán: al pasar por encima toman el tono de su cliente. */
 :root .card:not(.drag-ghost):not(.dragging){transition:background .18s ease,border-color .18s ease;}
 :root .card[data-tint]{--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));}
-:root body:not(.is-grabbing) .card[data-tint]:not(.drag-ghost):not(.is-selected):is(:hover,:focus-visible){background:color-mix(in srgb,var(--cl) 11%,var(--surface-solid));border-color:transparent;}
+:root body:not(.is-grabbing) .card[data-tint]:not(.drag-ghost):not(.is-selected):is(:hover,:focus-visible){background:color-mix(in srgb,var(--cl) var(--tint),var(--surface-solid));border-color:transparent;}
 
 /* ---------- El resto de ventanas: un panel más ---------- */
 :root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(#lightbox){--dlg-bg:var(--surface-solid);background:var(--dlg-bg);border:0;border-radius:var(--r-panel);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);}
 :root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk):not(#lightbox)[open]{animation:ft-rise .34s cubic-bezier(.2,.85,.2,1);}
 :root dialog:not(#dlg):not(#dlgProject,.is-sheet) > .dlg-inner,:root dialog:not(#dlg):not(#dlgProject,.is-sheet) > form.dlg-inner{padding:24px 26px 22px;}
-:root dialog:not(#dlg):not(#dlgProject,.is-sheet) .dlg-inner > h2{font-size:23px;font-weight:640;letter-spacing:-.04em;line-height:1.15;}
+:root dialog:not(#dlg):not(#dlgProject,.is-sheet) .dlg-inner > h2{font-size:calc(23px * var(--ts));font-weight:640;letter-spacing:-.04em;line-height:1.15;}
 :root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),textarea,.dd-trigger,.dp-trigger):not(:focus){background:var(--inset);border-color:transparent;box-shadow:none;}
 :root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet):not(.cmdk) :is(input,textarea):focus{border-color:var(--accent-solid);box-shadow:none;}
 :root dialog:not(#dlgTaskView):not(#dlg):not(#dlgProject,.is-sheet) .dlg-actions .btn-ghost{background:var(--inset);border-color:transparent;}
 :root .dlg-close{border-radius:var(--r-md);}
 /* Las que son de un cliente, con su tono. */
-:root dialog.is-tinted:not(#dlg):not(#dlgProject,.is-sheet):not(#dlgTaskView):not(#lightbox){--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));--inset:color-mix(in srgb,var(--surface-solid) 76%,transparent);--dlg-bg:color-mix(in srgb,var(--cl) 10%,var(--surface-solid));}
+:root dialog.is-tinted:not(#dlg):not(#dlgProject,.is-sheet):not(#dlgTaskView):not(#lightbox){--cl:var(--cc,hsl(var(--h) 62% var(--chip-dot-l)));--inset:color-mix(in srgb,var(--surface-solid) 76%,transparent);--dlg-bg:color-mix(in srgb,var(--cl) var(--tint),var(--surface-solid));}
 @media (max-width:760px){
   :root:root:root :is(#dlgTaskView,#dlg)[open]{width:100vw!important;height:100dvh;padding:8px;}
   :root #dlgTaskView .tv-scroll,:root #dlg .tf-scroll{gap:8px;padding:0;}

@@ -95,8 +95,9 @@
     return typeof v === 'string' ? v.trim().slice(0, max) : '';
   }
 
-  /* Comprueba el manifiesto que envía el plugin. Devuelve {manifest} o {error}. */
-  function validateManifest(m, official){
+  /* Comprueba el manifiesto que envía el plugin. Devuelve {manifest} o {error}. `strict`, al
+     instalar: un dibujo mal hecho se le dice a su autor; en uno ya instalado, solo se ignora. */
+  function validateManifest(m, official, strict){
     if(!m || typeof m !== 'object') return {error:'El plugin no envió su descripción (manifiesto).'};
     const id = text(m.id, 64).toLowerCase();
     if(!/^[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]$/.test(id)) return {error:'El identificador del plugin no es válido.'};
@@ -106,7 +107,9 @@
     const perms = Array.isArray(m.permissions) ? m.permissions : [];
     const unknown = perms.filter((p) => !Object.prototype.hasOwnProperty.call(PERMISSIONS, p));
     if(unknown.length) return {error:'El plugin pide permisos que Kanlane no conoce: ' + unknown.join(', ') + '.'};
-    return {manifest:{
+    const drawn = !official && m.scene !== undefined && m.scene !== null ? Workhub.services.pluginScene.validate(m.scene) : {};
+    if(strict && drawn.error) return {error:drawn.error};
+    const manifest = {
       id: id,
       name: name,
       version: text(m.version, 20) || '1.0.0',
@@ -119,7 +122,9 @@
       /* Tono del color del icono (0–359); si no, uno derivado del id. */
       color: typeof m.color === 'number' && isFinite(m.color) ? Math.round(((m.color % 360) + 360) % 360) : null,
       permissions: perms.filter((p, i) => perms.indexOf(p) === i)
-    }};
+    };
+    if(drawn.scene) manifest.scene = drawn.scene;
+    return {manifest};
   }
 
   /* Dirección del plugin: los oficiales van en la propia app (ruta relativa);
@@ -259,7 +264,7 @@
         official: official,
         onHello: (raw) => {
           clearTimeout(timer);
-          const v = validateManifest(raw, official);
+          const v = validateManifest(raw, official, true);
           setTimeout(() => frame.destroy(), 0);
           if(v.error) reject(new Error(v.error));
           else resolve({manifest:v.manifest});

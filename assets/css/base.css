@@ -6,7 +6,7 @@ body{
   background:var(--bg);
   color:var(--ink);
   font-family:var(--font);
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   line-height:1.45;
   font-feature-settings:"cv11","ss01";
   -webkit-font-smoothing:antialiased;
@@ -62,7 +62,7 @@ html.theme-vt.theme-off::view-transition-new(root){
   backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow);
 }
-.mono{font-family:var(--mono);font-size:12px;}
+.mono{font-family:var(--mono);font-size:calc(12px * var(--ts));}
 h1,h2,h3{font-family:inherit;color:var(--ink);letter-spacing:-0.012em;font-weight:600;}
 a{color:var(--accent);text-underline-offset:2px;}
 ::selection{background:var(--accent-soft);background:color-mix(in srgb, var(--accent-solid) 22%, transparent);color:inherit;}
@@ -77,7 +77,7 @@ svg{flex:none;}
   height:18px;
   padding:0 5px;
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:calc(10.5px * var(--ts));
   font-weight:500;
   line-height:1;
   color:var(--ink-faint);

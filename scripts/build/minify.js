@@ -17,7 +17,8 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 
-const OPTIONS = {compress: true, mangle: true, format: {comments: false}};
+/* Solo quedan los comentarios de licencia: los que empiezan por «!», como el de Motion. */
+const OPTIONS = {compress: true, mangle: true, format: {comments: /^!/}};
 
 let lib = null;
 function terser(){

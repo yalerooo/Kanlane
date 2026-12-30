@@ -131,7 +131,13 @@ async function ready(){
     /* La letra de Kanlane también dentro del plugin (origen opaco: hace falta CORS en las fuentes). */
     assert.equal(await panel.locator('body').evaluate(async () => { await document.fonts.ready; return Array.from(document.fonts).some((f) => f.family.includes('Geist') && f.status === 'loaded'); }), true, 'Geist cargada');
     const view = (id) => panel.locator('[data-act="view"][data-id="' + id + '"]').click();
-    assert.equal(await panel.locator('.sg-day .sg-item').filter({hasText:'Lanzar la web · Maquetar'}).locator('td.num').innerText(), '1,5');
+    assert.equal(await panel.locator('.sg-day .sg-item').filter({hasText:'Lanzar la web · Maquetar'}).locator('.num').innerText(), '1,5 h');
+    /* El mismo mes, en columnas y en tabla; la elección se recuerda al volver a abrir. */
+    assert.equal(await panel.locator('.sg-chart .is-today .sg-stack i').count(), 2, 'un bloque por proyecto en el día de hoy');
+    await panel.locator('[data-act="focus"]').first().click();
+    assert.equal(await panel.locator('[data-act="focus"]').first().getAttribute('aria-pressed'), 'true');
+    await panel.locator('[data-act="layout"][data-id="table"]').click();
+    await panel.locator('.sg-sheet').waitFor();
     /* Incidencias: también las fijas admiten cualquier color, que se guarda y se puede deshacer. */
     await view('absences');
     const vac = panel.locator('[data-row="VA"]');
@@ -144,9 +150,11 @@ async function ready(){
     const hex = vac.locator('[data-act="hex"]');
     assert.equal(await hex.inputValue(), '#0E9AA7', 'empieza en el color que tenía');
     const sv = await vac.locator('.sg-sv').boundingBox();
+    const box = await vac.locator('.sg-panel').boundingBox();
+    assert.ok(box.x + box.width <= 1280, 'el selector de color cabe en la ventana');
     await page.mouse.move(sv.x + 20, sv.y + 20);
     await page.mouse.down();
-    await page.mouse.move(sv.x + sv.width + 150, sv.y - 30, {steps:4});
+    await page.mouse.move(sv.x + sv.width + 8, sv.y - 30, {steps:4});
     await page.mouse.up();
     assert.match(await hex.inputValue(), /^#00[0-9A-F]{2}FF$/, 'esquina: saturación y brillo al máximo');
     assert.equal(await panel.locator('.sg-fine').count(), 1, 'soltar fuera no cierra el panel');
@@ -160,7 +168,7 @@ async function ready(){
     if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS + '/smartgp-color.png'});
     await hex.fill('123456');
     /* Pulsar fuera lo guarda. */
-    await panel.locator('h2').first().click();
+    await panel.locator('h1').first().click();
     assert.equal(await panel.locator('.sg-panel').count(), 0);
     await vacDot('#123456');
     /* Al volver a abrir el plugin, sigue. */
@@ -182,7 +190,7 @@ async function ready(){
     await panel.locator('.sg-panel button').first().press('Escape');
     assert.equal(await panel.locator('.sg-panel').count(), 0);
     await vac.locator('[data-act="pick"]').click();
-    await panel.locator('h2').first().click();
+    await panel.locator('h1').first().click();
     assert.equal(await panel.locator('.sg-panel').count(), 0);
 
     /* Proyectos: se añade, se cambia el nombre en su fila y se elimina con dos clics. */
@@ -218,7 +226,7 @@ async function ready(){
     await panel.locator('[data-act="rule-add"]').click();
     const period = panel.locator('.sg-item').filter({hasText:'Todo el año'});
     await period.waitFor();
-    const week = () => period.locator('tr').first().locator('td.num').allInnerTexts();
+    const week = () => period.locator('.sg-week .num').allTextContents();
     assert.deepEqual(await week(), ['8', '8', '8', '8', '8', '–', '–']);
     /* Los campos guardan al salir y no pierden el foco al pasar de un día a otro. */
     await period.locator('[data-d="4"]').fill('7');

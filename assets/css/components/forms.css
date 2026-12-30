@@ -3,7 +3,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea{
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   line-height:1.4;
   color:var(--ink);
   background:var(--surface);
@@ -92,15 +92,15 @@ textarea::-webkit-scrollbar{width:9px;}
 textarea::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;border:2px solid transparent;background-clip:padding-box;}
 
 .field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
-.field > label{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.field > label{font-size:calc(12.5px * var(--ts));font-weight:500;color:var(--ink-soft);}
 .field textarea{min-height:84px;}
-.field-hint{font-size:12px;color:var(--ink-soft);margin:0;min-height:1em;}
+.field-hint{font-size:calc(12px * var(--ts));color:var(--ink-soft);margin:0;min-height:1em;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 @media (max-width:520px){ .row2{grid-template-columns:1fr;gap:0;} }
 
 /* Subtareas en el formulario de la tarea. */
 .check-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.check-summary{font-size:12px;font-weight:450;font-variant-numeric:tabular-nums;color:var(--ink-faint);}
+.check-summary{font-size:calc(12px * var(--ts));font-weight:450;font-variant-numeric:tabular-nums;color:var(--ink-faint);}
 .check-progress-bar,.tv-check-progress{height:4px;border-radius:99px;background:var(--surface-2);overflow:hidden;}
 .check-progress-bar > span,.tv-check-progress > span{display:block;height:100%;width:0;background:var(--accent-solid);border-radius:inherit;transition:width .2s ease;}
 .check-progress-bar[hidden]{display:none;}
@@ -116,7 +116,7 @@ textarea::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8p
 .check-drag,.check-move{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:28px;padding:0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink-faint);font:inherit;cursor:pointer;}
 .check-drag{cursor:grab;}
 .check-drag:active{cursor:grabbing;}
-.check-move{font-size:17px;line-height:1;}
+.check-move{font-size:calc(17px * var(--ts));line-height:1;}
 .check-drag:hover,.check-move:hover:not(:disabled),.check-drag:focus-visible,.check-move:focus-visible{background:var(--hover);color:var(--ink);}
 .check-move:disabled{opacity:.3;cursor:default;}
 .check-row .check-del{flex:none;width:28px;height:28px;}

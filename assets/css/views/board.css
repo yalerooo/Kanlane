@@ -35,13 +35,13 @@
   height:28px;
   margin:0 0 6px 4px;
 }
-.col-head .name{font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0;}
+.col-head .name{font-size:calc(13.5px * var(--ts));font-weight:650;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0;}
 /* Anillo de estado de 9px; relleno en las etapas finales. */
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;}
 .col-head .dot,.board-tab .dot,.tl-head .dot{width:9px;height:9px;border:2px solid var(--st);background:transparent;}
 .col.is-final .col-head .dot,.board-tab.is-final .dot,.tl-group.is-final .tl-head .dot{background:var(--st);}
 .col-head .count{
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   font-weight:450;
   color:var(--ink-faint);
   font-variant-numeric:tabular-nums;
@@ -71,7 +71,7 @@
   margin:2px 0 0;
   padding:0 10px;
   font-family:inherit;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   color:var(--ink-faint);
   background:transparent;
   border:0;
@@ -117,12 +117,12 @@
 .card:hover{border-color:var(--line-strong);}
 /* Selección de varias tareas: la marcada lleva borde, fondo y una señal en la esquina (no solo color). */
 .card.is-selected,.card.is-selected:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft);}
-.card.is-selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink, #fff);font-size:12px;font-weight:700;line-height:18px;text-align:center;}
+.card.is-selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink, #fff);font-size:calc(12px * var(--ts));font-weight:700;line-height:18px;text-align:center;}
 #boardWrap.is-selecting .card,#boardWrap.is-selecting .tl-row,#boardWrap.is-selecting .tl-title{cursor:default;}
 .select-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px 10px 8px 14px;border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);}
 .select-bar[hidden]{display:none;}
-.select-count{font-size:13px;font-weight:600;color:var(--ink);}
-.select-hint{font-size:12.5px;color:var(--ink-faint);}
+.select-count{font-size:calc(13px * var(--ts));font-weight:600;color:var(--ink);}
+.select-hint{font-size:calc(12.5px * var(--ts));color:var(--ink-faint);}
 #btnTaskSelect[aria-checked="true"]{background:var(--accent-soft);font-weight:550;}
 .card:active{cursor:grabbing;}
 /* Al agarrarla: la tarjeta se levanta (crece un poco, se ladea y gana sombra). La imagen que
@@ -182,10 +182,10 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 .tv-votes small{font-size:inherit;color:var(--ink-faint);}
 .tv-vote[aria-pressed="true"]{border-color:var(--accent-solid);}
 /* Tarea bloqueada por otra: etiqueta en la tarjeta y en la fila de la lista. */
-.blocked-badge{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 8px;font-size:12px;border-radius:var(--r-sm);background:var(--late-bg);color:var(--late);white-space:nowrap;}
+.blocked-badge{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 8px;font-size:calc(12px * var(--ts));border-radius:var(--r-sm);background:var(--late-bg);color:var(--late);white-space:nowrap;}
 .blocked-badge .icon{display:inline-flex;color:inherit !important;margin:0;}
 .tl-extra .blocked-badge{padding:0 6px;font-size:0;gap:0;}
-.priority-badge{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 7px;font-size:12px;border-radius:var(--r-sm);white-space:nowrap;background:var(--surface-2);color:var(--ink-soft);}
+.priority-badge{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 7px;font-size:calc(12px * var(--ts));border-radius:var(--r-sm);white-space:nowrap;background:var(--surface-2);color:var(--ink-soft);}
 .priority-badge.is-high{background:var(--late-bg);color:var(--late);}
 .priority-badge.is-medium{background:var(--today-bg);color:var(--today);}
 /* Relaciones entre tareas en el formulario: tipo y tarea, uno al lado del otro. */
@@ -193,13 +193,13 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 .linked-row.is-blocking .linked-meta{color:var(--late);}
 @media (max-width:560px){ .relation-add{grid-template-columns:1fr;} }
 /* Aviso de bloqueo en la ficha: bloque plano con borde fino. */
-.tv-blocked{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;padding:9px 12px;font-size:13px;line-height:1.45;color:var(--late);background:var(--late-bg);border:1px solid var(--line-strong);border-color:color-mix(in srgb, var(--late) 30%, transparent);border-radius:var(--r-md);}
+.tv-blocked{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;padding:9px 12px;font-size:calc(13px * var(--ts));line-height:1.45;color:var(--late);background:var(--late-bg);border:1px solid var(--line-strong);border-color:color-mix(in srgb, var(--late) 30%, transparent);border-radius:var(--r-md);}
 .tv-blocked svg{flex:none;margin-top:3px;}
 .tv-blocked-task{padding:0;border:0;background:none;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .tv-link .agenda-ring{margin:0 4px;flex:none;}
 /* Selector de portada del formulario: «Sin portada», los colores y las imágenes de las notas. */
 .cover-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
-.cover-none{height:28px;padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-sm);cursor:pointer;}
+.cover-none{height:28px;padding:0 10px;font:inherit;font-size:calc(12.5px * var(--ts));color:var(--ink-soft);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-sm);cursor:pointer;}
 .cover-none:hover{background:var(--hover);}
 .cover-thumb{width:56px;height:38px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface-2);overflow:hidden;cursor:pointer;}
 .cover-thumb img{display:block;width:100%;height:100%;object-fit:cover;}
@@ -211,13 +211,13 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 .tv-cover.is-image{height:auto;background:var(--surface-2);}
 .tv-cover.is-image img{display:block;width:100%;max-height:220px;object-fit:cover;}
 .tv-cover.is-image img:not([src]){display:none;}
-.card-top{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:7px;font-size:12px;color:var(--ink-soft);}
+.card-top{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:7px;font-size:calc(12px * var(--ts));color:var(--ink-soft);}
 .card-client{display:inline-flex;align-items:center;gap:7px;min-width:0;}
 .card-client > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .card-tag{margin-left:auto;flex:0 1 auto;min-width:0;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .card-top .card-tag:first-child{margin-left:0;}
 .cat{
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   color:var(--ink-soft);
   margin-bottom:4px;
   overflow:hidden;
@@ -226,10 +226,10 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 }
 /* Tarea que no se puede descifrar (proyectos con cifrado total). */
 .card.is-undecryptable h3,.tl-row.is-undecryptable .tl-title,.tv-note-text.is-undecryptable,.note-text.is-undecryptable{color:var(--ink-faint);}
-.card h3{font-size:13.5px;font-weight:550;margin:0;line-height:1.35;letter-spacing:-0.005em;color:var(--ink);overflow-wrap:anywhere;}
+.card h3{font-size:calc(13.5px * var(--ts));font-weight:550;margin:0;line-height:1.35;letter-spacing:-0.005em;color:var(--ink);overflow-wrap:anywhere;}
 .card.is-done h3{color:var(--ink-soft);}
 .card p{
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-soft);
   margin:4px 0 0;
   line-height:1.45;
@@ -245,7 +245,7 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
   gap:8px;
   min-width:0;
   margin-top:12px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   color:var(--ink-faint);
   font-variant-numeric:tabular-nums;
 }
@@ -264,12 +264,12 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
   -webkit-mask:radial-gradient(circle, transparent 4px, #000 4.5px);
   mask:radial-gradient(circle, transparent 4px, #000 4.5px);
 }
-.card-contact{display:flex;align-items:center;gap:5px;min-width:0;margin-top:8px;font-size:12px;color:var(--ink-faint);}
+.card-contact{display:flex;align-items:center;gap:5px;min-width:0;margin-top:8px;font-size:calc(12px * var(--ts));color:var(--ink-faint);}
 .card-contact .icon{display:inline-flex;flex:none;margin:0;color:var(--ink-faint);}
 .card-contact > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 .empty-col{
-  font-size:12.5px;
+  font-size:calc(12.5px * var(--ts));
   color:var(--ink-faint);
   text-align:center;
   line-height:1.5;
@@ -277,11 +277,11 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
   border:1px dashed var(--line-strong);
   border-radius:var(--r-lg);
 }
-.empty-col span{font-size:12px;}
+.empty-col span{font-size:calc(12px * var(--ts));}
 /* El tablero entero está vacío: Sumi dormido, una sola vez, en la primera columna. */
 .empty-col.is-board-empty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 10px 20px;}
 .empty-col.is-board-empty .sumi{margin-bottom:8px;color:var(--ink);}
-.empty-col.is-board-empty b{font-size:13.5px;font-weight:600;color:var(--ink);}
+.empty-col.is-board-empty b{font-size:calc(13.5px * var(--ts));font-weight:600;color:var(--ink);}
 .col.drag-over .empty-col{border-color:var(--accent-solid);color:var(--ink);}
 
 .drop-indicator{
@@ -303,7 +303,7 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
   gap:5px;
   height:22px;
   padding:0 8px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   border-radius:var(--r-sm);
   color:var(--ink-soft);
   background:var(--surface-2);
@@ -354,15 +354,15 @@ a.tv-location{color:inherit;text-decoration:underline;text-underline-offset:2px;
 
 /* Archivados: columnas y tareas archivadas, con restaurar y eliminar. */
 .archive-dlg{width:min(620px, calc(100vw - 24px));}
-.archive-head{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--ink);}
+.archive-head{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:calc(13px * var(--ts));font-weight:600;color:var(--ink);}
 .archive-head .count{color:var(--ink-faint);font-weight:450;font-variant-numeric:tabular-nums;}
 .archive-search{width:100%;margin:0 0 8px;}
 .archive-list{display:flex;flex-direction:column;gap:6px;}
 .archive-item{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);}
 .archive-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
-.archive-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.archive-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:calc(13.5px * var(--ts));font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .archive-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--st);}
-.archive-meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--ink-faint);}
+.archive-meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:calc(12px * var(--ts));color:var(--ink-faint);}
 .archive-actions{display:inline-flex;gap:4px;flex:none;}
 .archive-actions .is-danger{color:var(--danger);}
 @media (max-width:560px){

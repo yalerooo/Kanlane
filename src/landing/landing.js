@@ -1,5 +1,5 @@
-/* Portada pública: interacciones de los ejemplos y la tarea que avanza en la cabecera.
-   Sin dependencias, sin red (salvo la demo, que se pide al acercarse) y sin guardar nada.
+/* Portada pública: el cliente que se elige en el mosaico, la demo en su ventana y la tarea que
+   avanza en la cabecera. Sin dependencias, sin red (salvo la demo, al abrirla) y sin guardar nada.
    Textos en español o inglés según <html lang>.
 
    El movimiento solo existe con html.js-motion (lo decide landing-boot.js antes de pintar:
@@ -29,117 +29,45 @@
   var year = byId('year');
   if(year) year.textContent = String(new Date().getFullYear());
 
-  /* ---------- Demo: pesa bastante más que la portada, se pide al acercarse ---------- */
-  var frame = byId('demoFrame');
-  if(frame){
-    var load = function(){ if(!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src')); };
-    if('IntersectionObserver' in window){
-      var near = new IntersectionObserver(function(entries){
-        if(entries.some(function(e){ return e.isIntersecting; })){ load(); near.disconnect(); }
-      }, {rootMargin:'400px 0px'});
-      near.observe(frame);
-    } else if(document.readyState === 'complete') load();
-    else window.addEventListener('load', load, {once:true});
+  /* ---------- La demo: pesa bastante más que la portada, así que solo se pide al abrirla ----------
+     Los enlaces llevan a «demo/»: sin <dialog>, o al abrirlos en otra pestaña, funcionan igual. */
+  var dialog = byId('demoDialog'), frame = byId('demoFrame');
+  if(dialog && dialog.showModal){
+    all('[data-demo]').forEach(function(link){
+      link.addEventListener('click', function(e){
+        if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if(!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
+        root.style.overflow = 'hidden';
+        dialog.showModal();
+      });
+    });
+    byId('demoClose').addEventListener('click', function(){ dialog.close(); });
+    dialog.addEventListener('click', function(e){ if(e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function(){ root.style.overflow = ''; });
   }
 
-  /* ---------- Ejemplos interactivos ---------- */
-  function select(buttons, chosen){
-    buttons.forEach(function(b){
-      b.classList.toggle('is-active', b === chosen);
-      b.setAttribute('aria-pressed', String(b === chosen));
-    });
-  }
-  /* Clientes de ejemplo. */
+  /* ---------- Clientes de ejemplo: su ficha y, en el resto del mosaico, solo lo suyo ---------- */
   var clients = en ? {
-    north:{c:'norte', initial:'N', name:'North Studio', sector:'Design and communications', task:'Mock up the new homepage', status:'In progress', person:'Marta Ruiz', role:'Communications manager', meeting:'Design review', date:'Wednesday, 16:30', access:'Website panel'},
-    coast:{c:'costa', initial:'C', name:'Coast Workshop', sector:'Retail and maintenance', task:'Prepare the quote', status:'Pending', person:'Lucas Costa', role:'Shop manager', meeting:'Maintenance plan', date:'Thursday, 10:00', access:'Admin email'},
-    house:{c:'aldea', initial:'A', name:'Aldea House', sector:'Web and content', task:'Review the website copy', status:'In review', person:'Irene Vega', role:'Content coordinator', meeting:'Photo delivery', date:'Friday, 12:00', access:'Content manager'}
+    norte:{name:'North Studio', sector:'Design and communications', task:'Mock up the new homepage', status:'In progress', person:'Marta Ruiz', role:'Communications manager', meeting:'Design review', date:'Wednesday, 16:30', access:'Admin email'},
+    costa:{name:'Coast Workshop', sector:'Retail and maintenance', task:'Prepare the quote', status:'Pending', person:'Lucas Costa', role:'Shop manager', meeting:'Maintenance plan', date:'Monday 12, 10:00', access:'Shop server'},
+    aldea:{name:'Aldea House', sector:'Web and content', task:'Review the website copy', status:'In review', person:'Irene Vega', role:'Content coordinator', meeting:'Photo delivery', date:'Friday, 12:00', access:'Domain panel'}
   } : {
-    north:{c:'norte', initial:'N', name:'Estudio Norte', sector:'Diseño y comunicación', task:'Maquetar la nueva portada', status:'En proceso', person:'Marta Ruiz', role:'Responsable de comunicación', meeting:'Revisión del diseño', date:'Miércoles, 16:30', access:'Panel de la web'},
-    coast:{c:'costa', initial:'C', name:'Taller Costa', sector:'Comercio y mantenimiento', task:'Preparar el presupuesto', status:'Pendiente', person:'Lucas Costa', role:'Responsable de la tienda', meeting:'Plan de mantenimiento', date:'Jueves, 10:00', access:'Correo de administración'},
-    house:{c:'aldea', initial:'A', name:'Casa Aldea', sector:'Web y contenidos', task:'Revisar los textos de la web', status:'En revisión', person:'Irene Vega', role:'Coordinadora de contenidos', meeting:'Entrega de fotografías', date:'Viernes, 12:00', access:'Gestor de contenidos'}
+    norte:{name:'Estudio Norte', sector:'Diseño y comunicación', task:'Maquetar la nueva portada', status:'En proceso', person:'Marta Ruiz', role:'Responsable de comunicación', meeting:'Revisión del diseño', date:'Miércoles, 16:30', access:'Correo de administración'},
+    costa:{name:'Taller Costa', sector:'Comercio y mantenimiento', task:'Preparar el presupuesto', status:'Pendiente', person:'Lucas Costa', role:'Responsable de la tienda', meeting:'Plan de mantenimiento', date:'Lunes 12, 10:00', access:'Servidor de la tienda'},
+    aldea:{name:'Casa Aldea', sector:'Web y contenidos', task:'Revisar los textos de la web', status:'En revisión', person:'Irene Vega', role:'Coordinadora de contenidos', meeting:'Entrega de fotografías', date:'Viernes, 12:00', access:'Panel del dominio'}
   };
-  var clientButtons = all('[data-client]');
   var fields = {clientName:'name', clientSector:'sector', clientTask:'task', clientStatus:'status', clientPerson:'person', clientPersonRole:'role', clientMeeting:'meeting', clientDate:'date', clientAccess:'access'};
+  var clientButtons = all('[data-client]');
   clientButtons.forEach(function(button){
     button.addEventListener('click', function(){
-      var client = clients[button.getAttribute('data-client')];
-      select(clientButtons, button);
-      byId('clientInitial').className = 'mono ' + client.c;
-      byId('clientInitial').textContent = client.initial;
-      Object.keys(fields).forEach(function(id){ byId(id).textContent = client[fields[id]]; });
+      var id = button.getAttribute('data-client'), client = clients[id];
+      clientButtons.forEach(function(b){ b.setAttribute('aria-pressed', String(b === button)); });
+      byId('clientes').className = 'panel tile t-client ' + id;
+      byId('mosaic').setAttribute('data-focus', id);
+      Object.keys(fields).forEach(function(f){ byId(f).textContent = client[fields[f]]; });
     });
   });
-
-  /* Plugins y color de acento del ejemplo. */
-  var pluginButtons = all('[data-plugin]');
-  pluginButtons.forEach(function(button){
-    var panel = byId('plugin-' + button.getAttribute('data-plugin'));
-    button.setAttribute('aria-controls', panel.id);
-    button.addEventListener('click', function(){
-      select(pluginButtons, button);
-      all('.plugin-panel').forEach(function(other){ other.hidden = other !== panel; });
-    });
-  });
-  var accents = {graphite:'#52525B', purple:'#4F46E5', green:'#0D8F6F'};
-  var swatches = all('[data-accent]');
-  swatches.forEach(function(button){
-    button.addEventListener('click', function(){
-      select(swatches, button);
-      byId('appearanceExample').style.setProperty('--preview-accent', accents[button.getAttribute('data-accent')]);
-    });
-  });
-
-  /* Calendario de ejemplo: mes, semana o día. */
-  var calendar = byId('calendarPreview');
-  if(calendar){
-    var weekHtml = calendar.innerHTML;
-    var captions = en
-      ? {month:'October', week:'October 5 to 11', day:'Wednesday, October 7'}
-      : {month:'Octubre', week:'Del 5 al 11 de octubre', day:'Miércoles 7 de octubre'};
-    var calButtons = all('[data-calendar]');
-    calButtons.forEach(function(button){
-      button.addEventListener('click', function(){
-        var mode = button.getAttribute('data-calendar');
-        calendar.className = 'mweek' + (mode === 'week' ? '' : ' is-' + mode);
-        calendar.innerHTML = weekHtml;
-        if(mode === 'month'){
-          /* Octubre de 2026 empieza en jueves: tres huecos antes del día 1 y uno después del 31. */
-          var events = {};
-          all('.mday', calendar).forEach(function(day){
-            events[day.querySelector('b').textContent] = all('em', day).map(function(ev){ return ev.outerHTML; }).join('');
-          });
-          var html = '';
-          for(var blank = 0; blank < 3; blank++) html += '<div class="mday empty" aria-hidden="true"></div>';
-          for(var d = 1; d <= 31; d++) html += '<div class="mday' + (d === 7 ? ' now' : '') + ((d + 2) % 7 > 4 ? ' we' : '') + '"><b>' + d + '</b>' + (events[d] || '') + '</div>';
-          html += '<div class="mday empty" aria-hidden="true"></div>';
-          calendar.innerHTML = html;
-        }
-        calButtons.forEach(function(other){
-          other.classList.toggle('on', other === button);
-          other.setAttribute('aria-pressed', String(other === button));
-        });
-        byId('calendarCaption').textContent = captions[mode];
-      });
-    });
-  }
-
-  /* ---------- Sección actual en la navegación ---------- */
-  if('IntersectionObserver' in window){
-    var links = all('.nav-links a');
-    var spots = links.map(function(a){ return byId(a.hash.slice(1)); });
-    /* La última sección del menú que ya ha pasado por arriba. Antes de la primera no hay ninguna. */
-    var mark = function(){
-      var current = -1;
-      spots.forEach(function(s, i){ if(s && s.getBoundingClientRect().top <= innerHeight * .3) current = i; });
-      links.forEach(function(a, i){
-        a.classList.toggle('is-current', i === current);
-        if(i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-      });
-    };
-    var spy = new IntersectionObserver(mark, {rootMargin:'0px 0px -70% 0px'});
-    all('main > section').forEach(function(s){ spy.observe(s); });
-  }
 
   /* ==========================================================================
      Sumi en la cabecera: la tarea avanza una vez de columna en columna y, al terminar, se alegra

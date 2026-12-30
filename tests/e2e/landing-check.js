@@ -18,23 +18,20 @@ module.exports = async function checkLanding(browser, origin){
   page.on('pageerror', (error) => errors.push(error.message));
   try{
     await page.goto(origin + '/?portada', {waitUntil:'load'});
-    await page.locator('[data-client="coast"]').click();
+    await page.locator('[data-client="costa"]').click();
     assert.equal(await page.locator('#clientName').textContent(), 'Taller Costa');
     assert.equal(await page.locator('#clientSector').textContent(), 'Comercio y mantenimiento');
     assert.equal(await page.locator('#clientPerson').textContent(), 'Lucas Costa');
-    assert.deepEqual(await page.locator('#roleRights tbody tr').evaluateAll(rows => rows.map(r => r.lastElementChild.textContent)), ['Sí','No','No'], 'el lector solo puede ver');
-    await page.locator('[data-plugin="appearance"]').click();
-    await page.locator('[data-accent="purple"]').click();
-    assert.equal(await page.locator('#appearanceExample').evaluate(el => el.style.getPropertyValue('--preview-accent')), '#4F46E5');
-    assert.equal(await page.locator('.plugin-panel:visible').count(), 1);
-    /* El calendario de ejemplo cambia entre mes, semana y día. */
-    await page.locator('[data-calendar="month"]').click();
-    assert.equal(await page.locator('#calendarPreview .mday:not(.empty)').count(), 31, 'el mes enseña los 31 días de octubre');
-    assert.equal(await page.locator('[data-calendar="month"]').getAttribute('aria-pressed'), 'true');
-    await page.locator('[data-calendar="day"]').click();
-    assert.equal(await page.locator('#calendarPreview .mday:visible').count(), 1, 'el día enseña solo el miércoles 7');
-    await page.locator('[data-calendar="week"]').click();
-    assert.equal(await page.locator('#calendarPreview .mday:visible').count(), 7);
+    /* El cliente elegido manda en todo el mosaico: su color en la ficha y lo de los demás, atenuado. */
+    assert.ok(await page.locator('#clientes.costa').isVisible());
+    const dim = await page.locator('.keys li').evaluateAll(rows => rows.map(r => getComputedStyle(r).opacity));
+    assert.deepEqual(dim, ['0.22', '1', '0.22'], 'solo destaca la contraseña del cliente elegido');
+    /* La demo no se descarga hasta abrirla, y se cierra con su botón. */
+    assert.equal(await page.locator('#demoFrame').getAttribute('src'), null, 'la portada no carga la demo');
+    await page.locator('.hero-copy [data-demo]').click();
+    await page.frameLocator('#demoFrame').locator('.card').first().waitFor();
+    await page.locator('#demoClose').click();
+    assert.equal(await page.locator('#demoDialog').isVisible(), false);
     for(const width of [1280, 1024, 768, 390, 320]){
       await page.setViewportSize({width,height:900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'portada sin desbordamiento a ' + width);
@@ -79,14 +76,14 @@ module.exports = async function checkLanding(browser, origin){
     const basic = await noScript.newPage();
     await basic.goto(origin + '/?portada');
     assert.ok(await basic.locator('#h-hero').isVisible());
-    assert.ok(await basic.locator('#h-clientes').isVisible());
+    assert.ok(await basic.locator('#clientName').isVisible());
     /* El pie de la portada enlaza exactamente a las 8 páginas de captación de su idioma (todas existen en el sitemap). */
     const footGuides = (page) => page.$$eval('footer.foot a[href]', links => links.map(a => a.getAttribute('href')).filter(h => /^\/(en\/)?[a-z-]+\/$/.test(h) && h !== '/' && h !== '/en/'));
     assert.deepEqual(await footGuides(basic), GUIDES['/'], 'el pie de / enlaza a las 8 páginas de captación en español');
     /* Fuera del pie, los únicos enlaces a páginas de captación son los del texto «alternativa a Trello»; el resto del sitio solo se alcanza por el selector de idioma (hacia /en/ con hreflang="en"). */
     const outside = await basic.$$eval('a[href]:not(footer.foot a)', links => links.map(a => ({href:a.getAttribute('href'), hreflang:a.getAttribute('hreflang')})).filter(a => /^\/(en\/)?[a-z-]+\/$/.test(a.href) && a.href !== '/'));
     assert.ok(outside.every(a => a.href === '/en/' ? a.hreflang === 'en' : a.href === '/alternativa-a-trello/'), 'la portada solo enlaza fuera del pie a /en/ (selector de idioma) y a la alternativa a Trello');
-    assert.ok(outside.some(a => a.href === '/alternativa-a-trello/'), 'la sección «alternativa a Trello» enlaza a su página');
+    assert.ok(outside.some(a => a.href === '/alternativa-a-trello/'), 'el mosaico enlaza a la alternativa a Trello');
     const internal = await basic.$$eval('a[href]', links => links.map(a => ({href:a.getAttribute('href'), hreflang:a.getAttribute('hreflang')})).filter(a => a.href === '/en/'));
     assert.ok(internal.length >= 1 && internal.every(a => a.hreflang === 'en'), 'los enlaces a /en/ de la portada llevan hreflang="en" (selector de idioma)');
     assert.equal(await basic.locator('header .lang-switch [aria-current="true"]').innerText(), 'ES', 'la portada marca ES como idioma actual');
@@ -96,7 +93,7 @@ module.exports = async function checkLanding(browser, origin){
     assert.deepEqual(await footGuides(basic), GUIDES['/en/'], 'el pie de /en/ enlaza a las 8 páginas de captación en inglés');
     const outsideEn = await basic.$$eval('a[href]:not(footer.foot a)', links => links.map(a => a.getAttribute('href')).filter(h => /^\/(en\/)?[a-z-]+\/$/.test(h) && h !== '/en/'));
     assert.ok(outsideEn.length >= 1 && outsideEn.every(h => h === '/en/trello-alternative/'), 'la portada inglesa solo enlaza fuera del pie a la Trello alternative');
-        for(const href of [...GUIDES['/'], ...GUIDES['/en/']]){
+    for(const href of [...GUIDES['/'], ...GUIDES['/en/']]){
       const r = await basic.goto(origin + href);
       assert.equal(r.status(), 200, 'enlace del pie sin romper: ' + href);
     }

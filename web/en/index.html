@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kanlane · Task and project manager for teams</title>
   <meta name="description" content="Kanlane is a task and project manager with kanban boards, calendar, clients and teamwork. A simple Trello alternative to organize your work.">
-  <meta name="last-modified" content="2026-12-23">
+  <meta name="last-modified" content="2026-12-30">
   <link rel="canonical" href="https://kanlane.com/en/">
   <link rel="alternate" hreflang="es" href="https://kanlane.com/">
   <link rel="alternate" hreflang="en" href="https://kanlane.com/en/">
@@ -41,7 +41,6 @@
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/components/sumi.css">
   <link rel="stylesheet" href="../assets/css/landing.css">
-  <link rel="stylesheet" href="../assets/css/landing-panels.css">
   <script src="../src/landing/landing-boot.js"></script>
 
   <script type="application/ld+json">
@@ -55,7 +54,7 @@
         "name": "Kanlane",
         "inLanguage": "en"
       },
-      {"@type":"WebPage","@id":"https://kanlane.com/en/#pagina","url":"https://kanlane.com/en/","name":"Kanlane · Task and project manager for teams","isPartOf":{"@id":"https://kanlane.com/#sitio"},"about":{"@id":"https://kanlane.com/#aplicacion"},"inLanguage":"en","dateModified":"2026-12-23"},
+      {"@type":"WebPage","@id":"https://kanlane.com/en/#pagina","url":"https://kanlane.com/en/","name":"Kanlane · Task and project manager for teams","isPartOf":{"@id":"https://kanlane.com/#sitio"},"about":{"@id":"https://kanlane.com/#aplicacion"},"inLanguage":"en","dateModified":"2026-12-30"},
       {
         "@type": "SoftwareApplication",
         "@id": "https://kanlane.com/#aplicacion",
@@ -87,12 +86,8 @@
         "mainEntity": [
           {"@type": "Question", "name": "How much does Kanlane cost?", "acceptedAnswer": {"@type": "Answer", "text": "Creating an account is free and no card is required. If paid plans ever appear, they will be announced first and what you already have stays yours."}},
           {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can install Kanlane as an app on your phone or computer and open it offline: you will see your latest data and changes will sync when you are back online."}},
-          {"@type": "Question", "name": "Who can see my passwords?", "acceptedAnswer": {"@type": "Answer", "text": "Only you. Passwords and their notes are encrypted in your browser with your master password before being saved, and that password never leaves your device."}},
           {"@type": "Question", "name": "What if I forget my master password?", "acceptedAnswer": {"@type": "Answer", "text": "When you create it, a recovery key is generated that you can download and keep. Without the master password or that key, no one can decrypt your passwords, not even Kanlane."}},
-          {"@type": "Question", "name": "Can a whole project be encrypted?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, you choose it when you create each project. With “Full encryption”, the content (tasks, notes, clients, contacts, meetings, passwords, images and plugin data) is encrypted in your browser with AES-256 and a password only you know: Kanlane doesn't have it and can't read that content, and if you lose the password and the recovery key the project can't be recovered. With “Managed by Kanlane” there is no extra password: it protects you if someone copies the database, but Kanlane holds the key and could technically decrypt the project. In both cases the project name, columns, labels, dates and task status are not encrypted, and those projects can't be synced with GitHub."}},
-          {"@type": "Question", "name": "Can I work in a team?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can share a project, invite people by email and assign tasks. Each person has a role: owner, editor or viewer."}},
           {"@type": "Question", "name": "Can I take my data with me?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can export tasks, notes, clients, contacts, meetings and encrypted passwords. There are also local versions and optional encrypted copies in your account. The export doesn't include original images or plugin data; keep separately what you need."}},
-          {"@type": "Question", "name": "What are plugins?", "acceptedAnswer": {"@type": "Answer", "text": "Small extensions that add features, like per-project hour tracking or a timer. They run isolated and only access what you allow them to."}},
           {"@type": "Question", "name": "Can I connect Claude or another AI assistant?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Kanlane has an MCP server: you create a token in Settings → Integrations and your assistant can read the tasks of that project, move them between columns, add notes to them and create new tasks. The token is valid for a single project, it can be read-only and you can revoke it whenever you want. It does not work with encrypted projects, and Kanlane does not include an assistant of its own."}}
         ]
       },
@@ -112,10 +107,6 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-logo" viewBox="0 0 64 64"><path d="M10 37C5.5 34 4 29.5 4 26C4 15.5 18 8 32 8C46 8 60 15.5 60 26C60 29.5 58.5 34 54 37V40H42a2 2 0 0 0 -4 0H26a2 2 0 0 0 -4 0H10Z"/><rect x="10" y="34" width="12" height="15" rx="6"/><rect x="26" y="34" width="12" height="21" rx="6"/><rect x="42" y="34" width="12" height="17" rx="6"/><circle cx="24" cy="26" r="4.4" fill="var(--accent-solid)"/><circle cx="40" cy="26" r="4.4" fill="var(--accent-solid)"/></symbol>
   </defs>
 </svg>
@@ -127,8 +118,6 @@
     <a class="brand" href="/en/" aria-label="Kanlane, home"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20"><use href="#i-logo"/></svg></span><span>Kanlane</span></a>
     <nav class="nav-links" aria-label="Main">
       <a href="#funciones">Features</a>
-      <a href="#extensiones">Plugins</a>
-      <a href="#como-funciona">How to start</a>
       <a href="#seguridad">Security</a>
       <a href="#preguntas">Questions</a>
     </nav>
@@ -142,20 +131,20 @@
 
 <main id="contenido">
 
-  <!-- Portada: Sumi, la mascota, con sus tres brazos convertidos en las columnas del tablero.
-       Una tarea avanza sola de columna una vez al cargar (landing.js). -->
-  <section class="hero field" aria-labelledby="h-hero">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
-        <h1 id="h-hero">Your clients' tasks, meetings and logins, together.</h1>
-        <p class="lead">Kanlane is a task and project manager for freelancers and small teams. Every client gets a board, a calendar, contacts and encrypted passwords.</p>
-        <div class="cta">
-          <a class="btn btn-lg" href="../app/?registro=1">Create a free account</a>
-          <a class="btn btn-lg btn-line" href="#prueba">Try the board</a>
-        </div>
-        <p class="hero-note">No card needed. It opens in your browser and installs as an app too.</p>
+  <!-- Cabecera: Sumi, la mascota, sentado en un tablero en el que una tarea avanza sola una vez al
+       cargar. «Probar el tablero» abre la demo real en una ventana (landing.js); sin JavaScript, en su página. -->
+  <section class="wrap hero" id="como-funciona" aria-labelledby="h-hero">
+    <div class="panel hero-copy">
+      <h1 id="h-hero">Everything about your clients, in one place.</h1>
+      <p class="lead">A task board with each client's calendar, contacts and passwords at hand. For freelancers and small teams.</p>
+      <div class="cta">
+        <a class="btn btn-lg" href="../app/?registro=1">Create a free account</a>
+        <a class="btn btn-lg btn-line" href="../demo/" data-demo>Try the board</a>
       </div>
-      <div class="mesa" id="heroWin" data-phase="0" role="img" aria-label="Sample board with three columns: a task moves from Pending to Done">
+      <p class="hero-note">Free, no card needed. <a href="../app/">Continue as a guest, no account</a></p>
+    </div>
+    <div class="panel mesa">
+      <div id="heroWin" data-phase="0" role="img" aria-label="Sample board with three columns: a task moves from Pending to Done">
         <span class="mesa-sumi" data-sumi="normal" data-sumi-size="168" data-sumi-class="is-alive" data-sumi-follow aria-hidden="true"></span>
         <p class="mesa-top">Tasks</p>
         <div class="lanes">
@@ -164,121 +153,59 @@
           <div class="lane"><p class="lane-h">Done<b data-count="2">1</b></p><div class="slot" data-slot="2"></div><div class="mc is-done"><span class="mc-top"><i class="cdot aldea"></i>Aldea House</span><strong>Deliver the photos</strong><span class="mpill ok">Tuesday</span></div></div>
         </div>
       </div>
+      <a class="mesa-open" href="../demo/" data-demo tabindex="-1" aria-hidden="true"><span>Try the board</span></a>
     </div>
   </section>
 
-  <section class="intro" id="alternativa-trello" aria-label="What Kanlane solves">
-    <div class="wrap intro-in">
-      <p class="intro-big">Most people keep tasks in one app, the calendar in another, contacts in their inbox and passwords in a note. Here everything hangs off the client.</p>
-      <p>If you come from a card board, it will feel familiar: it is a <a href="/en/trello-alternative/">Trello alternative</a> with calendar, clients, contacts and team permissions already included.</p>
-    </div>
-  </section>
+  <!-- Lo que hace, en un mosaico. Al elegir un cliente, su color y sus cosas mandan en todas las fichas. -->
+  <section class="wrap" id="funciones" aria-labelledby="h-funciones">
+    <div class="head"><h2 id="h-funciones">Everything hangs off the client</h2><p>Coming from a card board? See the <a href="/en/trello-alternative/">Trello alternative</a>.</p></div>
+    <div class="mosaic" id="mosaic">
 
-  <!-- Tablero: la demo real, que se pide al acercarse -->
-  <section class="section" id="funciones" aria-labelledby="h-funciones">
-    <div class="wrap" id="prueba">
-      <div class="head"><h2 id="h-funciones">A board for every project</h2><p>Pick a support, development or kanban board, or define your own columns and how many tasks each can hold. The one below is the real board with made-up data: drag a card or open it.</p></div>
-      <div class="demo">
-        <iframe id="demoFrame" title="Interactive demo of the Kanlane board" data-src="../demo/" loading="lazy" width="1240" height="680"></iframe>
-        <noscript><p class="demo-nojs">The demo needs JavaScript. <a href="../demo/">Open it in a separate page</a>.</p></noscript>
-      </div>
-      <p class="after"><a href="../demo/" target="_blank" rel="noopener">Open the demo in a new tab <svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-up"/></svg></a></p>
-    </div>
-  </section>
-
-  <!-- Calendario -->
-  <section class="section field" aria-labelledby="h-calendario">
-    <div class="wrap">
-      <div class="head"><h2 id="h-calendario">The whole week, with all your clients</h2><p>Meetings and due dates in the same calendar. Drag to change a day, join the video call from the meeting itself and choose how early it reminds you.</p></div>
-      <figure class="cal" aria-label="Sample calendar">
-        <div class="cal-top"><strong id="calendarCaption" aria-live="polite">October 5 to 11</strong><span class="seg" role="group" aria-label="Calendar view"><button type="button" data-calendar="month" aria-pressed="false">Month</button><button type="button" data-calendar="week" class="on" aria-pressed="true">Week</button><button type="button" data-calendar="day" aria-pressed="false">Day</button></span></div>
-        <div class="mweek" id="calendarPreview"><div class="mday"><span>Mon</span><b>5</b><em class="meet"><i class="cdot norte"></i><s>10:00</s>Kickoff</em><em><i class="cdot costa"></i>Quote</em></div><div class="mday"><span>Tue</span><b>6</b><em><i class="cdot costa"></i>Logo</em></div><div class="mday now"><span>Wed</span><b>7</b><em class="meet"><i class="cdot norte"></i><s>16:30</s>Review with Marta</em><em><i class="cdot norte"></i>Form</em></div><div class="mday"><span>Thu</span><b>8</b><em><i class="cdot interno"></i>Invoices</em></div><div class="mday"><span>Fri</span><b>9</b><em class="meet"><i class="cdot aldea"></i><s>12:00</s>Photo delivery</em></div><div class="mday we"><span>Sat</span><b>10</b></div><div class="mday we"><span>Sun</span><b>11</b></div></div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- Una tarea por dentro -->
-  <section class="section" aria-labelledby="h-tareas">
-    <div class="wrap duo">
-      <figure class="sheet" aria-label="Sample of an open task">
-        <div class="sheet-main"><p class="mc-top"><i class="cdot norte"></i>North Studio<em>Web</em></p><h3>Integrate the contact form</h3><p>Connect the form to the admin email and add the legal notice.</p>
-          <p class="sheet-sub"><strong>Subtasks</strong><span>2 of 4</span></p>
-          <ul class="checks"><li class="ok"><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Build the form</li><li class="ok"><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Validate the fields</li><li><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Connect the email</li><li><i><svg class="ico" width="11" height="11" aria-hidden="true"><use href="#i-check"/></svg></i>Add the legal notice</li></ul></div>
-        <dl class="sheet-side"><dt>Status</dt><dd>In progress</dd><dt>Due date</dt><dd class="is-today">Today</dd><dt>Repeats</dt><dd>Every week</dd></dl>
-      </figure>
-      <div class="duo-copy"><h2 id="h-tareas">Tasks that split and repeat</h2><p>Break a job into steps and tick them off as you go. If it happens every week, month or year, the next task is created when you finish this one.</p><ul class="ruled"><li>Notes with images, linked to contacts and passwords</li><li>Alerts for what is due today and what is already late</li><li>Board, list or timeline of the same tasks</li></ul></div>
-    </div>
-  </section>
-
-  <!-- Clientes: tres carpetas con pestaña -->
-  <section class="section ink" id="clientes" aria-labelledby="h-clientes">
-    <div class="wrap">
-      <div class="head"><h2 id="h-clientes">Open a client and it is all there</h2><p>What you owe them, who you talk to, when you meet and where their logins are. Try switching folders.</p></div>
-      <div class="folders" role="group" aria-label="Sample clients"><button type="button" data-client="north" aria-pressed="true" class="is-active"><i class="cdot norte"></i>North Studio</button><button type="button" data-client="coast" aria-pressed="false"><i class="cdot costa"></i>Coast Workshop</button><button type="button" data-client="house" aria-pressed="false"><i class="cdot aldea"></i>Aldea House</button></div>
-      <div class="folder" id="clientDetail" aria-live="polite" aria-atomic="true">
-        <div class="folder-head"><span class="mono norte" id="clientInitial">N</span><div><h3 id="clientName">North Studio</h3><p id="clientSector">Design and communications</p></div></div>
-        <dl class="ctx">
-          <div><dt>Open task</dt><dd id="clientTask">Mock up the new homepage</dd><dd id="clientStatus">In progress</dd></div>
-          <div><dt>Contact</dt><dd id="clientPerson">Marta Ruiz</dd><dd id="clientPersonRole">Communications manager</dd></div>
-          <div><dt>Next meeting</dt><dd id="clientMeeting">Design review</dd><dd id="clientDate">Wednesday, 16:30</dd></div>
-          <div><dt>Saved login</dt><dd id="clientAccess">Website panel</dd><dd>Encrypted with your master password</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- Equipo y lo demás -->
-  <section class="section" id="equipos" aria-labelledby="h-equipo">
-    <div class="wrap">
-      <div class="head"><h2 id="h-equipo">In a team, everyone with their own permissions</h2><p>Invite by email, assign tasks and comment inside them. Sharing a project needs accounts, and only the people you give access to can see the passwords.</p></div>
-      <table class="roles" id="roleRights"><thead><tr><th scope="col">What they can do</th><th scope="col">Owner</th><th scope="col">Editor</th><th scope="col">Viewer</th></tr></thead><tbody><tr><th scope="row">View tasks and comments</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr><tr><th scope="row">Create and edit tasks</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr><tr><th scope="row">Invite and change permissions</th><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr></tbody></table>
-      <h2 class="also-h">What else is included</h2>
-      <dl class="also"><div><dt>Global search</dt><dd>Ctrl K finds tasks, notes, clients and contacts.</dd></div><div><dt>Reminders</dt><dd>Several per meeting: the day before and ten minutes before, for example.</dd></div><div><dt>GitHub Projects</dt><dd>A board can stay in sync with a GitHub project.</dd></div><div><dt>Offline</dt><dd>Open your latest data without a network and send the changes when it is back.</dd></div><div><dt>Backup</dt><dd>Export your data whenever you want.</dd></div><div><dt>Spanish and English</dt><dd>The whole app, in light and dark.</dd></div></dl>
-    </div>
-  </section>
-
-  <!-- Plugins -->
-  <section class="section field" id="extensiones" aria-labelledby="h-plugins">
-    <div class="wrap">
-      <div class="head"><h2 id="h-plugins">Plugins, only where you need them</h2><p>They are installed per project, ask permission for what they read, and none of them can see your passwords. <a href="https://github.com/yalerooo/Kanlane/blob/main/docs/PLUGINS.md" target="_blank" rel="noopener">Build your own plugin</a>.</p></div>
-      <div class="plugs">
-        <div class="plug-list" role="group" aria-label="Official plugins"><button type="button" data-plugin="smartgp" aria-pressed="true" class="is-active"><strong>Smart GP</strong><span>Hour tracking</span></button><button type="button" data-plugin="timer" aria-pressed="false"><strong>Timer</strong><span>Time per task</span></button><button type="button" data-plugin="report" aria-pressed="false"><strong>Work report</strong><span>Summary by client</span></button><button type="button" data-plugin="appearance" aria-pressed="false"><strong>Appearance</strong><span>Color, theme and type</span></button></div>
-        <div class="plug-view">
-          <div class="plugin-panel" id="plugin-smartgp"><h3>The week's hours, by project</h3><p>When you finish a task you log its hours and project. You can spread them over several days and set a daily cap.</p><div class="hours" role="img" aria-label="Example: Monday 6 hours, Tuesday 4, Wednesday 7, Thursday 5 and Friday 3"><div style="--h:75%"><span>6 h</span><i></i><small>Mon</small></div><div style="--h:50%"><span>4 h</span><i></i><small>Tue</small></div><div style="--h:87.5%"><span>7 h</span><i></i><small>Wed</small></div><div style="--h:62.5%"><span>5 h</span><i></i><small>Thu</small></div><div style="--h:37.5%"><span>3 h</span><i></i><small>Fri</small></div></div><p class="sum"><span>Total for the week</span><strong>25 h</strong></p></div>
-          <div class="plugin-panel" id="plugin-timer" hidden><h3>A stopwatch inside the task</h3><p>Measure how long each task takes and add up the totals by client.</p><div class="timer"><span>Mock up the new homepage</span><strong>01:24:08</strong></div><p class="sum"><span>North Studio total</span><strong>4 h 10 min</strong></p></div>
-          <div class="plugin-panel" id="plugin-report" hidden><h3>What is done and pending for each client</h3><p>Tasks by client and status, with overdue ones apart. Copy it as text or download a CSV.</p><div class="report"><div><span>North Studio</span><i style="--w:80%"></i><strong>8 tasks</strong></div><div><span>Coast Workshop</span><i style="--w:50%"></i><strong>5 tasks</strong></div><div><span>Aldea House</span><i style="--w:30%"></i><strong>3 tasks</strong></div></div><p class="sum"><span>Download CSV</span><svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg></p></div>
-          <div class="plugin-panel" id="plugin-appearance" hidden><h3>A color for each project</h3><p>Color, theme, type and density for each project. Try a color on this sample.</p><div class="look" id="appearanceExample"><strong>North Studio</strong><em><svg class="ico" width="13" height="13" aria-hidden="true"><use href="#i-plus"/></svg>New task</em></div><div class="swatches" role="group" aria-label="Sample color"><button type="button" data-accent="graphite" aria-label="Graphite" aria-pressed="true" class="is-active" style="--sw:#52525B"></button><button type="button" data-accent="purple" aria-label="Purple" aria-pressed="false" style="--sw:#4F46E5"></button><button type="button" data-accent="green" aria-label="Green" aria-pressed="false" style="--sw:#0D8F6F"></button></div></div>
+      <article class="panel tile t-client norte" id="clientes">
+        <div class="pills" role="group" aria-label="Sample clients"><button type="button" data-client="norte" aria-pressed="true"><i class="cdot norte"></i>North Studio</button><button type="button" data-client="costa" aria-pressed="false"><i class="cdot costa"></i>Coast Workshop</button><button type="button" data-client="aldea" aria-pressed="false"><i class="cdot aldea"></i>Aldea House</button></div>
+        <div id="clientDetail" aria-live="polite" aria-atomic="true">
+          <h3 id="clientName">North Studio</h3><p id="clientSector">Design and communications</p>
+          <dl class="ctx">
+            <div><dt>Open task</dt><dd id="clientTask">Mock up the new homepage</dd><dd id="clientStatus">In progress</dd></div>
+            <div><dt>Contact</dt><dd id="clientPerson">Marta Ruiz</dd><dd id="clientPersonRole">Communications manager</dd></div>
+            <div><dt>Next meeting</dt><dd id="clientMeeting">Design review</dd><dd id="clientDate">Wednesday, 16:30</dd></div>
+            <div><dt>Saved login</dt><dd id="clientAccess">Admin email</dd><dd>Encrypted</dd></div>
+          </dl>
         </div>
-      </div>
+      </article>
+
+      <article class="panel tile t-cal">
+        <h3>One single week</h3><p>Meetings and due dates for everyone, with reminders.</p>
+        <div class="week" role="img" aria-label="Sample week with the meetings and due dates of three clients"><div class="day"><small>M</small><b>5</b><em class="norte"><s>10:00</s><span>Kickoff</span></em><em class="costa"><span>Quote</span></em></div><div class="day"><small>T</small><b>6</b><em class="costa"><span>Logo</span></em></div><div class="day now"><small>W</small><b>7</b><em class="norte"><s>16:30</s><span>Review</span></em><em class="norte"><span>Form</span></em></div><div class="day"><small>T</small><b>8</b><em class="interno"><span>Invoices</span></em></div><div class="day"><small>F</small><b>9</b><em class="aldea"><s>12:00</s><span>Photos</span></em></div><div class="day we"><small>S</small><b>10</b></div><div class="day we"><small>S</small><b>11</b></div></div>
+      </article>
+
+      <article class="panel tile t-keys" id="seguridad">
+        <h3>Encrypted passwords</h3><p>They are encrypted in your browser. Without your master password nobody can read them, including us.</p>
+        <ul class="keys" aria-label="Sample of saved passwords"><li class="norte"><i class="cdot norte"></i><span><strong>Admin email</strong><small>North Studio</small></span><code>••••••••</code></li><li class="costa"><i class="cdot costa"></i><span><strong>Shop server</strong><small>Coast Workshop</small></span><code>••••••••</code></li><li class="aldea"><i class="cdot aldea"></i><span><strong>Domain panel</strong><small>Aldea House</small></span><code>••••••••</code></li></ul>
+      </article>
+
+      <article class="panel tile" id="equipos">
+        <h3>As a team</h3><p>Invite people by email and decide what each one can do.</p>
+        <ul class="team"><li><span class="mono">M</span><span><strong>Owner</strong><small>Invites and sets permissions</small></span></li><li><span class="mono">L</span><span><strong>Editor</strong><small>Creates and edits tasks</small></span></li><li><span class="mono">I</span><span><strong>Viewer</strong><small>Can only look</small></span></li></ul>
+      </article>
+
+      <article class="panel tile" id="extensiones">
+        <h3>Plugins, if you want them</h3><p>Hour tracking, a timer or reports. Add them only where you need them.</p>
+        <div class="hours" role="img" aria-label="Sample of the hour tracker: one column per day and one color per client"><span><i class="norte" style="--h:3"></i><i class="costa" style="--h:2"></i></span><span><i class="costa" style="--h:4"></i></span><span><i class="aldea" style="--h:2"></i><i class="norte" style="--h:4"></i></span><span><i class="norte" style="--h:2"></i><i class="interno" style="--h:3"></i></span><span><i class="aldea" style="--h:3"></i><i class="costa" style="--h:3"></i></span><span><i class="norte" style="--h:5"></i></span><span><i class="interno" style="--h:2"></i><i class="aldea" style="--h:2"></i></span></div>
+      </article>
     </div>
   </section>
 
-  <!-- Cómo empezar -->
-  <section class="section" id="como-funciona" aria-labelledby="h-como">
-    <div class="wrap">
-      <h2 id="h-como">Three ways to start</h2>
-      <ul class="starts">
-        <li><h3>With an account</h3><p>Sign in with Google, GitHub or your email. Your projects follow you to any browser.</p><a href="../app/?registro=1">Create account</a></li>
-        <li><h3>As a guest</h3><p>No sign-up. The data stays in that browser and does not move to other devices.</p><a href="../app/">Continue as a guest</a></li>
-        <li><h3>Installed</h3><p>From Chrome, Edge or Safari, on your phone or computer. Reminders need it to be open.</p><span>In the browser menu</span></li>
-      </ul>
+  <!-- Cierre y preguntas, juntos -->
+  <section class="wrap end">
+    <div class="panel closing">
+      <h2 id="h-cierre">Set up your first board</h2>
+      <p>Creating the account takes a minute.</p>
+      <a class="btn btn-lg" href="../app/?registro=1">Create a free account</a>
+      <span class="closing-sumi" data-sumi="contento" data-sumi-size="300" data-sumi-eye="var(--tinta)" data-sumi-play="hello" aria-hidden="true"></span>
     </div>
-  </section>
-
-  <!-- Seguridad -->
-  <section class="section ink" id="seguridad" aria-labelledby="h-seg">
-    <div class="wrap">
-      <div class="safe">
-        <div><h2 id="h-seg">Passwords are encrypted before they leave your browser</h2><p>It uses AES-256 with a master password only you know. Without it, or your recovery key, nobody can read them, including us.</p></div>
-        <figure class="vault" aria-label="Sample of the password vault"><p class="vault-top"><strong>Passwords</strong><span>Unlocked</span></p><div class="mrow"><span class="mrow-c"><i class="cdot norte"></i>North Studio</span><span class="mrow-n"><strong>Admin email</strong><small>admin@northstudio.example</small></span><code>••••••••</code></div><div class="mrow"><span class="mrow-c"><i class="cdot costa"></i>Coast Workshop</span><span class="mrow-n"><strong>Shop server</strong><small>203.0.113.24</small></span><code>••••••••</code></div><div class="mrow"><span class="mrow-c"><i class="cdot aldea"></i>Aldea House</span><span class="mrow-n"><strong>Domain panel</strong><small>aldeahouse</small></span><code>••••••••</code></div></figure>
-      </div>
-      <dl class="also"><div><dt>And the rest of the project, if you want</dt><dd>When you create a project you can also encrypt its tasks, notes, clients and meetings.</dd></div><div><dt>Each account sees its own</dt><dd>You only reach your projects and those shared with you. Take a copy of your data whenever you like.</dd></div><div><dt>No ads, no analytics</dt><dd>There are no third-party trackers, and even the typefaces are served from this site. It is in the <a href="legal/privacy/">privacy policy</a>.</dd></div></dl>
-    </div>
-  </section>
-
-  <!-- Preguntas -->
-  <section class="section" id="preguntas" aria-labelledby="h-faq">
-    <div class="wrap faq-in">
+    <div class="panel faq-in" id="preguntas">
       <h2 id="h-faq">Frequently asked questions</h2>
       <div class="faq">
         <details>
@@ -290,28 +217,12 @@
           <p>Yes. You can install Kanlane as an app on your phone or computer and open it offline: you will see your latest data and changes will sync when you are back online.</p>
         </details>
         <details>
-          <summary>Who can see my passwords?</summary>
-          <p>Only you. Passwords and their notes are encrypted in your browser with your master password before being saved, and that password never leaves your device.</p>
-        </details>
-        <details>
           <summary>What if I forget my master password?</summary>
           <p>When you create it, a recovery key is generated that you can download and keep. Without the master password or that key, no one can decrypt your passwords, not even Kanlane.</p>
         </details>
         <details>
-          <summary>Can a whole project be encrypted?</summary>
-          <p>Yes, you choose it when you create each project. With “Full encryption”, the content (tasks, notes, clients, contacts, meetings, passwords, images and plugin data) is encrypted in your browser with AES-256 and a password only you know: Kanlane doesn't have it and can't read that content, and if you lose the password and the recovery key the project can't be recovered. With “Managed by Kanlane” there is no extra password: it protects you if someone copies the database, but Kanlane holds the key and could technically decrypt the project. In both cases the project name, columns, labels, dates and task status are not encrypted, and those projects can't be synced with GitHub.</p>
-        </details>
-        <details>
-          <summary>Can I work in a team?</summary>
-          <p>Yes. You can share a project, invite people by email and assign tasks. Each person has a role: owner, editor or viewer.</p>
-        </details>
-        <details>
           <summary>Can I take my data with me?</summary>
           <p>Yes. You can export tasks, notes, clients, contacts, meetings and encrypted passwords. There are also local versions and optional encrypted copies in your account. The export doesn't include original images or plugin data; keep separately what you need.</p>
-        </details>
-        <details>
-          <summary>What are plugins?</summary>
-          <p>Small extensions that add features, like per-project hour tracking or a timer. They run isolated and only access what you allow them to.</p>
         </details>
         <details>
           <summary>Can I connect Claude or another AI assistant?</summary>
@@ -321,43 +232,17 @@
     </div>
   </section>
 
-  <!-- Cierre -->
-  <section class="closing field" aria-labelledby="h-cierre">
-    <div class="wrap closing-in">
-      <div>
-        <h2 id="h-cierre">Set up your first board</h2>
-        <p>Creating the account takes a minute. If it is not for you, export your data and that is it.</p>
-        <div class="cta">
-          <a class="btn btn-lg" href="../app/?registro=1">Create a free account</a>
-          <a class="btn btn-lg btn-line" href="../app/">Sign in</a>
-        </div>
-      </div>
-      <span class="closing-sumi" data-sumi="contento" data-sumi-size="340" data-sumi-eye="var(--field)" data-sumi-play="hello" aria-hidden="true"></span>
-    </div>
-  </section>
-
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
+  <div class="wrap"><div class="panel foot-in">
     <div class="foot-brand">
       <a class="brand" href="/en/" aria-label="Kanlane, home"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20"><use href="#i-logo"/></svg></span><span>Kanlane</span></a>
-      <p>Tasks, clients, calendar and passwords in one place.</p>
+      <p>No ads, no third-party trackers.</p>
+      <p>© <span id="year">2026</span> Kanlane</p>
     </div>
     <nav class="foot-cols" aria-label="Footer">
-      <div>
-        <h2>Product</h2>
-        <a href="#funciones">Features</a>
-        <a href="#como-funciona">How to start</a>
-        <a href="#seguridad">Security</a>
-        <a href="#preguntas">FAQ</a>
-      </div>
-      <div>
-        <h2>Account</h2>
-        <a href="../app/">Sign in</a>
-        <a href="../app/?registro=1">Create account</a>
-      </div>
-      <div>
+      <div class="foot-guides">
         <h2>Comparisons and guides</h2>
         <a href="/en/trello-alternative/">Trello alternative</a>
         <a href="/en/asana-alternative/">Asana alternative</a>
@@ -373,11 +258,16 @@
         <a href="/en/legal/privacy/">Privacy</a>
         <a href="/en/legal/terms/">Terms</a>
         <a href="/en/legal/cookies/">Cookies</a>
+        <a href="/" hreflang="es" lang="es">Español</a>
       </div>
     </nav>
-  </div>
-  <div class="wrap foot-end"><span>© <span id="year">2026</span> Kanlane</span><a class="foot-lang" href="/" hreflang="es" lang="es">Español</a></div>
+  </div></div>
 </footer>
+
+<dialog class="demo" id="demoDialog" aria-labelledby="h-demo">
+  <div class="demo-top"><strong id="h-demo">Sample board</strong><span>The data is made up and nothing is saved.</span><button type="button" class="btn" id="demoClose">Close</button></div>
+  <iframe id="demoFrame" title="Interactive demo of the Kanlane board" data-src="../demo/"></iframe>
+</dialog>
 
 <script src="../src/views/sumi.js" defer></script>
 <script src="../src/landing/landing.js" defer></script>

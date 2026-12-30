@@ -27,8 +27,13 @@
       id:String(c.id), text:str(c.text, 500), done:!!c.done, mine:!(T && T.enabled() && c.done && c.doneBy && c.doneBy !== T.meUid())
     }));
   };
-  const cleanTask = (t) => ({id:t.id, title:t.title || '', desc:t.desc || '', cliente:t.cliente || '', status:TaskModel.stageKey(t),
-    dueDate:t.dueDate || '', priority:(TaskModel.priorityOf(t) || {}).key || '', contacto:t.contacto || '', checklist:cleanChecklist(t), createdAt:t.createdAt || 0, updatedAt:t.updatedAt || 0});
+  /* El color con el que se ve el cliente en Kanlane, siempre en #RRGGBB. */
+  const clientHex = (name) => {
+    const color = name ? Workhub.views.clientColors.hueOf(name) : '';
+    return typeof color === 'number' ? Workhub.utils.html.hueHex(color) : color || '';
+  };
+  const cleanTask = (t) => ({id:t.id, title:t.title || '', desc:t.desc || '', cliente:t.cliente || '', clienteColor:clientHex(t.cliente), status:TaskModel.stageKey(t),
+    dueDate:t.dueDate || '', priority:(TaskModel.priorityOf(t) || {}).key || '', contacto:t.contacto || '', checklist:cleanChecklist(t), createdAt:t.createdAt || 0, updatedAt:t.updatedAt || 0, statusAt:+t.statusAt || +t.updatedAt || +t.createdAt || 0});
   const cleanClient = (c) => ({id:c.id, nombre:c.nombre || '', color:typeof c.color === 'string' && /^#[0-9a-f]{6}$/i.test(c.color) ? Workhub.utils.html.hexHue(c.color) : typeof c.color === 'number' ? c.color : null});
   const cleanContact = (c) => ({id:c.id, cliente:c.cliente || '', nombre:c.nombre || '', email:c.email || '', telefono:c.telefono || '', notas:c.notas || ''});
   const cleanMeeting = (m) => ({id:m.id, title:m.title || '', cliente:m.cliente || '', date:m.date || '', start:m.start || '', end:m.end || '', link:m.link || '', notas:m.notas || ''});

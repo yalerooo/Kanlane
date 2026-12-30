@@ -1757,7 +1757,7 @@
     'Apariencia':'Appearance',
     /* Plugins oficiales */
     'Informe de trabajo':'Work report',
-    'Resumen de tareas por cliente y estado, lo que está vencido y lo completado esta semana. Cópialo como texto o descárgalo en CSV.':'Summary of tasks by client and status, what\'s overdue and what was done this week. Copy it as text or download it as CSV.',
+    'El estado del trabajo de cada cliente: lo abierto, lo vencido y lo terminado en 7, 30 o 90 días. Cópialo como texto o descárgalo en CSV.':'How each client’s work is going: what is open, overdue and done in 7, 30 or 90 days. Copy it as text or download it as CSV.',
     'Smart GP':'Smart GP',
     'Anota las horas de cada tarea y mira el mes entero en columnas, por día y por proyecto.':'Log the hours of each task and see the whole month in columns, by day and by project.',
     'Mes anterior':'Previous month',
@@ -1770,7 +1770,7 @@
     '{campo}: mínimo {n}':'{campo}: minimum {n}',
     '{campo}: máximo {n}':'{campo}: maximum {n}',
     'Temporizador':'Timer',
-    'Mide el tiempo que dedicas a cada tarea con un cronómetro y consulta el total por tarea y por cliente.':'Track the time you spend on each task with a stopwatch and see totals per task and per client.',
+    'Cronómetro para cada tarea, con lo que llevas hoy, la semana en columnas y el total de cada cliente. También puedes añadir o corregir tiempos a mano.':'A timer for every task, with today’s time, the week in columns and the total for each client. You can also add or fix times by hand.',
     'Temas listos y ajustes de cada proyecto: color, fondo, esquinas, espacio, fichas, letra y menú.':'Ready-made themes and settings for each project: color, background, corners, spacing, tiles, font and menu.',
     'Personaliza el tema, los colores, la navegación, la tipografía, el tamaño del texto, las esquinas y el espaciado de cada proyecto.':'Customize each project’s theme, colors, navigation, typography, text size, corners and spacing.',
     'Contacto':'Contact',

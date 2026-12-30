@@ -10,8 +10,8 @@ Workhub.services.officialPlugins = [
     manifest: {
       id: 'workhub.informe',
       name: 'Informe de trabajo',
-      version: '1.1.0',
-      description: 'Resumen de tareas por cliente y estado, lo que está vencido y lo completado esta semana. Cópialo como texto o descárgalo en CSV.',
+      version: '2.0.0',
+      description: 'El estado del trabajo de cada cliente: lo abierto, lo vencido y lo terminado en 7, 30 o 90 días. Cópialo como texto o descárgalo en CSV.',
       author: 'Kanlane',
       icon: 'chart',
       color: 238,
@@ -24,8 +24,8 @@ Workhub.services.officialPlugins = [
     manifest: {
       id: 'workhub.temporizador',
       name: 'Temporizador',
-      version: '1.1.0',
-      description: 'Mide el tiempo que dedicas a cada tarea con un cronómetro y consulta el total por tarea y por cliente.',
+      version: '2.0.0',
+      description: 'Cronómetro para cada tarea, con lo que llevas hoy, la semana en columnas y el total de cada cliente. También puedes añadir o corregir tiempos a mano.',
       author: 'Kanlane',
       icon: 'timer',
       color: 24,
